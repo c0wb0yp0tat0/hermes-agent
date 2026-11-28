@@ -1,4 +1,4 @@
-<!-- version note: the lanes graded the 16,970 B reply copy; this copy is refreshed to the final 20160 B / sha 53c9903c (the formatting pass, the cold-look cut, the kit links, the child-handle cascade, the class-count qualifier, the reviewed-by footer, the humble close). -->
+<!-- version note: the lanes graded the 16,970 B reply copy (2026-11-28 06:31Z); this copy is refreshed to the final 19881 B / sha d214933b (the formatting pass, the cold-look cut, the kit links, the child-handle cascade). -->
 
 @kvnloo @3oltan-seo — and the room.
 
@@ -161,7 +161,7 @@ The field corroborates the shape: Governance Decay (2606.22528); DSGC (full chai
 
 **the class**
 
-300 open issues scanned in the bookkeeper's sweep; 140 touch the read-gap class (the October drift sample counted 130 of its own 300). The eight next to the child: 160985, 160991, 160925, 160907, 160844, 160940, 160957, 160945.
+300 open issues scanned; 140 touch the read-gap class. The eight next to the child: 160985, 160991, 160925, 160907, 160844, 160940, 160957, 160945.
 
 The bookkeeper tracks the set as a class: each issue a row, its class-fit the axis, its status the eigenvector's evolution, the read gap's presence the invariant until it is fixed. Two independent digests put this RFC first in the project's coverage and name the same axis — data trust — with the four pillars: #143379, #23717, #12238, #145022. Corroboration, not validation.
 
@@ -205,6 +205,6 @@ The RFC asked for a network: the read restored, the record re-readable, the comp
 
 The third's frame is data trust: the four pillars are one surface at four levels, and the minimum change that closes the store's version of it is the child.
 
-The work above is the clarification and the response to your replies. Any kind of feedback is welcome — the spec, the child, the kit, the rows, the tone, all of it. I do my best not to have a lazy eye about this work; the joke's on me, I've only got the one good eye. Name what is wrong or missing, and the next version follows your read.
+The work above is the clarification and the response to your replies. Name what is wrong or missing — the spec, the child, the kit, the rows — and the next version follows your read.
 
-*Prepared with Hermes and reviewed by @c0wb0yp0tat0 before posting.*
+*Prepared with Hermes.*
