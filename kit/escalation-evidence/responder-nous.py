@@ -22,6 +22,10 @@ MODEL = os.environ.get("KAREN_MODEL", "tencent/hy4-flash:free")
 
 
 def token() -> str:
+    """Env first (CI seats carry a secret), then the local auth file. Never printed."""
+    env = os.environ.get("NOUS_API_KEY")
+    if env:
+        return env.strip()
     d = json.load(open(AUTH))
     p = d["providers"]["nous"]
     return p.get("agent_key") or p.get("access_token")

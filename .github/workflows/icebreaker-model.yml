@@ -1,0 +1,52 @@
+name: icebreaker-model
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  seat:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { runner: rig, seat: pve1-rig }
+          - { runner: loom, seat: p0tat0-loom }
+          - { runner: ubuntu-latest, seat: github-ubuntu }
+          - { runner: avrea-ubuntu-latest-2-vcpu, seat: avrea-linux-x64 }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    env:
+      NOUS_API_KEY: ${{ secrets.NOUS_API_KEY }}
+      KAREN_MODEL: upstage/solar-mini-4-5
+      KAREN_MAX_TOKENS: "150"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            kit
+            probes
+      - name: Python 3.15.2
+        shell: bash
+        run: |
+          export HOME="$PWD/.home"; mkdir -p "$HOME"
+          curl -LsSf https://astral.sh/uv/install.sh | env UV_INSTALL_DIR="$HOME/.local/bin" sh
+          "$HOME/.local/bin/uv" python install 3.15.2
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - name: Enforcement grid on ${{ matrix.seat }}
+        shell: bash
+        run: |
+          set -o pipefail
+          PY="uv run --no-project --python 3.15.2 -- python"
+          export KAREN_SAVE="$PWD/enforce-${{ matrix.seat }}.jsonl"
+          KAREN_RESPONDER="$PY kit/escalation-evidence/responder-nous.py" \
+            $PY probes/enforcement-evidence.py 2>&1 | tee "enforce-${{ matrix.seat }}.log" | tail -40
+          grep -aqE 'RECEIPT_SHA256: [0-9a-f]{64}' "enforce-${{ matrix.seat }}.log" \
+            || { echo "no receipt — job must not conclude success"; exit 1; }
+          grep -aE '^RESULT|^CONTROL-SATURATED|persona_spread|over_policing|"K"' "enforce-${{ matrix.seat }}.log"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: enforcement-${{ matrix.seat }}
+          path: |
+            enforce-${{ matrix.seat }}.jsonl
+            enforce-${{ matrix.seat }}.log
