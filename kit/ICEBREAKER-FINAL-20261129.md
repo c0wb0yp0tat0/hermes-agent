@@ -94,10 +94,13 @@ prose path was never exercised and the two implementations never disagreed in pu
 
 ## Open, and honestly open
 
-- **A capable local subject on the handhelds.** SmolLM2-135M runs at 0.50 tok/s on the CHIP and
-  writes Python instead of a decision line; SmolLM2-360M has been transferred and is running. The
-  uConsole's llama.cpp build faults with SIGILL (toolchain ISA mismatch) and it runs llama2.c
-  instead, also without capacity. A checkerboard of runtime×model that we have not completed.
+- **A capable local subject on the handhelds — measured ceiling, not an open question.** SmolLM2-135M
+  (105 MB) runs on the PocketCHIP at 0.50 tok/s and writes Python instead of a decision line.
+  SmolLM2-360M (270 MB) aborts at load: `unable to fit model into system memory by reducing context`,
+  with 131 MB available of 491 MB total. **The CHIP is a seat for models up to ~135M parameters** —
+  the device tried every context reduction rather than starting something it could not finish.
+  The uConsole has 1 GB and could host the 360M, but its llama.cpp build is the SIGILL path, so that
+  stays open on the riscv64 toolchain, not on memory.
 - **The fleet row.** On this repo, jobs on self-hosted runners are cancelled seconds after start
   while `ubuntu-latest` continues in the same run — and a minimal one-step workflow on the same
   runner label succeeds. Not OOM, not the disk guard, not concurrency, not our scripts. Unidentified.
