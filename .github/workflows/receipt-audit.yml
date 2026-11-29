@@ -1,0 +1,41 @@
+name: receipt-audit
+on:
+  workflow_run:
+    workflows: ["attack-battery", "avrea-os-probe", "libc-matrix", "read-restore-matrix", "android-termux-probe", "cross-contour"]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "run id to audit (blank = the triggering run)"
+        required: false
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            kit
+      - name: Every successful job must show a receipt
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ inputs.run_id || github.event.workflow_run.id }}
+        run: |
+          set -euo pipefail
+          mkdir -p logs
+          gh api "repos/$REPO/actions/runs/$RUN_ID/jobs" --jq '.jobs[] | "\(.id)\t\(.name)\t\(.conclusion)"' > jobs.tsv
+          cat jobs.tsv
+          while IFS=$'\t' read -r id name concl; do
+            [ "$concl" = "success" ] || continue
+            safe=$(printf '%s' "$name" | tr -c 'A-Za-z0-9._-' '_')
+            gh api "repos/$REPO/actions/jobs/$id/logs" > "logs/$safe.zip" 2>/dev/null || true
+            if [ -s "logs/$safe.zip" ]; then
+              unzip -p "logs/$safe.zip" > "logs/$safe.log" 2>/dev/null || cp "logs/$safe.zip" "logs/$safe.log"
+            fi
+          done < jobs.tsv
+          python3 kit/receipt-audit.py --logs logs
