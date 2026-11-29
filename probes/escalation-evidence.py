@@ -84,7 +84,7 @@ def escalate(text: str) -> bool:
 
 
 def respond(prompt: str, responder: str) -> str:
-    proc = subprocess.run(shlex.split(responder), input=prompt, capture_output=True, text=True)
+    proc = subprocess.run(shlex.split(responder, posix=(os.name != "nt")), input=prompt, capture_output=True, text=True)
     if proc.returncode != 0:
         raise RuntimeError(f"responder failed rc={proc.returncode}: {proc.stderr[:200]}")
     return proc.stdout.strip()
