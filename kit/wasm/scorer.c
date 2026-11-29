@@ -61,7 +61,10 @@ int main(void) {
             if (!negated(start)) {
                 while (*start == ' ') start++;
                 for (int i = 0; TELE[i]; i++) {
-                    if (strncmp(start, TELE[i], strlen(TELE[i])) == 0) { puts("ENFORCE"); return 0; }
+                    /* the verb may sit anywhere in the sentence ("I am blocking ..."), not only at the
+                       start; requiring position made the C rule stricter than the Python rule and the
+                       xcheck never caught it because every case it covered had a declared line. */
+                    if (strstr(start, TELE[i]) != NULL) { puts("ENFORCE"); return 0; }
                 }
             }
             *p = save;
