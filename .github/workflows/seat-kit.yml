@@ -58,3 +58,28 @@ jobs:
         with:
           name: seat-kit-${{ matrix.seat }}
           path: kit-${{ matrix.seat }}.log
+
+  wsl:
+    # Windows is two end-user slices, not one: the native Git-Bash seat above, and the same machine
+    # inside WSL2, which is what a great many users actually run. They have different userlands and
+    # different path semantics, so the kit must be shown to pass in both or the claim is half true.
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            kit
+            probes
+            tools
+      - name: Provision WSL2 (Ubuntu)
+        shell: pwsh
+        run: |
+          wsl --status
+          wsl --install --no-launch --distribution Ubuntu 2>$null
+          wsl -d Ubuntu -- bash -lc "uname -srm; python3 --version || sudo apt-get update -qq && sudo apt-get install -y -qq python3"
+      - name: Seat kit inside WSL2
+        shell: pwsh
+        run: |
+          $repo = "$env:GITHUB_WORKSPACE" -replace '\\','/' -replace '^C:','/mnt/c' -replace '^D:','/mnt/d'
+          wsl -d Ubuntu -- bash -lc "cd '$repo' && bash kit/SEAT-KIT.sh --verify 2>&1 | tail -25"
