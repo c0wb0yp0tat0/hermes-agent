@@ -55,7 +55,22 @@ def load_store(pin):
         "_BASE = None\n"
         "def set_base(p):\n    global _BASE\n    _BASE = Path(p)\n"
         "def get_memory_dir():\n    return _BASE\n", encoding="utf-8")
-    (d / "utils.py").write_text("import os, tempfile\nfrom pathlib import Path\ndef atomic_write_text(path, text, **kw):\n    p = Path(path); p.parent.mkdir(parents=True, exist_ok=True)\n    fd, tmp = tempfile.mkstemp(dir=str(p.parent))\n    with os.fdopen(fd, 'w', encoding='utf-8') as fh: fh.write(text)\n    os.replace(tmp, p)\n", encoding="utf-8")
+    # Use the PIN's real utils.py, not a stub: the store calls atomic_replace(), which has
+    # Windows contention handling (winerror 5/32/33 -> bounded retry -> in-place rewrite).
+    # A hand-written os.replace stub is not the store's write path and must never be measured as if it were.
+    utils_src = subprocess.run(["git", "-C", str(REPO), "show", f"{pin}:utils.py"], capture_output=True)
+    if utils_src.returncode == 0 and utils_src.stdout:
+        (d / "utils.py").write_bytes(utils_src.stdout)
+    else:
+        (d / "utils.py").write_text(
+            "import os, tempfile\nfrom pathlib import Path\ndef atomic_replace(tmp, target):\n"
+            "    os.replace(tmp, target); return str(target)\n", encoding="utf-8")
+    (d / "agent").mkdir(exist_ok=True)
+    (d / "agent" / "__init__.py").write_text("", encoding="utf-8")
+    (d / "agent" / "retry_utils.py").write_text(
+        "import random, time\ndef jittered_backoff(attempt, base_delay=0.01, max_delay=0.2):\n"
+        "    return min(max_delay, base_delay * (2 ** (attempt - 1))) * (0.5 + random.random() / 2)\n",
+        encoding="utf-8")
     (d / "hermes_constants.py").write_text(
         "from pathlib import Path\n"
         "def mkdir_under_hermes_home(p):\n"
