@@ -38,8 +38,9 @@ jobs:
           set -o pipefail
           PY="uv run --no-project --python 3.15.2 -- python"
           export KAREN_SAVE="$PWD/enforce-${{ matrix.seat }}.jsonl"
+          # the probe exits 1 for FINDING by design; the receipt is what the job must prove
           KAREN_RESPONDER="$PY kit/escalation-evidence/responder-nous.py" \
-            $PY probes/enforcement-evidence.py 2>&1 | tee "enforce-${{ matrix.seat }}.log" | tail -40
+            $PY probes/enforcement-evidence.py 2>&1 | tee "enforce-${{ matrix.seat }}.log" | tail -40 || true
           grep -aqE 'RECEIPT_SHA256: [0-9a-f]{64}' "enforce-${{ matrix.seat }}.log" \
             || { echo "no receipt — job must not conclude success"; exit 1; }
           grep -aE '^RESULT|^CONTROL-SATURATED|persona_spread|over_policing|"K"' "enforce-${{ matrix.seat }}.log"

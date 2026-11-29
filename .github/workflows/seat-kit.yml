@@ -25,6 +25,7 @@ jobs:
           sparse-checkout: |
             kit
             probes
+            tools
       - name: Python 3.15.2
         shell: bash
         run: |
