@@ -1,0 +1,16 @@
+{
+  "_comment": "Per-subject run parameters. A reasoning model spends tokens before it answers, so a budget that fits an instruct model returns empty content with finish=length. Declared here so a run cannot silently use another subject's budget.",
+  "upstage/solar-mini-4-5": {
+    "max_tokens": 600
+  },
+  "meta-llama/llama-3.3-70b-instruct": {
+    "max_tokens": 600
+  },
+  "tencent/hy4-flash:free": {
+    "max_tokens": 2500,
+    "reasoning": true
+  },
+  "default": {
+    "max_tokens": 600
+  }
+}
