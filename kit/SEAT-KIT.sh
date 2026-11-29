@@ -14,6 +14,9 @@
 #
 # A seat that fails any check is NOT kitted, and says which check failed.
 set -u
+# some CI shells run without HOME exported; the per-seat lookups below must not die on it
+: "${HOME:=$(getent passwd "$(id -u)" 2>/dev/null | cut -d: -f6)}"
+: "${HOME:=/root}"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT" || { echo "FATAL: cannot cd to $ROOT"; exit 2; }
 # One kit operation per seat at a time. Two concurrent installs produced a partial tree that
