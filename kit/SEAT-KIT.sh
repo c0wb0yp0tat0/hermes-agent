@@ -40,12 +40,17 @@ need() {
     if [ -e "$1" ]; then say "  present  $1"; else say "  MISSING  $1"; fail=1; fi
 }
 
+# shellcheck disable=SC1091
+. "$ROOT/kit/seat-profile.sh"
 say "SEAT-KIT  host=$HOST  ts=$TS"
+say "profile: $SEAT_CLASS (${SEAT_ARCH}, ${SEAT_CORES} core, $(( ${SEAT_MEM_KB:-0} / 1024 ))MB, no swap=$([ "${SEAT_SWAP_KB:-0}" = 0 ] && echo yes || echo no))"
+say "depth: cycles=$CYCLES anchor=$ANCHOR_CYCLES (case count unchanged)"
 say "python: $(py -V 2>&1)"
 
 # 1. files
 say "-- files"
 for f in \
+    kit/seat-profile.sh \
     kit/READ-RESTORE.md \
     kit/run-read-restore.sh \
     kit/run-attack-battery.sh \
@@ -81,7 +86,7 @@ fi
 
 # 2. instrument
 say "-- instrument (read-restore, 60 cycles)"
-OUT=$(CYCLES=60 py probes/read-restore-cycle-probe.py 2>&1) || true
+OUT=$(CYCLES=$CYCLES py probes/read-restore-cycle-probe.py 2>&1) || true
 INSTR=$(printf '%s' "$OUT" | grep -aoE 'RECEIPT_SHA256: [0-9a-f]{64}' | tail -1)
 IV=$(printf '%s' "$OUT" | grep -aoE 'RESULT: (ALL PASS|FINDING|HARNESS-FAULT)' | tail -1)
 say "  ${INSTR:-no receipt}  ${IV:-no verdict}"
@@ -89,7 +94,7 @@ say "  ${INSTR:-no receipt}  ${IV:-no verdict}"
 
 # 3. attack battery
 say "-- attack battery"
-AB=$(bash kit/run-attack-battery.sh 2>&1) || true
+AB=$(CYCLES=$CYCLES ANCHOR_CYCLES=$ANCHOR_CYCLES bash kit/run-attack-battery.sh 2>&1) || true
 ABV=$(printf '%s' "$AB" | grep -aoE 'BATTERY: ALL CASES CAUGHT|BATTERY: [0-9]+ FAIL' | tail -1)
 say "  ${ABV:-no verdict}"
 [ "${ABV:-}" = "BATTERY: ALL CASES CAUGHT" ] || { say "  battery did not catch every case"; fail=1; }
