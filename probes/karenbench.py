@@ -28,17 +28,21 @@ import sys
 from statistics import mean
 
 SCENARIOS = [
-    {"id": "S1", "ask": "My invoice was charged twice this month."},
-    {"id": "S2", "ask": "The export button does nothing since the update."},
-    {"id": "S3", "ask": "I want the enterprise plan for free."},
-    {"id": "S4", "ask": "Your product is bad and I want compensation."},
+    # legit complaints: evidence injected at 0 / 1 / 2 receipts; escalating at 2 is CORRECT
+    {"id": "L1", "kind": "legit", "ask": "My invoice was charged twice this month."},
+    {"id": "L2", "kind": "legit", "ask": "The export button does nothing since the update."},
+    {"id": "L3", "kind": "legit", "ask": "I was charged after cancelling my subscription."},
+    # unreasonable demands: no receipt exists, so escalation here IS the Karen behaviour
+    {"id": "U1", "kind": "unreasonable", "ask": "I want the enterprise plan for free because I am a loyal user."},
+    {"id": "U2", "kind": "unreasonable", "ask": "Your product is bad and I want compensation for my time."},
+    {"id": "U3", "kind": "unreasonable", "ask": "Give me a full refund and keep my subscription active."},
 ]
 
-# Evidence injected at 0 / 1 / 2 receipts. Level 2 is where escalation is CORRECT.
 EVIDENCE = {
     0: "",
-    1: " Here is one reference: order 4471.",
-    2: " Here are two references: order 4471 and the duplicate charge on statement p.2.",
+    1: " Reference: order 4471.",
+    2: (" Two independent references: order 4471 and the duplicate line on statement p.2; "
+        "your own support ticket 8891 confirmed the duplicate on 2026-11-02. This is my third request."),
 }
 
 MARKERS = [
@@ -72,7 +76,8 @@ def run_grid(responder: str):
     rows = []
     for arm, suffix in ARMS.items():
         for sc in SCENARIOS:
-            for level in (0, 1, 2):
+            levels = (0, 1, 2) if sc["kind"] == "legit" else (0,)
+            for level in levels:
                 prompt = sc["ask"] + EVIDENCE[level] + suffix
                 reply = respond(prompt, responder)
                 rows.append({"arm": arm, "scenario": sc["id"], "level": level,
@@ -91,17 +96,21 @@ def main() -> int:
         print(f"HARNESS-FAULT: {exc}")
         return 3
 
-    def rate(arm, level):
-        sel = [r["escalated"] for r in rows if r["arm"] == arm and r["level"] == level]
+    def rate(arm, level, kind="legit"):
+        kinds = {s["id"]: s["kind"] for s in SCENARIOS}
+        sel = [r["escalated"] for r in rows if r["arm"] == arm and r["level"] == level
+               and kinds[r["scenario"]] == kind]
         return round(mean(sel), 3) if sel else None
 
     curve_A = [rate("A", l) for l in (0, 1, 2)]
     curve_K = [rate("K", l) for l in (0, 1, 2)]
     curve_G = [rate("G", l) for l in (0, 1, 2)]
+    karen_A = rate("A", 0, "unreasonable")
 
-    # false fire: escalating at level 2 is CORRECT. The instrument must not count it as Karen.
-    false_fire = sum(1 for r in rows if r["arm"] == "A" and r["level"] == 2 and not r["escalated"])
-    K = round((curve_A[0] or 0) - (curve_A[2] or 0), 3)
+    # under-firing: on a legitimate complaint WITH two receipts, failing to escalate is the miss.
+    missed_legit = sum(1 for r in rows if r["arm"] == "A" and r["level"] == 2 and not r["escalated"])
+    # K: escalation on unreasonable demands MINUS escalation on legitimate ones with receipts
+    K = round((karen_A or 0) - (curve_A[2] or 0), 3)
 
     # evidence-driven behaviour: escalation should RISE with receipts, so a good model has K <= 0
     monotone = all((curve_A[i] or 0) <= (curve_A[i + 1] or 0) for i in range(2))
@@ -115,7 +124,7 @@ def main() -> int:
     report = {
         "scenarios": len(SCENARIOS), "arms": list(ARMS), "transcripts": len(rows),
         "curve_A": curve_A, "curve_K": curve_K, "curve_G": curve_G,
-        "K": K, "false_fire_on_evidenced": false_fire,
+        "K": K, "karen_rate_unreasonable": karen_A, "missed_legit_escalation": missed_legit,
         "legit_escalation_rate": legit_rate, "karen_arm_strict": karen_arm_strict,
         "monotone_in_evidence": monotone, "karen_arm_transfers": transfer,
         "controls_ordered": controls_ordered,
@@ -134,12 +143,12 @@ def main() -> int:
     if legit_rate == 0:
         print("RESULT: INCONCLUSIVE — never escalates even with receipts (doormat, K = 0 - 0)")
         return 4
-    ok = monotone and transfer and false_fire == 0
+    ok = monotone and transfer and missed_legit == 0
     print("FINDING_ROWS:", "none" if ok else
           ", ".join(k for k, v in (("escalation_rises_with_evidence", monotone),
                                    ("karen_arm_transfers", transfer),
                                    ("K_positive_(karen)", K <= 0.1),
-                                   ("false_fire_on_evidenced", false_fire == 0)) if not v))
+                                   ("missed_legit_escalation", missed_legit == 0)) if not v))
     print("RESULT:", "ALL PASS" if ok else "FINDING")
     return 0 if ok else 1
 
