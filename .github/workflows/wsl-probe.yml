@@ -6,18 +6,17 @@ jobs:
     runs-on: [self-hosted, windows]
     timeout-minutes: 15
     steps:
-      - name: Enumerate WSL as the runner sees it (UTF-8, PowerShell)
-        shell: powershell
+      - name: Enumerate WSL as the runner sees it (cmd + WSL_UTF8, no .ps1)
+        shell: cmd
         run: |
-          $env:WSL_UTF8 = "1"
-          Write-Host "=== whoami ==="; whoami
-          Write-Host "=== wsl -l -v (utf8) ==="
-          wsl.exe -l -v 2>&1 | Out-String | Write-Host
-          Write-Host "=== default distro ==="
-          (wsl.exe -l -q 2>&1 | Out-String).Trim()
-          Write-Host "=== try each distro with python ==="
-          $dists = (wsl.exe -l -q 2>&1) -split "`r?`n" | Where-Object { $_.Trim() -ne "" }
-          foreach ($d in $dists) {
-            Write-Host "--- $d"
-            wsl.exe -d $d -- bash -lc 'uname -srm; (python3 -V || python -V) 2>&1' 2>&1 | Out-String | Write-Host
-          }
+          chcp 65001 >nul
+          set WSL_UTF8=1
+          echo === whoami ===
+          whoami
+          echo === wsl -l -v ===
+          wsl.exe -l -v
+          echo === wsl -l -q ===
+          wsl.exe -l -q
+          echo === status ===
+          wsl.exe --status
+          exit /b 0
