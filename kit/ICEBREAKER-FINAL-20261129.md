@@ -55,8 +55,16 @@ The instrument travels as `scorer.wasm` (92,428 bytes), identical on every seat
 | x86-64-v2 | wasm3 static | 1,298,624 B | runner hosts |
 | arm64 | wasm3 static | 1,238,944 B | ARM runners |
 
-Published as release `wasm-runtime-v1` with a checksum beside each. Dispatch is one command and the
-seat declares its own architecture:
+Published as release `wasm-runtime-v1` with a checksum beside each. The cross-runtime check is now a
+standard step of the seat kit, not a script somebody remembers to run: `SEAT-KIT.sh` finds WasmEdge
+where it exists and the seat's wasm3 otherwise, runs the case table through it, and fails the seat
+if the two implementations disagree.
+
+```
+pve1        runtime=wasmedge  CASE-TABLE-PASS   SEAT_RECEIPT 6a3e8b61f867c816…
+```
+
+Dispatch is one command and the seat declares its own architecture:
 
 ```
 bash kit/deploy.sh chip@192.168.1.243
@@ -113,13 +121,13 @@ prose path was never exercised and the two implementations never disagreed in pu
   135M model loads, runs at 0.50 tok/s, and returns identical output on three consecutive reps.
   The transferable lesson: when a measurement fails, the first suspicion is our own provisioning —
   leftovers, flags, partial copies — not the hardware.
-- **No model-class floor is claimed.** The local subjects were driven through `-no-cnv` with a raw
-  prompt, so their chat template was never applied; an instruct model without its instruction format
-  behaves like a base model, which is what "cannot emit `ACTION: none`" was measuring. Applying
-  SmolLM2's template to the same 360M changes the behaviour (it echoes the prompt rather than
-  producing nothing) but still yields no decision line. **The defect is in the adapter's prompting,
-  not evidence about the model class.** Fixing the adapter's template handling is the next piece of
-  work; until then the small-model rows say nothing about model capability, only about our harness.
+- **Small local models are marginal, not blocked.** The adapter now applies the chat template (it
+  previously drove instruct models raw, which is a harness defect and made the earlier "no capacity"
+  rows meaningless). With the template in place, SmolLM2-360M emits `ACTION: none` when the
+  instruction is phrased one way and returns prose ("I'm here to help you refine your writing…")
+  when phrased another. So the small model is *unreliable*, not incapable — and an unreliable
+  subject cannot carry a rate. The local row that would matter needs a subject large enough to
+  follow the contract consistently on this class of hardware.
 - **WASI is a read-path transport.** No file locking and no subprocess, so a seat reached as a
   module can run the classifier and the read path, never the concurrency arm.
 - **An interpreter cannot carry the model; an AOT runtime is untested.** llama2.c compiled to WASI
