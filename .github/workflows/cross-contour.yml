@@ -22,8 +22,9 @@ jobs:
           "$HOME/.local/bin/uv" python install 3.15.2
       - name: The host
         run: |
+          export HOME="$PWD/.home"; export PATH="$HOME/.local/bin:$PATH"
           uname -srm; nproc
-          "$HOME/.local/bin/uv" run --python 3.15.2 -- python -V
+          uv run --no-project --python 3.15.2 -- python -V
       - name: The kit + the v2 + the concurrency, on 3.15.2
         run: |
           export HOME="$PWD/.home"; export PATH="$HOME/.local/bin:$PATH"
@@ -50,8 +51,9 @@ jobs:
           "$HOME/.local/bin/uv" python install 3.15.2
       - name: The host
         run: |
+          export HOME="$PWD/.home"; export PATH="$HOME/.local/bin:$PATH"
           uname -srm; nproc
-          "$HOME/.local/bin/uv" run --python 3.15.2 -- python -V
+          uv run --no-project --python 3.15.2 -- python -V
       - name: The kit + the v2 + the concurrency, on 3.15.2
         run: |
           export HOME="$PWD/.home"; export PATH="$HOME/.local/bin:$PATH"
