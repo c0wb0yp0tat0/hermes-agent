@@ -16,7 +16,7 @@ uname -srm
 "$PY" -V
 
 echo "== instrument =="
-CYCLES="$CYCLES" HERMES_REPO="$ROOT" "$PY" "$PROBES/read-restore-cycle-probe.py"
+CYCLES="$CYCLES" HERMES_REPO="${HERMES_REPO:-$ROOT}" "$PY" "$PROBES/read-restore-cycle-probe.py"
 
 echo "== comparator (identity control) =="
-CYCLES="$CYCLES" REPEATS="$REPEATS" HERMES_REPO="$ROOT" "$PY" "$PROBES/fix-delta-probe.py" | tail -6
+CYCLES="$CYCLES" REPEATS="$REPEATS" HERMES_REPO="${HERMES_REPO:-$ROOT}" "$PY" "$PROBES/fix-delta-probe.py" | tail -6
