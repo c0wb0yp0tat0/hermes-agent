@@ -99,7 +99,7 @@ jobs:
             probes
       - name: The pin
         run: git fetch --depth=1 https://github.com/NousResearch/hermes-agent.git refs/pull/141876/head
-      - name: WSL: the host, Python 3.15.2, the kit, the v2, the concurrency
+      - name: "WSL — the host, Python 3.15.2, the kit, the v2, the concurrency"
         shell: pwsh
         run: |
           $root = (Get-Location).Path -replace '\\','/'
