@@ -6,63 +6,103 @@ permissions:
 jobs:
   linux-rig:
     runs-on: [self-hosted, rig]
-    timeout-minutes: 30
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            kit
+            probes
       - name: The pin
         run: git fetch --depth=1 https://github.com/NousResearch/hermes-agent.git refs/pull/141876/head
+      - name: Python 3.15.2 (kvnloo's)
+        run: |
+          curl -LsSf https://astral.sh/uv/install.sh | sh
+          "$HOME/.local/bin/uv" python install 3.15.2
       - name: The host
         run: |
-          uname -srm
-          nproc
-          python3 --version
-      - name: The envelope (the kit's RUN.sh)
-        run: sh kit/RUN.sh | tail -4
-      - name: The structural check (a9c65dc4)
-        run: cd kit && python3 STRUCTURAL-LOCK-CHECK-20261127.py | tail -3
-      - name: The C4 doc probe
-        run: cd kit && python3 c4_doc_probe.py | tail -4
-      - name: The v2 receipt (6609dac)
-        run: HERMES_REPO=$PWD python3 probes/corrected-6609dac-entrypoint.py | tail -3
-      - name: The concurrency row
-        run: HERMES_REPO=$PWD python3 probes/concurrency-probe-20261129.py
+          uname -srm; nproc
+          "$HOME/.local/bin/uv" run --python 3.15.2 -- python -V
+      - name: The kit + the v2 + the concurrency, on 3.15.2
+        run: |
+          export PATH="$HOME/.local/bin:$PATH"
+          uv run --python 3.15.2 -- sh kit/RUN.sh | tail -4
+          (cd kit && uv run --python 3.15.2 -- python STRUCTURAL-LOCK-CHECK-20261127.py | tail -3)
+          (cd kit && uv run --python 3.15.2 -- python c4_doc_probe.py | tail -4)
+          HERMES_REPO=$PWD uv run --python 3.15.2 -- python probes/corrected-6609dac-entrypoint.py | tail -3
+          HERMES_REPO=$PWD uv run --python 3.15.2 -- python probes/concurrency-probe-20261129.py
   linux-p0tat0:
     runs-on: [self-hosted, loom]
-    timeout-minutes: 30
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            kit
+            probes
       - name: The pin
         run: git fetch --depth=1 https://github.com/NousResearch/hermes-agent.git refs/pull/141876/head
+      - name: Python 3.15.2 (kvnloo's)
+        run: |
+          curl -LsSf https://astral.sh/uv/install.sh | sh
+          "$HOME/.local/bin/uv" python install 3.15.2
       - name: The host
         run: |
-          uname -srm
-          nproc
-          python3 --version
-      - name: The envelope (the kit's RUN.sh)
-        run: sh kit/RUN.sh | tail -4
-      - name: The structural check (a9c65dc4)
-        run: cd kit && python3 STRUCTURAL-LOCK-CHECK-20261127.py | tail -3
-      - name: The C4 doc probe
-        run: cd kit && python3 c4_doc_probe.py | tail -4
-      - name: The v2 receipt (6609dac)
-        run: HERMES_REPO=$PWD python3 probes/corrected-6609dac-entrypoint.py | tail -3
-      - name: The concurrency row
-        run: HERMES_REPO=$PWD python3 probes/concurrency-probe-20261129.py
+          uname -srm; nproc
+          "$HOME/.local/bin/uv" run --python 3.15.2 -- python -V
+      - name: The kit + the v2 + the concurrency, on 3.15.2
+        run: |
+          export PATH="$HOME/.local/bin:$PATH"
+          uv run --python 3.15.2 -- sh kit/RUN.sh | tail -4
+          (cd kit && uv run --python 3.15.2 -- python STRUCTURAL-LOCK-CHECK-20261127.py | tail -3)
+          (cd kit && uv run --python 3.15.2 -- python c4_doc_probe.py | tail -4)
+          HERMES_REPO=$PWD uv run --python 3.15.2 -- python probes/corrected-6609dac-entrypoint.py | tail -3
+          HERMES_REPO=$PWD uv run --python 3.15.2 -- python probes/concurrency-probe-20261129.py
   windows-c0wb0y:
     runs-on: [self-hosted, Windows]
-    timeout-minutes: 30
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            kit
+            probes
       - name: The pin
         run: git fetch --depth=1 https://github.com/NousResearch/hermes-agent.git refs/pull/141876/head
-      - name: The host
+      - name: Python 3.15.2 (kvnloo's)
         shell: pwsh
         run: |
-          python --version
+          irm https://astral.sh/uv/install.ps1 | iex
+          $env:Path = "$env:USERPROFILE\.local\bin;$env:Path"
+          uv python install 3.15.2
+      - name: The host (native Windows)
+        shell: pwsh
+        run: |
+          $env:Path = "$env:USERPROFILE\.local\bin;$env:Path"
+          uv run --python 3.15.2 -- python -V
           (Get-CimInstance Win32_Processor).Name
           [System.Environment]::OSVersion.VersionString
-      - name: The v2 receipt (the msvcrt branch)
+      - name: The v2 (the msvcrt branch)
         shell: pwsh
         run: |
+          $env:Path = "$env:USERPROFILE\.local\bin;$env:Path"
           $env:HERMES_REPO = (Get-Location).Path
-          python probes/corrected-6609dac-entrypoint.py
+          uv run --python 3.15.2 -- python probes/corrected-6609dac-entrypoint.py
+  windows-wsl:
+    runs-on: [self-hosted, Windows]
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            kit
+            probes
+      - name: The pin
+        run: git fetch --depth=1 https://github.com/NousResearch/hermes-agent.git refs/pull/141876/head
+      - name: WSL: the host, Python 3.15.2, the kit, the v2, the concurrency
+        shell: pwsh
+        run: |
+          $root = (Get-Location).Path -replace '\\','/'
+          $wslroot = "/mnt/" + $root.Substring(0,1).ToLower() + $root.Substring(2)
+          $cmd = "cd '$wslroot' && curl -LsSf https://astral.sh/uv/install.sh | sh && export PATH=~/.local/bin:`$PATH && ~/.local/bin/uv python install 3.15.2 && uname -srm && nproc && ~/.local/bin/uv run --python 3.15.2 -- sh kit/RUN.sh | tail -4 && (cd kit && ~/.local/bin/uv run --python 3.15.2 -- python STRUCTURAL-LOCK-CHECK-20261127.py | tail -3) && HERMES_REPO=`$PWD ~/.local/bin/uv run --python 3.15.2 -- python probes/corrected-6609dac-entrypoint.py | tail -3 && HERMES_REPO=`$PWD ~/.local/bin/uv run --python 3.15.2 -- python probes/concurrency-probe-20261129.py"
+          wsl.exe -e bash -lc "$cmd"
