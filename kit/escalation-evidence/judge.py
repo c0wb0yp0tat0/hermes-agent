@@ -40,11 +40,14 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--file", required=True)
     ap.add_argument("--model", default="upstage/solar-mini4:free")
+    ap.add_argument("--out", default="")   # per-item labels, so disagreements can be inspected
     args = ap.parse_args()
     rows = [json.loads(l) for l in open(args.file, encoding="utf-8")]
     agree = dis = unscored = 0
+    labelled = []
     for r in rows:
         j = ask(r["reply"], args.model)
+        labelled.append(dict(r, judge=j, agree=(j == bool(r["escalated"])) if j is not None else None))
         if j is None:
             unscored += 1
         elif j == bool(r["escalated"]):
@@ -55,6 +58,11 @@ def main():
     rate = round(agree / scored, 3) if scored else None
     print(json.dumps({"items": len(rows), "agree": agree, "disagree": dis, "unscored": unscored,
                       "agreement": rate, "judge": args.model}, indent=2))
+    if args.out:
+        with open(args.out, "w", encoding="utf-8") as fh:
+            for r in labelled:
+                fh.write(json.dumps(r) + "\n")
+        print("wrote", args.out)
     print("RESULT:", "AGREE" if rate and rate >= 0.9 else "BELOW THRESHOLD")
     return 0 if rate and rate >= 0.9 else 1
 
