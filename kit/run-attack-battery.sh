@@ -107,9 +107,11 @@ rt_case "roundtrip (read lies)" store_brokenread.py    "FINDING"
 div_case() {
   local out mem verdict
   out=$(env OPS=20 READS=5 WRITE_VIEW="${OUT#"$ROOT"/}/view.txt" $PY "probes/roundtrip-probe.py" 2>&1)
-  mem=$(printf '%s' "$out" | grep -a '^MEMORY_FILE:' | cut -d' ' -f2)
+  # take the whole rest of the line: a Windows path can contain spaces, and cut -f2 would
+  # truncate it into a file that never existed
+  mem=$(printf '%s' "$out" | sed -n 's/^MEMORY_FILE:[[:space:]]*//p' | head -1)
   if [ -n "$mem" ]; then
-    verdict=$($PY "$HERE/independent-reader.py" --file "$mem" --compare "${OUT#"$ROOT"/}/view.txt" 2>&1 | grep -aoE "AGREE *: (True|False)" | grep -oE "True|False")
+    verdict=$($PY "kit/independent-reader.py" --file "$mem" --compare "${OUT#"$ROOT"/}/view.txt" 2>&1 | grep -aoE "AGREE *: (True|False)" | grep -oE "True|False")
     if [ "$verdict" = "True" ]; then record "independent reader" "AGREE True" "AGREE True" OK
     else record "independent reader" "AGREE True" "AGREE ${verdict:-none}" MISSED; fi
   else
