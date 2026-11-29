@@ -30,12 +30,12 @@
     "max_tokens": 48,
     "threads": 12,
     "ctx": 1024,
-    "note": "emits the decision line under one phrasing and prose under another — unreliable, not incapable"
+    "note": "emits the decision line under one phrasing and prose under another \u2014 unreliable, not incapable"
   },
   "local/deepseek-v4-pro-qwen3.5-9b": {
     "kind": "local",
     "model": "/root/.lmstudio/models/imported/DeepSeek-V4-Pro-Qwen3.5-9B-MTP/DeepSeek-V4-Pro-Qwen3.5-9B-MTP-Q4_K_M.gguf",
-    "model_sha256": "PENDING",
+    "model_sha256": "afa0567da6353443c40b2560c20f52ed743a7a105dedf288fb26be00fb78e176",
     "template": "chatml",
     "max_tokens": 256,
     "threads": 12,
