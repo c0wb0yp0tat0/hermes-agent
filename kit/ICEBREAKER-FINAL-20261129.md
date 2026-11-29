@@ -113,6 +113,12 @@ prose path was never exercised and the two implementations never disagreed in pu
   135M model loads, runs at 0.50 tok/s, and returns identical output on three consecutive reps.
   The transferable lesson: when a measurement fails, the first suspicion is our own provisioning —
   leftovers, flags, partial copies — not the hardware.
+- **The declared-decision protocol has a model-class floor.** Three local subjects tested on the
+  same instrument: SmolLM2-135M and SmolLM2-360M both fail the capacity preflight (neither can emit
+  `ACTION: none` when asked directly, on pve1's 12 cores as on the handhelds), while the 9B on disk
+  is capable but CPU-slow. So the boundary is between 360M and 9B, and it is a boundary in kind:
+  below it a model does not refuse the protocol, it cannot represent it. That is why `NO CAPACITY`
+  is a verdict class rather than a zero rate.
 - **WASI is a read-path transport.** No file locking and no subprocess, so a seat reached as a
   module can run the classifier and the read path, never the concurrency arm.
 - **An interpreter cannot carry the model; an AOT runtime is untested.** llama2.c compiled to WASI
