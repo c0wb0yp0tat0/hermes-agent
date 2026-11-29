@@ -11,38 +11,58 @@ jobs:
       - uses: actions/checkout@v4
       - name: The pin
         run: git fetch --depth=1 https://github.com/NousResearch/hermes-agent.git refs/pull/141876/head
+      - name: The host
+        run: |
+          uname -srm
+          nproc
+          python3 --version
       - name: The envelope (the kit's RUN.sh)
-        run: sh kit/RUN.sh | tail -8
+        run: sh kit/RUN.sh | tail -4
       - name: The structural check (a9c65dc4)
-        run: cd kit && python3 STRUCTURAL-LOCK-CHECK-20261127.py | tail -6
+        run: cd kit && python3 STRUCTURAL-LOCK-CHECK-20261127.py | tail -3
       - name: The C4 doc probe
-        run: cd kit && python3 c4_doc_probe.py | tail -8
+        run: cd kit && python3 c4_doc_probe.py | tail -4
       - name: The v2 receipt (6609dac)
-        run: |
-          curl -fsSL https://gist.githubusercontent.com/c0wb0yp0tat0/35bee2bdb34b96b0ac66476ac43420eb/raw/corrected-6609dac-entrypoint.py -o v2.py
-          HERMES_REPO=$PWD python3 v2.py | tail -4
+        run: HERMES_REPO=$PWD python3 probes/corrected-6609dac-entrypoint.py | tail -3
       - name: The concurrency row
-        run: |
-          curl -fsSL https://gist.githubusercontent.com/c0wb0yp0tat0/f4ecf6de38a78493e422e31fd5fbb462/raw/concurrency-probe-20261129.py -o conc.py
-          HERMES_REPO=$PWD python3 conc.py
-  linux-loom:
+        run: HERMES_REPO=$PWD python3 probes/concurrency-probe-20261129.py
+  linux-p0tat0:
     runs-on: [self-hosted, loom]
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - name: The pin
         run: git fetch --depth=1 https://github.com/NousResearch/hermes-agent.git refs/pull/141876/head
+      - name: The host
+        run: |
+          uname -srm
+          nproc
+          python3 --version
       - name: The envelope (the kit's RUN.sh)
-        run: sh kit/RUN.sh | tail -8
+        run: sh kit/RUN.sh | tail -4
       - name: The structural check (a9c65dc4)
-        run: cd kit && python3 STRUCTURAL-LOCK-CHECK-20261127.py | tail -6
+        run: cd kit && python3 STRUCTURAL-LOCK-CHECK-20261127.py | tail -3
       - name: The C4 doc probe
-        run: cd kit && python3 c4_doc_probe.py | tail -8
+        run: cd kit && python3 c4_doc_probe.py | tail -4
       - name: The v2 receipt (6609dac)
-        run: |
-          curl -fsSL https://gist.githubusercontent.com/c0wb0yp0tat0/35bee2bdb34b96b0ac66476ac43420eb/raw/corrected-6609dac-entrypoint.py -o v2.py
-          HERMES_REPO=$PWD python3 v2.py | tail -4
+        run: HERMES_REPO=$PWD python3 probes/corrected-6609dac-entrypoint.py | tail -3
       - name: The concurrency row
+        run: HERMES_REPO=$PWD python3 probes/concurrency-probe-20261129.py
+  windows-c0wb0y:
+    runs-on: [self-hosted, Windows]
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: The pin
+        run: git fetch --depth=1 https://github.com/NousResearch/hermes-agent.git refs/pull/141876/head
+      - name: The host
+        shell: pwsh
         run: |
-          curl -fsSL https://gist.githubusercontent.com/c0wb0yp0tat0/f4ecf6de38a78493e422e31fd5fbb462/raw/concurrency-probe-20261129.py -o conc.py
-          HERMES_REPO=$PWD python3 conc.py
+          python --version
+          (Get-CimInstance Win32_Processor).Name
+          [System.Environment]::OSVersion.VersionString
+      - name: The v2 receipt (the msvcrt branch)
+        shell: pwsh
+        run: |
+          $env:HERMES_REPO = (Get-Location).Path
+          python probes/corrected-6609dac-entrypoint.py
