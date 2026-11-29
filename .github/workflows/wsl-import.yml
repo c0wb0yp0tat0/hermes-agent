@@ -25,4 +25,7 @@ jobs:
           wsl.exe -l -v
           echo === run python inside it ===
           wsl.exe -d UbuntuProbe -- bash -lc "uname -srm; (python3 -V || apt-get update -qq && apt-get install -y -qq python3 >/dev/null && python3 -V) 2>&1"
+          echo === the probe inside WSL2 ===
+          for /f %%i in ('wsl.exe -d UbuntuProbe -- wslpath -u "%CD%"') do set WSLDIR=%%i
+          wsl.exe -d UbuntuProbe -- bash -lc "apt-get update -qq >/dev/null 2>&1; DEBIAN_FRONTEND=noninteractive apt-get install -y -qq python3 git >/dev/null 2>&1; cd %WSLDIR% && git config --global --add safe.directory '*' && python3 -V && HERMES_REPO=%WSLDIR% python3 probes/read-api-probe.py 2>&1 | tail -6"
           exit /b 0
