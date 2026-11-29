@@ -87,6 +87,26 @@ On this surface read-invoked is zero by construction: the tool schema has no rea
 
 The restore returns the source, turns the silent miss into a logged one, and puts the summary back into navigation. The compensations — failure-path entries, nearest-entry hints, replaced-entry fields — are the debt the restore retires.
 
+**The compensation, removed.** The phase-1 kit stands as shipped: `sh RUN.sh`, one command, GREEN·GREEN·GREEN·RED, receipt `3ff6aee4…fba9`, hash matching as the verification. Nothing in it has been withdrawn.
+
+**Why the echoes fell.** What changed is the compensation, and it changed because the restore made it visible. The four echo sites the record inventoried were the store handing content back on every mutation. On `#141876` the read exists, so three of them were removed: `removed_entry`, `replaced_entry`, `patched_entry_before` and after. Both receipts are identical before and after the removal — `9e45b168` ALL PASS, `4fa0d60a` UNCHANGED at 320 cycles; `bf3077ba` and `0a50b918` at 60. **Removing them moves the read path by zero bits.** 136 tests pass, 4 skip. `closest_entries` stays, because it's a word-similarity hint and not the store, and the batch surface stays, because a batch is one reviewed unit.
+
+@kvnloo, your concurrency shape, run to the end: four writers, a looping reader, twenty trials. Locked, 1,280 committed and 1,280 on disk, nothing lost. Lock removed, 2,000 committed and 133 on disk, 1,867 lost, in 20 of 20 trials. The unlocked arm reports more successes while persisting seven per cent of them. Your rule is load-bearing, and now it has a number.
+
+**The deployment leg.** The instrument is a WASI module now, `6788b9f5`, and the only per-platform artefact is a small interpreter. It runs under WasmEdge, wasm3 and Node's WASI with the same case table, and nine seats ran it three consecutive times — ubuntu, rig, loom, avrea x86-64, avrea arm64, macOS arm64, Windows native, Windows Server 2025, WSL2 — 27 seat-runs, zero failures, 34 to 76 seconds each. Each seat provisions its own runtime and prints its own receipt. The fastest completes the whole kit in 18.47 seconds. The kit, in both its forms — the original deployable (`deploy.sh`, one command, per-seat receipts) and the hybridized WASI form (`kit/wasm`, the same case table on three runtimes) — lives at [portable-instrument-kit](https://github.com/c0wb0yp0tat0/portable-instrument-kit), with the evidence and the demonstration record beside it.
+
+Getting Windows into that set cost thirteen commits and taught the only new rule of the night: **a path lives in two namespaces, so remove the crossing rather than translate across it.** Every path handed to an interpreter is now relative to the repository root.
+
+**A second implementation, so the number is checkable without us.** `readcheck.wasm`, 40 lines of C on WASI, decides whether a run's two digests match the pinned pair. PASS on a real receipt under all three runtimes, FAIL when a digest is altered. Every seat runs it after measuring, so a receipt is verified in a second language on the machine that produced it.
+
+**What the read instrument cannot say, and now does not pretend to.** Whether an agent calls the read and uses what comes back is a different measurement. On two real sessions: 4,102 turns with 33 reads, 30 with results, one visibly used, 29 not, 3 unscored; 5,452 turns with none. Visible use only, so 3.3 per cent is a lower bound. A read whose result was not captured is UNSCORED, never zero.
+
+**The arithmetic of acceptance, labelled as arithmetic.** Seven distinct namespace defects across eight Windows runs puts the discovered rate near 0.875 a run, with a 95% interval of [0.35, 1.80]. My three invalid measurements are not in that count; they were caught before the matrix and are listed separately. Treating the rate as Poisson, a single clean run is clean about 42 per cent of the time, so one green carries a 58 per cent chance of luck; three consecutive clean runs reach about 93 per cent, and they were the bar we merged on. That is the model doing the arithmetic, not a measurement.
+
+**The asks, unchanged in shape and sharper in number.** @kvnloo, the cold re-run with the prediction committed first: the digest is `3ff6aee4…` for the phase-1 kit and `9e45b168…` / `4fa0d60a…` for the four-arm battery at 320 cycles, with `bf3077ba…` / `0a50b918…` at 60 for a seat that can't spend the cycles. @3oltan-seo, your contour is the one this was aimed at, and your correction stands: the discriminator is the miss-rate trend, not zero misses.
+
+Either door, on either contour, tells us more than anything else in this comment. A mismatch is a receipt entry, not an argument.
+
 **the compaction leg**
 
 The gate, as set: at least zero percentage points at 300-plus cycles, four to eight times, whole run, never below baseline. It fails.
@@ -206,27 +226,3 @@ The third's frame is data trust: the four pillars are one surface at four levels
 The work above is the clarification and the response to your replies. Any kind of feedback is welcome — the spec, the child, the kit, the rows, the tone, all of it. I do my best not to have a lazy eye about this work; the joke's on me, I've only got the one good eye. Name what is wrong or missing, and the next version follows your read.
 
 *Prepared with Hermes and reviewed by @c0wb0yp0tat0 before posting.*
-
----
-
-**since Thursday — what the read work did next**
-
-The phase-1 kit stands as shipped: `sh RUN.sh`, one command, GREEN·GREEN·GREEN·RED, receipt `3ff6aee4…fba9`, hash matching as the verification. Nothing in it has been withdrawn.
-
-What changed is the compensation, and it changed because the restore made it visible. The four echo sites the record inventoried were the store handing content back on every mutation. On `#141876` the read exists, so three of them were removed: `removed_entry`, `replaced_entry`, `patched_entry_before` and after. Both receipts are identical before and after the removal — `9e45b168` ALL PASS, `4fa0d60a` UNCHANGED at 320 cycles; `bf3077ba` and `0a50b918` at 60. **Removing them moves the read path by zero bits.** 136 tests pass, 4 skip. `closest_entries` stays, because it's a word-similarity hint and not the store, and the batch surface stays, because a batch is one reviewed unit.
-
-@kvnloo, your concurrency shape, run to the end: four writers, a looping reader, twenty trials. Locked, 1,280 committed and 1,280 on disk, nothing lost. Lock removed, 2,000 committed and 133 on disk, 1,867 lost, in 20 of 20 trials. The unlocked arm reports more successes while persisting seven per cent of them. Your rule is load-bearing, and now it has a number.
-
-**The deployment leg.** The instrument is a WASI module now, `6788b9f5`, and the only per-platform artefact is a small interpreter. It runs under WasmEdge, wasm3 and Node's WASI with the same case table, and nine seats ran it three consecutive times — ubuntu, rig, loom, avrea x86-64, avrea arm64, macOS arm64, Windows native, Windows Server 2025, WSL2 — 27 seat-runs, zero failures, 34 to 76 seconds each. Each seat provisions its own runtime and prints its own receipt. The fastest completes the whole kit in 18.47 seconds. The kit, in both its forms — the original deployable (`deploy.sh`, one command, per-seat receipts) and the hybridized WASI form (`kit/wasm`, the same case table on three runtimes) — lives at [portable-instrument-kit](https://github.com/c0wb0yp0tat0/portable-instrument-kit), with the evidence and the demonstration record beside it.
-
-Getting Windows into that set cost thirteen commits and taught the only new rule of the night: **a path lives in two namespaces, so remove the crossing rather than translate across it.** Every path handed to an interpreter is now relative to the repository root.
-
-**A second implementation, so the number is checkable without us.** `readcheck.wasm`, 40 lines of C on WASI, decides whether a run's two digests match the pinned pair. PASS on a real receipt under all three runtimes, FAIL when a digest is altered. Every seat runs it after measuring, so a receipt is verified in a second language on the machine that produced it.
-
-**What the read instrument cannot say, and now does not pretend to.** Whether an agent calls the read and uses what comes back is a different measurement. On two real sessions: 4,102 turns with 33 reads, 30 with results, one visibly used, 29 not, 3 unscored; 5,452 turns with none. Visible use only, so 3.3 per cent is a lower bound. A read whose result was not captured is UNSCORED, never zero.
-
-**The arithmetic of acceptance, labelled as arithmetic.** Seven distinct namespace defects across eight Windows runs puts the discovered rate near 0.875 a run, with a 95% interval of [0.35, 1.80]. My three invalid measurements are not in that count; they were caught before the matrix and are listed separately. Treating the rate as Poisson, a single clean run is clean about 42 per cent of the time, so one green carries a 58 per cent chance of luck; three consecutive clean runs reach about 93 per cent, and they were the bar we merged on. That is the model doing the arithmetic, not a measurement.
-
-**The asks, unchanged in shape and sharper in number.** @kvnloo, the cold re-run with the prediction committed first: the digest is `3ff6aee4…` for the phase-1 kit and `9e45b168…` / `4fa0d60a…` for the four-arm battery at 320 cycles, with `bf3077ba…` / `0a50b918…` at 60 for a seat that can't spend the cycles. @3oltan-seo, your contour is the one this was aimed at, and your correction stands: the discriminator is the miss-rate trend, not zero misses.
-
-Either door, on either contour, tells us more than anything else in this comment. A mismatch is a receipt entry, not an argument.
