@@ -43,3 +43,22 @@ itself carries no stale markers, which is the honest result and the number to wa
 The other four mechanisms from the harvest are either already policy (dual-polarity segments), already measured
 (the anchor bookkeeping), or parked with a reason (row 7). These two are the ones that turn an invisible loss into
 a number, which is the only thing that changes a decision.
+
+## 3. `independent-reader.py` — the diversity axis (k-of-n is not enough)
+
+Sixteen seats running one implementation protect against environment error and nothing against a design
+fault shared by every seat. This is the second implementation: it parses `MEMORY.md`/`USER.md` from scratch —
+no import of the store, no shared helper — and produces its own entry list and digest.
+
+```bash
+# the store's rendered view, saved by the probe or a one-liner:
+python3 kit/independent-reader.py --file MEMORY.md --compare view.txt
+```
+
+- **AGREE** = both implementations normalized the same bytes to the same entry set.
+- **DISAGREE** = a design fault in one of them (or a format assumption that only one knows).
+
+Earned 2026-11-29: the first run disagreed on a benign fixture, because the store renders a rule/title/rule
+header that the reader was counting as an entry. That is the axis working — it found a format assumption in
+minutes that sixteen re-runs would never have surfaced. The fix belongs in the reader (learn the format), not
+in the comparison (loosen it).
