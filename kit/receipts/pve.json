@@ -1,7 +1,8 @@
 {
   "host": "pve",
-  "ts": "2026-11-29T09:46:20Z",
-  "kit_sha256": "ac544032372ec953407fa26353751d161e1c499424f8bdc024c91b2f6e0e74f8",
-  "seat_receipt_sha256": "6a3e8b61f867c816c79d8db029374a9d95dc26928d317244bac97ce7f247c648",
-  "kitted": true
+  "ts": "2026-11-29T09:52:31Z",
+  "kit_sha256": "acc5a3b47df55e3c3007e14dd43b2f61ea3ecc28f8d4626db069574a98435928",
+  "seat_receipt_sha256": "79809c31c03e69a0e74d9d5ac9620ec49296680b580e749bde512c428c891c2a",
+  "kitted": true,
+  "wasi_gap": false
 }

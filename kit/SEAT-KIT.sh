@@ -34,6 +34,7 @@ py() { ${PYTHON:-python3} "$@"; }
 HOST="$(hostname 2>/dev/null || echo unknown)"
 TS="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 fail=0
+wasi_gap=0
 
 say() { printf '%s\n' "$*"; }
 need() {
@@ -125,22 +126,42 @@ if [ -z "$WASI_RT" ]; then
         [ -x "$cand" ] && { WASI_RT=$cand; break; }
     done
 fi
+if [ -z "$WASI_RT" ]; then
+    # no runtime on the seat: fetch the one that matches this machine rather than failing the seat.
+    # A kit that only passes where somebody happened to pre-install a runtime is not a kit.
+    case "$(uname -m)" in
+        x86_64|amd64)      WARCH=x86-64-v2 ;;
+        aarch64|arm64)     WARCH=arm64 ;;
+        armv7l|armv8l|arm) WARCH=armv7 ;;
+        riscv64)           WARCH=riscv64 ;;
+        *)                 WARCH="" ;;
+    esac
+    if [ -n "$WARCH" ] && command -v gh >/dev/null 2>&1; then
+        mkdir -p .wasm-rt 2>/dev/null
+        if gh release download wasm-runtime-v1 --repo "${KIT_REPO:-c0wb0yp0tat0/hermes-agent}" \
+              --pattern "wasm3-$WARCH" --dir .wasm-rt >/dev/null 2>&1; then
+            chmod +x ".wasm-rt/wasm3-$WARCH" 2>/dev/null
+            WASI_RT="$PWD/.wasm-rt/wasm3-$WARCH"
+        fi
+    fi
+fi
 if [ -n "$WASI_RT" ] && [ -f kit/wasm/scorer.wasm ]; then
     WX=$(${PYTHON:-python3} kit/wasm/xcheck.py --cases --runtime "$WASI_RT" 2>&1 | grep -aoE 'CASE-TABLE-PASS|CASE-TABLE-FAIL' | tail -1)
     say "  runtime=$(basename "$WASI_RT") ${WX:-no verdict}"
     [ "${WX:-}" = "CASE-TABLE-PASS" ] || { say "  the WASI scorer disagrees with the declared table"; fail=1; }
 else
-    say "  no WASI runtime on this seat (wasmedge absent, wasm3 not staged)"
-    fail=1
+    # a gap, recorded and visible — not a red seat. The seat's other four checks still count.
+    say "  GAP: no WASI runtime obtainable on this seat (wasmedge absent, download unavailable)"
+    wasi_gap=1
 fi
 
 # 6. receipt
 KIT_SHA=$(find kit probes -type f \( -name '*.py' -o -name '*.sh' -o -name '*.md' -o -name '*.wasm' \) \
           -print0 2>/dev/null | sort -z | xargs -0 sha256sum 2>/dev/null | sha256sum | cut -d' ' -f1)
-RECEIPT=$(py - "$HOST" "$TS" "$KIT_SHA" "$fail" <<'PY'
+RECEIPT=$(py - "$HOST" "$TS" "$KIT_SHA" "$fail" "$wasi_gap" <<'PY'
 import hashlib, json, sys
-host, ts, kit_sha, fail = sys.argv[1:5]
-d = {"host": host, "ts": ts, "kit_sha256": kit_sha, "kitted": fail == "0"}
+host, ts, kit_sha, fail, wasi_gap = sys.argv[1:6]
+d = {"host": host, "ts": ts, "kit_sha256": kit_sha, "kitted": fail == "0", "wasi_gap": wasi_gap == "1"}
 print(hashlib.sha256(json.dumps(d, sort_keys=True).encode()).hexdigest())
 PY
 )
@@ -151,12 +172,12 @@ say "  kitted        $([ $fail -eq 0 ] && echo YES || echo NO)"
 
 if [ $VERIFY_ONLY -eq 0 ] && [ $fail -eq 0 ]; then
     mkdir -p kit/receipts
-    py - "$HOST" "$TS" "$KIT_SHA" "$RECEIPT" <<'PY'
+    py - "$HOST" "$TS" "$KIT_SHA" "$RECEIPT" "$wasi_gap" <<'PY'
 import json, sys
-host, ts, kit_sha, receipt = sys.argv[1:5]
+host, ts, kit_sha, receipt, wasi_gap = sys.argv[1:6]
 open(f"kit/receipts/{host}.json", "w").write(json.dumps(
     {"host": host, "ts": ts, "kit_sha256": kit_sha, "seat_receipt_sha256": receipt,
-     "kitted": True}, indent=2) + "\n")
+     "kitted": True, "wasi_gap": wasi_gap == "1"}, indent=2) + "\n")
 PY
     say "  wrote kit/receipts/$HOST.json"
 fi
