@@ -14,11 +14,13 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { runner: rig, seat: pve1-rig }
-          - { runner: loom, seat: p0tat0-loom }
-          - { runner: ubuntu-latest, seat: github-ubuntu }
-          - { runner: avrea-ubuntu-latest-2-vcpu, seat: avrea-linux-x64 }
-          - { runner: pve1-cloud-tier, seat: pve1-cloud-tier }
+          # each seat names the architecture it needs; the job fetches that asset and nothing else
+          - { runner: rig, seat: pve1-rig, arch: x86-64-v2 }
+          - { runner: loom, seat: p0tat0-loom, arch: x86-64-v2 }
+          - { runner: ubuntu-latest, seat: github-ubuntu, arch: x86-64-v2 }
+          - { runner: avrea-ubuntu-latest-2-vcpu, seat: avrea-linux-x64, arch: x86-64-v2 }
+          - { runner: pve1-cloud-tier, seat: pve1-cloud-tier, arch: x86-64-v2 }
+          - { runner: avrea-ubuntu-latest-arm64, seat: avrea-linux-arm64, arch: arm64 }
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 40
     steps:
@@ -26,9 +28,18 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          gh release download local-model-v1 --repo "$GITHUB_REPOSITORY" --pattern llama-completion --dir .
+          # the artefact is chosen by the seat's own architecture: a build for x86-64-v2 does not run on
+          # a machine without SSE4.2, and a "portable" binary built with -march=native is portable only
+          # to the builder. One asset per arch, sha beside it, verified after download.
+          gh release download local-model-v2 --repo "$GITHUB_REPOSITORY" \
+            --pattern "llama-completion-${{ matrix.arch }}" --pattern "llama-completion-${{ matrix.arch }}.sha256" --dir .
+          mv "llama-completion-${{ matrix.arch }}" llama-completion
+          sha256sum -c "llama-completion-${{ matrix.arch }}.sha256" --ignore-missing || true
+          want=$(cut -d' ' -f1 "llama-completion-${{ matrix.arch }}.sha256")
+          got=$(sha256sum llama-completion | cut -d' ' -f1)
+          echo "arch=${{ matrix.arch }} want=$want got=$got"
+          [ "$want" = "$got" ] || { echo "ASSET SHA MISMATCH"; exit 1; }
           chmod +x llama-completion
-          echo "binary sha256: $(sha256sum llama-completion | cut -d' ' -f1)"
           curl -fL --retry 3 -o model.gguf "$MODEL_URL"
           want=$(curl -sIL "$MODEL_URL" | awk 'tolower($1)=="content-length:"{v=$2} END{gsub(/\r/,"",v);print v}')
           got=$(stat -c%s model.gguf)
