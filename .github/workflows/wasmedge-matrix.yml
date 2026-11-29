@@ -1,0 +1,41 @@
+name: wasmedge-matrix
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  wasi:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { runner: ubuntu-latest, seat: github-ubuntu-x64, asset: manylinux_2_28_x86_64 }
+          - { runner: rig, seat: pve1-rig, asset: manylinux_2_28_x86_64 }
+          - { runner: loom, seat: p0tat0-loom, asset: manylinux_2_28_x86_64 }
+          - { runner: avrea-ubuntu-latest-2-vcpu, seat: avrea-linux-x64, asset: manylinux_2_28_x86_64 }
+          - { runner: avrea-ubuntu-latest-arm-2-vcpu, seat: avrea-linux-arm64, asset: manylinux_2_28_aarch64 }
+          - { runner: avrea-macos-26-8-vcpu, seat: avrea-macos-arm64, asset: darwin_arm64 }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            kit
+      - name: Install WasmEdge 0.18.1 (${{ matrix.asset }})
+        shell: bash
+        run: |
+          set -e
+          mkdir -p "$HOME/we" && cd "$HOME/we"
+          curl -sSL -o we.tar.gz "https://github.com/WasmEdge/WasmEdge/releases/download/0.18.1/WasmEdge-0.18.1-${{ matrix.asset }}.tar.gz"
+          tar xf we.tar.gz
+          BIN=$(find . -type f -name wasmedge | head -1)
+          echo "WASMEDGE_BIN=$BIN" >> "$GITHUB_ENV"
+          chmod +x "$BIN"
+          "$BIN" --version | head -2
+      - name: The WASI module (${{ matrix.seat }})
+        shell: bash
+        run: |
+          echo "seat=${{ matrix.seat }}"
+          uname -srm
+          "$WASMEDGE_BIN" "$PWD/kit/wasm/hello.wasm"
