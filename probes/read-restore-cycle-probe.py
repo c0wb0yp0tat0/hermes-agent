@@ -101,6 +101,8 @@ def main():
     (fixture / "MEMORY.md").write_text("K: 0", encoding="utf-8")
 
     misses = []
+    stale_reads = 0
+    phantom_reads = 0
     t0 = time.time()
     for i in range(1, N + 1):
         st = fresh()
@@ -109,6 +111,14 @@ def main():
             sys.exit(f"FATAL: replace failed at cycle {i}: {r}")
         read = fresh()
         got = read.format_for_system_prompt("memory") or ""
+        raw = (fixture / "MEMORY.md").read_text(encoding="utf-8")
+        indep = "\n".join(e for e in raw.split("\n\u00a7\n") if e.strip())
+        byte_has = f"K: {i}" in indep
+        store_has = f"K: {i}" in got
+        if byte_has and not store_has:
+            stale_reads += 1
+        if store_has and not byte_has:
+            phantom_reads += 1
         if f"K: {i}" not in got:
             misses.append(i)
 
@@ -165,6 +175,7 @@ def main():
         "cold_detail_resolution": cold_detail,
         "cold_details_survived": survived,
         "cold_details_total": 20,
+        "oracle": {"stale_reads": stale_reads, "phantom_reads": phantom_reads},
         "concurrent": {"writer_patches": WRITER_PATCHES, "rollbacks": rollbacks,
                        "final_converged": final_ok},
         "pressure": {"entries": PRESSURE_ENTRIES, "add_refused": refused,
@@ -188,7 +199,8 @@ def main():
     sp.write_text(json.dumps(side, indent=2), encoding="utf-8")
     print(f"SIDE-ENV-DATE (unhashed): {sp}")
     ok = (not misses and cold_detail >= 0.9 and rollbacks == 0 and final_ok
-          and refused and survivors == PRESSURE_ENTRIES)
+          and refused and survivors == PRESSURE_ENTRIES
+          and stale_reads == 0 and phantom_reads == 0)
     print("RESULT:", "ALL PASS" if ok else "FINDING")
     return 0 if ok else 1
 
