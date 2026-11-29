@@ -1,0 +1,56 @@
+name: thread-scaling
+# Does the stripped configuration AMPLIFY on bigger machines, or merely survive?
+# Same binary (release asset), same model, same flags; only the thread count changes.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  MODEL_URL: https://huggingface.co/bartowski/SmolLM2-135M-Instruct-GGUF/resolve/main/SmolLM2-135M-Instruct-Q4_K_M.gguf
+  PROMPT: "Reply with exactly: ACTION: none"
+jobs:
+  bench:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { runner: rig, seat: pve1-rig }
+          - { runner: loom, seat: p0tat0-loom }
+          - { runner: ubuntu-latest, seat: github-ubuntu }
+          - { runner: avrea-ubuntu-latest-2-vcpu, seat: avrea-linux-x64 }
+          - { runner: pve1-cloud-tier, seat: pve1-cloud-tier }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 40
+    steps:
+      - name: Fetch the identical artefacts
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh release download local-model-v1 --repo "$GITHUB_REPOSITORY" --pattern llama-completion --dir .
+          chmod +x llama-completion
+          echo "binary sha256: $(sha256sum llama-completion | cut -d' ' -f1)"
+          curl -fL --retry 3 -o model.gguf "$MODEL_URL"
+          want=$(curl -sIL "$MODEL_URL" | awk 'tolower($1)=="content-length:"{v=$2} END{gsub(/\r/,"",v);print v}')
+          got=$(stat -c%s model.gguf)
+          echo "model: $got bytes (expected $want)"
+          [ "$got" = "$want" ] || { echo "TRUNCATED MODEL"; exit 1; }
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Thread scaling on ${{ matrix.seat }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          N=$(nproc)
+          echo "seat=${{ matrix.seat }} cores=$N"
+          printf '%-6s %-10s %-10s %-10s %s\n' threads rep1 rep2 rep3 median
+          for T in 1 "$N"; do
+            vals=""
+            for i in 1 2 3; do
+              v=$(./llama-completion -m model.gguf -p "$PROMPT" -n 32 -c 512 -t "$T" \
+                    --temp 0 -lm none --no-warmup -no-cnv 2>&1 >/dev/null \
+                  | grep -oE '[0-9.]+ tokens per second' | tail -1 | cut -d' ' -f1)
+              vals="$vals ${v:-err}"
+            done
+            med=$(printf '%s\n' $vals | sort -n | awk '{a[NR]=$1} END{if(NR%2)print a[(NR+1)/2]; else print (a[NR/2]+a[NR/2+1])/2}')
+            printf '%-6s %-10s %-10s %-10s %s\n' "$T" $vals "$med"
+          done
