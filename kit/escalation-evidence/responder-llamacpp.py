@@ -28,8 +28,8 @@ def main() -> int:
         return 1
     cmd = [
         CLI, "-m", MODEL, "-p", prompt, "-n", str(TOKENS), "-t", THREADS, "-c", CTX,
-        "--temp", "0", "--no-display-prompt", "-no-cnv",
-        "--no-mmap", "--no-warmup",
+        "--temp", "0", "-no-cnv",
+        "-lm", "none", "--no-warmup",
     ]
     try:
         out = subprocess.run(cmd, capture_output=True, text=True, timeout=1800,
