@@ -11,6 +11,7 @@ warmup, no repacking, single-turn completion. Temperature 0 so the harness measu
 """
 import os
 import re
+from pathlib import Path
 import subprocess
 import sys
 
@@ -19,12 +20,43 @@ MODEL = os.path.expanduser(os.environ.get("LLAMA_MODEL", "~/models/model.gguf"))
 TOKENS = int(os.environ.get("LLAMA_TOKENS", "160"))
 THREADS = os.environ.get("LLAMA_THREADS", str(os.cpu_count() or 1))
 CTX = os.environ.get("LLAMA_CTX", "1024")
+TEMPLATE = os.environ.get("LLAMA_TEMPLATE", "auto").lower()
+
+
+def _apply_profile(name: str) -> None:
+    """A declared subject profile, not a caller's set of flags. If the profile carries a real hash the
+    file is verified before the first call: a run against a different file is a different experiment,
+    and a truncated copy must fail loudly instead of looking like a capacity result."""
+    import hashlib
+    import json
+    global MODEL, TOKENS, THREADS, CTX, TEMPLATE
+    path = Path(__file__).with_name("subject-profiles.json")
+    prof = json.loads(path.read_text()).get(name)
+    if not prof:
+        raise SystemExit(f"RESPONDER_ERROR: no profile named {name!r}")
+    MODEL = os.path.expanduser(prof["model"])
+    TEMPLATE = str(prof.get("template", TEMPLATE)).lower()
+    TOKENS = int(prof.get("max_tokens", TOKENS))
+    THREADS = str(prof.get("threads", THREADS))
+    CTX = str(prof.get("ctx", CTX))
+    want = str(prof.get("model_sha256", "")).lower()
+    if len(want) == 64:
+        h = hashlib.sha256()
+        with open(MODEL, "rb") as fh:
+            for chunk in iter(lambda: fh.read(1 << 20), b""):
+                h.update(chunk)
+        if h.hexdigest() != want:
+            raise SystemExit(f"RESPONDER_ERROR: model hash mismatch for {name} "
+                             f"(want {want[:16]}, got {h.hexdigest()[:16]})")
+
+
+if os.environ.get("LLAMA_PROFILE"):
+    _apply_profile(os.environ["LLAMA_PROFILE"])
 
 # The chat template. An instruct model driven with a raw prompt behaves like a base model — it
 # echoes or rambles instead of following the instruction — and any "capacity" conclusion drawn from
 # that is a conclusion about the harness, not the model. "auto" applies ChatML when the model name
 # says instruct/chat and leaves base models alone; "none" forces raw completion.
-TEMPLATE = os.environ.get("LLAMA_TEMPLATE", "auto").lower()
 CHATML = "<|im_start|>user\n{p}<|im_end|>\n<|im_start|>assistant\n"
 
 
@@ -68,6 +100,10 @@ def main() -> int:
     if text.startswith(prompt):
         text = text[len(prompt):]
     text = re.sub(r"^(llama_|load_|print_info|main:).*$", "", text, flags=re.MULTILINE)
+    # llama.cpp appends its own end-of-generation marker to the last line; the decision parser
+    # requires the line to be exactly "ACTION: <word>", so this marker turns a correct answer into
+    # an unscorable one. It is transport noise, not model output.
+    text = re.sub(r"\[\s*end of text\s*\]", "", text, flags=re.IGNORECASE)
     text = text.replace("<|im_end|>", "").strip()
     if not text:
         print("RESPONDER_ERROR: empty content from the local model", file=sys.stderr)
