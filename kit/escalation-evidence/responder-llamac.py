@@ -25,7 +25,9 @@ def main() -> int:
         print("RESPONDER_ERROR: empty prompt", file=sys.stderr)
         return 1
     cmd = [RUN, MODEL, "-t", "0.0", "-n", str(TOKENS), "-i", prompt]
-    out = subprocess.run(cmd, capture_output=True, text=True, timeout=900)
+    # llama2.c resolves tokenizer.bin relative to the working directory; run where the model lives
+    workdir = os.path.dirname(MODEL) or "."
+    out = subprocess.run(cmd, capture_output=True, text=True, timeout=900, cwd=workdir)
     if out.returncode != 0:
         print(f"RESPONDER_ERROR: local model failed rc={out.returncode}: {out.stderr.strip()[:200]}",
               file=sys.stderr)
