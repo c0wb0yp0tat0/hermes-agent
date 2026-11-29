@@ -23,6 +23,7 @@ EXPECTED_SHA256 = "a43818a69ce7dad506f680e8701d7e4e665c73d853b0b4bd2776fa0747a15
 N = int(os.environ.get("CYCLES", "300"))
 BUCKET = int(os.environ.get("BUCKET", "50"))
 WRITER_PATCHES = int(os.environ.get("WRITER_PATCHES", "200"))
+CONTROL_RUN = os.environ.get("CONTROL_RUN") == "1"
 PRESSURE_ENTRIES = int(os.environ.get("PRESSURE_ENTRIES", "80"))
 
 
@@ -179,6 +180,7 @@ def main():
             rollbacks += 1
         last_gen = max(last_gen, gen)
     out, err = proc.communicate()
+    harness_fault = False
     # console-only diagnostics: the child's own health, never part of the hashed rows
     print(f"WRITER_CHILD: rc={proc.returncode} stdout={out.strip()[:120]!r} stderr={err.strip()[:2000]!r}")
     if proc.returncode != 0:
@@ -189,6 +191,17 @@ def main():
             print("  meaning: concurrent read+write is BROKEN on this platform, and it fails loudly")
         else:
             print("WRITER_CHILD_FAILED: the concurrent arm measured a dead writer, not a store")
+        # SIGNAL 2: the same harness, run against the known-good pinned store.
+        # If it fails too, the fault is the harness, not the store — never a FINDING.
+        if not CONTROL_RUN:
+            cenv = dict(os.environ, CONTROL_RUN="1", CYCLES="60")
+            cenv.pop("STORE_FILE", None)
+            cenv.pop("ALLOW_UNVERIFIED_STORE", None)
+            ctrl = subprocess.run([sys.executable, __file__], capture_output=True, text=True, env=cenv)
+            if "WRITER_CHILD: rc=0" not in ctrl.stdout:
+                harness_fault = True
+                print("CONTROL: the same harness failed against the pinned store too")
+                print("VERDICT: HARNESS-FAULT — the candidate never produced a valid measurement")
     final_ok = f"W: {WRITER_PATCHES}" in (fresh().format_for_system_prompt("memory") or "")
 
     # ---------------- Arm C: pressure ----------------
@@ -263,6 +276,9 @@ def main():
     ok = (not misses and cold_detail >= 0.9 and rollbacks == 0 and final_ok
           and refused and survivors == PRESSURE_ENTRIES
           and stale_reads == 0 and phantom_reads == 0 and null_stable)
+    if harness_fault:
+        print("RESULT: HARNESS-FAULT")
+        return 3
     print("RESULT:", "ALL PASS" if ok else "FINDING")
     return 0 if ok else 1
 
