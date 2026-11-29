@@ -56,8 +56,10 @@ def main():
     resolution = round(1.0 / CYCLES, 6)
 
     def noise(path):
+        # noise is measured on the BASE runs only: including the fix runs lets a
+        # deterministic regression become its own noise floor and certifies it.
         vals = []
-        for r, _, _ in base_runs + fix_runs:
+        for r, _, _ in base_runs:
             v = r
             for k in path:
                 v = v[k]
@@ -66,11 +68,15 @@ def main():
         return round(max(vals) - min(vals), 6) if len(vals) > 1 else 0.0
     arms = []
 
-    def arm(name, metric, b, f, lower_is_better=True, path=None):
+    def arm(name, metric, b, f, lower_is_better=True, path=None, hard=0.0):
         delta = round(f - b, 6) if isinstance(b, (int, float)) and isinstance(f, (int, float)) else None
         floor = max(resolution, noise(path)) if path else resolution
+        worse = delta is not None and ((delta > 0) if lower_is_better else (delta < 0))
         if delta is None:
             verdict = "CHANGED" if b != f else "UNCHANGED"
+        elif worse and abs(delta) > hard:
+            # a deterministic regression is never "below noise"
+            verdict = "REGRESSED"
         elif abs(delta) <= floor:
             verdict = "BELOW-NOISE"
         elif (delta < 0) == lower_is_better:
@@ -80,7 +86,7 @@ def main():
         arms.append({"arm": name, "metric": metric, "base": b, "fix": f,
                      "delta": delta, "noise_floor": floor, "verdict": verdict})
 
-    arm("A-sequential", "miss_total", base["miss_total"], fix["miss_total"], path=("miss_total",))
+    arm("A-sequential", "miss_total", base["miss_total"], fix["miss_total"], path=("miss_total",), hard=0.0)
     arm("A-sequential", "miss_rate", base["miss_rate"], fix["miss_rate"], path=("miss_rate",))
     arm("A-cold", "cold_detail_resolution", base["cold_detail_resolution"],
         fix["cold_detail_resolution"], lower_is_better=False)

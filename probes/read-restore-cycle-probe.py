@@ -37,8 +37,12 @@ def load_store(pin):
             sys.exit(f"FATAL: cannot fetch {pin}:tools/memory_tool_store.py: {src.stderr}")
         data = src.stdout.encode("utf-8")
     got = hashlib.sha256(data).hexdigest()
-    if not store_file and got != EXPECTED_SHA256:
-        sys.exit(f"FATAL: sha256 mismatch for {pin}:tools/memory_tool_store.py: got {got}, expected {EXPECTED_SHA256}")
+    allow_unverified = os.environ.get("ALLOW_UNVERIFIED_STORE") == "1"
+    if got != EXPECTED_SHA256 and not allow_unverified:
+        sys.exit(f"FATAL: sha256 mismatch for {pin}:tools/memory_tool_store.py: got {got}, expected {EXPECTED_SHA256}"
+                 " (set ALLOW_UNVERIFIED_STORE=1 only for a deliberate mutant)")
+    print(f"STORE_SHA256: {got}")
+    print(f"STORE_BINDING: {'pinned' if got == EXPECTED_SHA256 else 'unverified (ALLOW_UNVERIFIED_STORE=1)'}")
     d = Path(tempfile.mkdtemp(prefix="rr_cache_6609dac_"))
     (d / "memory_tool_store.py").write_bytes(data)
     (d / "tools").mkdir(exist_ok=True)
