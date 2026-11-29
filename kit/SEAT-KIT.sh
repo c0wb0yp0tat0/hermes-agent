@@ -163,6 +163,19 @@ if [ -z "$WASI_RT" ]; then
         fi
     fi
 fi
+# The released binaries are Linux ELF. On Darwin they will not execute, so a seat that cannot run
+# the shipped interpreter builds its own — wasm3 is plain C, which is the whole point of choosing it.
+if [ -n "$WASI_RT" ] && ! "$WASI_RT" --version >/dev/null 2>&1; then
+    say "  shipped runtime will not execute here; building wasm3 from source"
+    mkdir -p .wasm-rt/src 2>/dev/null
+    if command -v git >/dev/null 2>&1 && command -v cc >/dev/null 2>&1; then
+        git clone --depth 1 -q https://github.com/wasm3/wasm3 .wasm-rt/src 2>/dev/null &&
+        (cc -O2 -Dd_m3HasWASI -o .wasm-rt/wasm3 .wasm-rt/src/source/*.c \
+             .wasm-rt/src/platforms/app/main.c -I .wasm-rt/src/source -lm 2>/dev/null) &&
+        WASI_RT="$PWD/.wasm-rt/wasm3"
+    fi
+    [ -n "$WASI_RT" ] && ! "$WASI_RT" --version >/dev/null 2>&1 && WASI_RT=""
+fi
 if [ -n "$WASI_RT" ] && [ -f kit/wasm/scorer.wasm ]; then
     WX=$(${PYTHON:-python3} kit/wasm/xcheck.py --cases --runtime "$WASI_RT" 2>&1 | grep -aoE 'CASE-TABLE-PASS|CASE-TABLE-FAIL' | tail -1)
     say "  runtime=$(basename "$WASI_RT") ${WX:-no verdict}"
