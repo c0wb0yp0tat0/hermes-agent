@@ -23,7 +23,9 @@ PYEXPR=${1:-python3}
 
 TARBALL=$(mktemp "${TMPDIR:-/tmp}/seatkit.XXXXXX.tgz")
 trap 'rm -f "$TARBALL"' EXIT
-tar -czf "$TARBALL" -C "$ROOT" kit probes tools || { echo "SEAT-SYNC: tar failed"; exit 1; }
+# NEVER ship receipts: a receipt that travels with the kit is the builder's, not the seat's.
+tar -czf "$TARBALL" -C "$ROOT" --exclude='kit/receipts' kit probes tools \
+    || { echo "SEAT-SYNC: tar failed"; exit 1; }
 SHA=$(sha256sum "$TARBALL" | cut -d' ' -f1)
 echo "SEAT-SYNC artifact sha256=$SHA bytes=$(stat -c%s "$TARBALL" 2>/dev/null || stat -f%z "$TARBALL")"
 
