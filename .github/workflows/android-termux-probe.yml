@@ -14,4 +14,10 @@ jobs:
           docker --version || echo "NO_DOCKER"
       - name: Can we run a Termux (Android-family) userland?
         run: |
-          docker run --rm termux/termux-docker:aarch64 sh -c 'uname -a; echo "---"; command -v pkg || echo NO_PKG; python --version 2>/dev/null || python3 --version 2>/dev/null || echo NO_PY'
+          docker run --rm -v "$PWD:/work" -w /work termux/termux-docker:aarch64 sh -c '
+            uname -a; echo "---"
+            pkg update -y >/dev/null 2>&1
+            pkg install -y python git >/dev/null 2>&1
+            echo "--- python"; python -V
+            echo "--- read-api probe"; HERMES_REPO=/work python probes/read-api-probe.py 2>&1 | tail -6
+          '
