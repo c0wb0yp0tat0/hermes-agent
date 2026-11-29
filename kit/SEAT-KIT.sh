@@ -23,9 +23,24 @@ cd "$ROOT" || { echo "FATAL: cannot cd to $ROOT"; exit 2; }
 # still listed directory names — the worst kind of failure, because it looks like a pass.
 LOCK="${TMPDIR:-/tmp}/seat-kit.lock"
 exec 9>"$LOCK" || { echo "SEAT-KIT: cannot open $LOCK"; exit 2; }
-if ! flock -n 9; then
-    echo "SEAT-KIT: BUSY — another kit operation holds $LOCK on this seat"
-    exit 4
+if command -v flock >/dev/null 2>&1; then
+    if ! flock -n 9; then
+        echo "SEAT-KIT: BUSY — another kit operation holds $LOCK on this seat"
+        exit 4
+    fi
+else
+    # macOS and Git Bash have no flock. A CI seat runs one kit at a time by construction, so the
+    # lock is unnecessary there; saying so is better than failing the seat for a missing utility.
+    echo "SEAT-KIT: flock absent on this seat — running unlocked (CI seats are single-tenant)"
+fi
+
+# Userland portability: macOS ships shasum rather than sha256sum, and neither macOS nor Git Bash
+# guarantees timeout(1). The kit should ask the seat what it has, not assume a GNU distribution.
+if ! command -v sha256sum >/dev/null 2>&1 && command -v shasum >/dev/null 2>&1; then
+    sha256sum() { shasum -a 256 "$@"; }
+fi
+if ! command -v timeout >/dev/null 2>&1; then
+    timeout() { [ "$1" = "-k" ] && shift 2 || shift; "$@"; }
 fi
 
 VERIFY_ONLY=0
