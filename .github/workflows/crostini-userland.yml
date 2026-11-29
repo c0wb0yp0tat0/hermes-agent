@@ -1,0 +1,33 @@
+name: crostini-userland
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  crostini-userland:
+    runs-on: avrea-ubuntu-latest-2-vcpu
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            kit
+            probes
+      - name: The pin
+        run: git fetch --depth=1 https://github.com/NousResearch/hermes-agent.git refs/pull/141876/head
+      - name: "Debian bookworm (Crostini's penguin base) — 3.15.2, the four legs"
+        run: |
+          docker run --rm -v "$PWD:/work" -w /work debian:bookworm bash -lc '
+            set -e
+            apt-get update -qq
+            apt-get install -y -qq curl git ca-certificates procps >/dev/null
+            curl -LsSf https://astral.sh/uv/install.sh | sh >/dev/null
+            export PATH=$HOME/.local/bin:$PATH
+            uv python install 3.15.2 >/dev/null
+            echo "--- host"; cat /etc/os-release | head -2; uname -srm; nproc
+            echo "--- python"; uv run --no-project --python 3.15.2 -- python -V
+            echo "--- envelope"; HERMES_REPO=/work uv run --no-project --python 3.15.2 -- sh kit/RUN.sh 2>&1 | tail -8
+            echo "--- structural"; HERMES_REPO=/work uv run --no-project --python 3.15.2 -- python kit/STRUCTURAL-LOCK-CHECK-20261127.py 2>&1 | tail -4
+            echo "--- v2"; HERMES_REPO=/work uv run --no-project --python 3.15.2 -- python probes/corrected-6609dac-entrypoint.py 2>&1 | tail -4
+            echo "--- concurrency"; HERMES_REPO=/work uv run --no-project --python 3.15.2 -- python probes/concurrency-probe-20261129.py 2>&1 | tail -4
+          '
