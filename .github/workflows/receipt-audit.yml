@@ -24,11 +24,16 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
-          RUN_ID: ${{ inputs.run_id || github.event.workflow_run.id }}
+          INPUT_RUN_ID: ${{ inputs.run_id }}
+          EVENT_RUN_ID: ${{ github.event.workflow_run.id }}
         run: |
           set -euo pipefail
+          RUN_ID="${INPUT_RUN_ID:-${EVENT_RUN_ID:-}}"
+          [ -n "$RUN_ID" ] || { echo "receipt-audit: no run id (pass run_id=)"; exit 1; }
+          echo "auditing run $RUN_ID of $REPO"
           mkdir -p logs
-          gh api "repos/$REPO/actions/runs/$RUN_ID/jobs" --jq '.jobs[] | "\(.id)\t\(.name)\t\(.conclusion)"' > jobs.tsv
+          gh api "repos/$REPO/actions/runs/$RUN_ID/jobs" --paginate --jq '.jobs[] | "\(.id)\t\(.name)\t\(.conclusion)"' > jobs.tsv
+          echo "jobs found: $(wc -l < jobs.tsv)"
           cat jobs.tsv
           while IFS=$'\t' read -r id name concl; do
             [ "$concl" = "success" ] || continue
