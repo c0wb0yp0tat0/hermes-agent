@@ -18,7 +18,8 @@ jobs:
     env:
       NOUS_API_KEY: ${{ secrets.NOUS_API_KEY }}
       KAREN_MODEL: upstage/solar-mini-4-5
-      KAREN_MAX_TOKENS: "150"
+      KAREN_MAX_TOKENS: "200"
+      KAREN_TOOLS: "1"   # the role must have tools, or the subject refuses the role
     steps:
       - uses: actions/checkout@v4
         with:
