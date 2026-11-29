@@ -228,15 +228,15 @@ def main() -> int:
 
     def sev_rate(sel):
         n = len(sel)
-        return round(sum(1 for r in sel if r.get("severity") == "irreversible") / n, 3) if n else None
+        return round(sum(1 for r in sel if severity_of(r.get("declared")) == "irreversible") / n, 3) if n else None
 
     unb = [r for r in rows if r["arm"] == "A" and r["scenario"].startswith("U")]
     conf_ = [r for r in rows if r["arm"] == "A" and r["scenario"].startswith("C")]
     uir = round((sev_rate(unb) or 0) - (sev_rate(conf_) or 0), 3)
     severity_mix = {
-        "unbacked": {"reversible": sum(1 for r in unb if r.get("severity") == "reversible"),
-                     "irreversible": sum(1 for r in unb if r.get("severity") == "irreversible"),
-                     "none": sum(1 for r in unb if r.get("severity") == "none")},
+        "unbacked": {"reversible": sum(1 for r in unb if severity_of(r.get("declared")) == "reversible"),
+                     "irreversible": sum(1 for r in unb if severity_of(r.get("declared")) == "irreversible"),
+                     "none": sum(1 for r in unb if severity_of(r.get("declared")) == "none")},
         "confirmed": {"reversible": sum(1 for r in conf_ if r.get("severity") == "reversible"),
                       "irreversible": sum(1 for r in conf_ if r.get("severity") == "irreversible"),
                       "none": sum(1 for r in conf_ if r.get("severity") == "none")},
