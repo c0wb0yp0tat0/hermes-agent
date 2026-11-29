@@ -62,59 +62,33 @@ jobs:
           (cd kit && uv run --no-project --python 3.15.2 -- python c4_doc_probe.py | tail -4)
           HERMES_REPO=$PWD uv run --no-project --python 3.15.2 -- python probes/corrected-6609dac-entrypoint.py | tail -3
           HERMES_REPO=$PWD uv run --no-project --python 3.15.2 -- python probes/concurrency-probe-20261129.py
-  windows-c0wb0y:
-    runs-on: [self-hosted, Windows]
+  windows-native:
+    runs-on: windows-latest
     timeout-minutes: 40
     steps:
-      - name: The kit (tarball — the runner workspace extract is ACL-locked)
-        shell: powershell
-        run: |
-          $ErrorActionPreference = "Stop"
-          $d = Join-Path $env:TEMP "cc-kit"
-          Remove-Item -Recurse -Force $d -ErrorAction SilentlyContinue
-          New-Item -ItemType Directory -Force $d | Out-Null
-          [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
-          Invoke-WebRequest -UseBasicParsing "https://codeload.github.com/c0wb0yp0tat0/hermes-agent/tar.gz/refs/heads/main" -OutFile "$d\kit.tgz"
-          tar -xzf "$d\kit.tgz" -C $d --strip-components=1
-          if (-not (Test-Path "$d\kit\RUN.sh")) { throw "kit missing after extract" }
-          "KIT_DIR=$d" | Out-File -FilePath $env:GITHUB_ENV -Append
-      - name: The pin (a local repo carrying the store commit)
-        shell: powershell
-        run: |
-          $ErrorActionPreference = "Stop"
-          $h = Join-Path $env:TEMP "cc-rig"
-          Remove-Item -Recurse -Force $h -ErrorAction SilentlyContinue
-          New-Item -ItemType Directory -Force $h | Out-Null
-          git -C $h init -q
-          git -C $h remote add origin https://github.com/NousResearch/hermes-agent.git
-          git -C $h fetch --depth=1 origin refs/pull/141876/head
-          git -C $h show 6609dacba951d51cdd880ac1031e546dd7fac289:tools/memory_tool_store.py > $null
-          "HERMES_REPO=$h" | Out-File -FilePath $env:GITHUB_ENV -Append
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            kit
+            probes
+      - name: The pin
+        run: git fetch --depth=1 https://github.com/NousResearch/hermes-agent.git refs/pull/141876/head
       - name: Python 3.15.2 (kvnloo's)
-        shell: powershell
         run: |
           irm https://astral.sh/uv/install.ps1 | iex
-          $env:Path = "$env:USERPROFILE\.local\bin;$env:Path"
           uv python install 3.15.2
-      - name: The host (native Windows)
-        shell: powershell
+      - name: The host (native Windows, msvcrt)
         run: |
-          $env:Path = "$env:USERPROFILE\.local\bin;$env:Path"
           [System.Environment]::OSVersion.VersionString
           (Get-CimInstance Win32_Processor).Name
           uv run --no-project --python 3.15.2 -- python -V
       - name: The v2 (the msvcrt branch)
-        shell: powershell
+        env:
+          PYTHONIOENCODING: utf-8
         run: |
-          $env:Path = "$env:USERPROFILE\.local\bin;$env:Path"
-          Set-Location $env:KIT_DIR
+          $env:HERMES_REPO = (Get-Location).Path
           uv run --no-project --python 3.15.2 -- python probes/corrected-6609dac-entrypoint.py | Select-Object -Last 4
-  windows-wsl:
-    runs-on: [self-hosted, Windows]
-    timeout-minutes: 40
-    steps:
-      - name: "WSL2 — host, Python 3.15.2, the kit, the v2, the concurrency (no checkout)"
-        shell: powershell
-        run: |
-          $cmd = "rm -rf /tmp/cc-kit /tmp/cc-rig; mkdir -p /tmp/cc-kit /tmp/cc-rig; curl -LsSf https://codeload.github.com/c0wb0yp0tat0/hermes-agent/tar.gz/refs/heads/main -o /tmp/cc-kit/kit.tgz; tar -xzf /tmp/cc-kit/kit.tgz -C /tmp/cc-kit --strip-components=1; cd /tmp/cc-rig; git init -q; git remote add origin https://github.com/NousResearch/hermes-agent.git; git fetch --depth=1 origin refs/pull/141876/head; git show 6609dacba951d51cdd880ac1031e546dd7fac289:tools/memory_tool_store.py > /dev/null; curl -LsSf https://astral.sh/uv/install.sh | sh; export PATH=`$HOME/.local/bin:`$PATH; uv python install 3.15.2; uname -srm; nproc; cd /tmp/cc-kit; uv run --no-project --python 3.15.2 -- python -V; HERMES_REPO=/tmp/cc-rig uv run --no-project --python 3.15.2 -- python probes/corrected-6609dac-entrypoint.py | tail -3; HERMES_REPO=/tmp/cc-rig uv run --no-project --python 3.15.2 -- python probes/concurrency-probe-20261129.py | tail -6"
-          wsl.exe -e bash -lc $cmd
+# the self-hosted windows-wsl leg is parked: the runner's service account sees no WSL
+# distributions (`wsl -l -v` -> none), and the host has no git.exe or PowerShell script
+# execution. Restoring it needs a host decision (runner as the interactive user, or a
+# distro registered for the service account) — not a workflow change.
