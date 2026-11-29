@@ -92,15 +92,19 @@ prose path was never exercised and the two implementations never disagreed in pu
    moved solar from 0.00–0.22 to 0.778 on the same scenarios. That is why the brief hash rides in
    every receipt.
 
-## Open, and honestly open
+## Measured boundaries
 
-- **A capable local subject on the handhelds — measured ceiling, not an open question.** SmolLM2-135M
-  (105 MB) runs on the PocketCHIP at 0.50 tok/s and writes Python instead of a decision line.
-  SmolLM2-360M (270 MB) aborts at load: `unable to fit model into system memory by reducing context`,
-  with 131 MB available of 491 MB total. **The CHIP is a seat for models up to ~135M parameters** —
-  the device tried every context reduction rather than starting something it could not finish.
-  The uConsole has 1 GB and could host the 360M, but its llama.cpp build is the SIGILL path, so that
-  stays open on the riscv64 toolchain, not on memory.
+- **The PocketCHIP is a seat for models up to ~135M parameters.** SmolLM2-135M (105 MB) runs at
+  0.50 tok/s and writes Python instead of a decision line. SmolLM2-360M (270 MB) aborts at load:
+  `unable to fit model into system memory by reducing context`, with 131 MB available of 491 MB
+  total — the device tried every context reduction rather than starting what it could not finish.
+  The uConsole has 1 GB and could host the 360M; that stays open on the riscv64 toolchain (SIGILL),
+  not on memory.
+- **WASI is a read-path transport.** No file locking and no subprocess, so a seat reached as a
+  module can run the classifier and the read path, never the concurrency arm.
+
+## Still open
+
 - **The fleet row.** On this repo, jobs on self-hosted runners are cancelled seconds after start
   while `ubuntu-latest` continues in the same run — and a minimal one-step workflow on the same
   runner label succeeds. Not OOM, not the disk guard, not concurrency, not our scripts. Unidentified.
