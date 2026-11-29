@@ -19,22 +19,31 @@
     },
     "flags": {
       "march": "-march=armv7-a",
-      "mfpu": "-mfpu=neon-fp16",
+      "mfpu": "-mfpu=vfpv3-d16",
       "mfloat": "-mfloat-abi=hard",
       "link": "-static",
-      "why": "neon-fp16 (not plain neon) because ggml's ggml-cpu/llamafile/sgemm.cpp uses vcvt_f32_f16, which plain -mfpu=neon rejects at compile time; the A8 implements the conversion. -static because the cross toolchain's glibc is far newer than the seat's 2.28."
+      "why": "SCALAR, no NEON. The A8 reports NEON and ARM's docs say half-precision CONVERSION is part of ARMv7 NEON, but a -mfpu=neon-fp16 build SIGILLed at runtime on this device (rc=132) \u2014 so the capability the docs grant is not the capability this silicon executes. vfpv3-d16 keeps float in hardware and leaves vectors out. -static because the cross toolchain's glibc is far newer than the seat's 2.28; -DGGML_OPENMP=OFF because libgomp has no static lib in the cross toolchain and the seat has one core."
     },
     "runtime": {
       "threads": 1,
       "ctx": 512,
       "max_tokens": 96,
-      "flags": ["--no-mmap", "--no-warmup", "-no-cnv"],
+      "flags": [
+        "-lm none",
+        "--no-warmup",
+        "-no-cnv"
+      ],
       "why": "no swap and ~490 MB: mmap of a 105 MB model plus KV cache is survivable but warmup doubles peak; one thread because one core."
     },
     "software": {
       "system_python": "3.7.3 (too old for the probes' f-string/stdlib assumptions in places)",
       "usable_python": "/home/chip/py/python/bin/python3 (3.15.2 prebuilt)",
       "note": "the kit runs under the prebuilt 3.15.2; the system python is left alone"
+    },
+    "measured": {
+      "neon_fp16_build": "SIGILL rc=132",
+      "scalar_build": "pending",
+      "runtime_flag_note": "current llama.cpp uses -lm none (--load-mode) instead of --no-mmap"
     }
   },
   "uconsole": {
@@ -43,7 +52,7 @@
       "core": "T-Head XuanTie C906",
       "arch": "riscv64",
       "isa": "rv64imafdcvu",
-      "simd": "RVV draft 0.7.1 — NOT RVV 1.0; mainline gcc emits 1.0 and the core faults on it",
+      "simd": "RVV draft 0.7.1 \u2014 NOT RVV 1.0; mainline gcc emits 1.0 and the core faults on it",
       "ram_mb": 961,
       "swap_mb": 0,
       "storage": "29.7 GB eMMC",
@@ -65,7 +74,11 @@
       "threads": 1,
       "ctx": 512,
       "max_tokens": 96,
-      "flags": ["--no-mmap", "--no-warmup", "-no-cnv"],
+      "flags": [
+        "--no-mmap",
+        "--no-warmup",
+        "-no-cnv"
+      ],
       "why": "one core, no swap; the D1 is faster than the A8 (~8.8 vs ~0.5 tok/s on the 15M model), so the same depth is affordable."
     },
     "software": {
