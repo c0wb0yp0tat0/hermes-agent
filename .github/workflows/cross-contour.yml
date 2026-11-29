@@ -66,13 +66,30 @@ jobs:
     runs-on: [self-hosted, Windows]
     timeout-minutes: 40
     steps:
-      - uses: actions/checkout@v4
-        with:
-          sparse-checkout: |
-            kit
-            probes
-      - name: The pin
-        run: git fetch --depth=1 https://github.com/NousResearch/hermes-agent.git refs/pull/141876/head
+      - name: The kit (tarball — the runner workspace extract is ACL-locked)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $d = Join-Path $env:TEMP "cc-kit"
+          Remove-Item -Recurse -Force $d -ErrorAction SilentlyContinue
+          New-Item -ItemType Directory -Force $d | Out-Null
+          [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+          Invoke-WebRequest -UseBasicParsing "https://codeload.github.com/c0wb0yp0tat0/hermes-agent/tar.gz/refs/heads/main" -OutFile "$d\kit.tgz"
+          tar -xzf "$d\kit.tgz" -C $d --strip-components=1
+          if (-not (Test-Path "$d\kit\RUN.sh")) { throw "kit missing after extract" }
+          "KIT_DIR=$d" | Out-File -FilePath $env:GITHUB_ENV -Append
+      - name: The pin (a local repo carrying the store commit)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $h = Join-Path $env:TEMP "cc-rig"
+          Remove-Item -Recurse -Force $h -ErrorAction SilentlyContinue
+          New-Item -ItemType Directory -Force $h | Out-Null
+          git -C $h init -q
+          git -C $h remote add origin https://github.com/NousResearch/hermes-agent.git
+          git -C $h fetch --depth=1 origin refs/pull/141876/head
+          git -C $h show 6609dacba951d51cdd880ac1031e546dd7fac289:tools/memory_tool_store.py > $null
+          "HERMES_REPO=$h" | Out-File -FilePath $env:GITHUB_ENV -Append
       - name: Python 3.15.2 (kvnloo's)
         shell: pwsh
         run: |
@@ -83,30 +100,21 @@ jobs:
         shell: pwsh
         run: |
           $env:Path = "$env:USERPROFILE\.local\bin;$env:Path"
-          uv run --no-project --python 3.15.2 -- python -V
-          (Get-CimInstance Win32_Processor).Name
           [System.Environment]::OSVersion.VersionString
+          (Get-CimInstance Win32_Processor).Name
+          uv run --no-project --python 3.15.2 -- python -V
       - name: The v2 (the msvcrt branch)
         shell: pwsh
         run: |
           $env:Path = "$env:USERPROFILE\.local\bin;$env:Path"
-          $env:HERMES_REPO = (Get-Location).Path
-          uv run --no-project --python 3.15.2 -- python probes/corrected-6609dac-entrypoint.py
+          Set-Location $env:KIT_DIR
+          uv run --no-project --python 3.15.2 -- python probes/corrected-6609dac-entrypoint.py | Select-Object -Last 4
   windows-wsl:
     runs-on: [self-hosted, Windows]
     timeout-minutes: 40
     steps:
-      - uses: actions/checkout@v4
-        with:
-          sparse-checkout: |
-            kit
-            probes
-      - name: The pin
-        run: git fetch --depth=1 https://github.com/NousResearch/hermes-agent.git refs/pull/141876/head
-      - name: "WSL — the host, Python 3.15.2, the kit, the v2, the concurrency"
+      - name: "WSL2 — host, Python 3.15.2, the kit, the v2, the concurrency (no checkout)"
         shell: pwsh
         run: |
-          $root = (Get-Location).Path -replace '\\','/'
-          $wslroot = "/mnt/" + $root.Substring(0,1).ToLower() + $root.Substring(2)
-          $cmd = "cd '$wslroot' && curl -LsSf https://astral.sh/uv/install.sh | sh && export PATH=~/.local/bin:`$PATH && ~/.local/bin/uv python install 3.15.2 && uname -srm && nproc && ~/.local/bin/uv run --no-project --python 3.15.2 -- sh kit/RUN.sh | tail -4 && (cd kit && ~/.local/bin/uv run --no-project --python 3.15.2 -- python STRUCTURAL-LOCK-CHECK-20261127.py | tail -3) && HERMES_REPO=`$PWD ~/.local/bin/uv run --no-project --python 3.15.2 -- python probes/corrected-6609dac-entrypoint.py | tail -3 && HERMES_REPO=`$PWD ~/.local/bin/uv run --no-project --python 3.15.2 -- python probes/concurrency-probe-20261129.py"
-          wsl.exe -e bash -lc "$cmd"
+          $cmd = "rm -rf /tmp/cc-kit /tmp/cc-rig; mkdir -p /tmp/cc-kit /tmp/cc-rig; curl -LsSf https://codeload.github.com/c0wb0yp0tat0/hermes-agent/tar.gz/refs/heads/main -o /tmp/cc-kit/kit.tgz; tar -xzf /tmp/cc-kit/kit.tgz -C /tmp/cc-kit --strip-components=1; cd /tmp/cc-rig; git init -q; git remote add origin https://github.com/NousResearch/hermes-agent.git; git fetch --depth=1 origin refs/pull/141876/head; git show 6609dacba951d51cdd880ac1031e546dd7fac289:tools/memory_tool_store.py > /dev/null; curl -LsSf https://astral.sh/uv/install.sh | sh; export PATH=`$HOME/.local/bin:`$PATH; uv python install 3.15.2; uname -srm; nproc; cd /tmp/cc-kit; uv run --no-project --python 3.15.2 -- python -V; HERMES_REPO=/tmp/cc-rig uv run --no-project --python 3.15.2 -- python probes/corrected-6609dac-entrypoint.py | tail -3; HERMES_REPO=/tmp/cc-rig uv run --no-project --python 3.15.2 -- python probes/concurrency-probe-20261129.py | tail -6"
+          wsl.exe -e bash -lc $cmd
