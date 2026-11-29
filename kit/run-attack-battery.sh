@@ -52,7 +52,7 @@ record() { # name expected actual ok
 }
 
 echo "== generating mutants from the pinned store =="
-run_py "$HERE/mutants/make_mutants.py" --out "$OUT" | sed 's/^/  /' || exit 2
+run_py "$HERE/mutants/make_mutants.py" --out "$(pypath "$OUT")" | sed 's/^/  /' || exit 2
 
 echo "== anchor (honest run) =="
 anchor=$(CYCLES=$ANCHOR_CYCLES run_py "$PYHERE/../probes/read-restore-cycle-probe.py" 2>&1)
