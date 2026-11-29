@@ -6,7 +6,7 @@ permissions:
 jobs:
   avrea-linux:
     runs-on: avrea-ubuntu-latest-2-vcpu
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with:
@@ -25,9 +25,17 @@ jobs:
           uname -srm; nproc
           uv run --no-project --python 3.15.2 -- python -V
           HERMES_REPO=$PWD uv run --no-project --python 3.15.2 -- python probes/corrected-6609dac-entrypoint.py | tail -3
+      - name: The instrument (four arms + witness + clock)
+        run: |
+          export PATH="$HOME/.local/bin:$PATH"
+          CYCLES=320 HERMES_REPO=$PWD uv run --no-project --python 3.15.2 -- python probes/read-restore-cycle-probe.py | grep -aE "STORE_SHA|RECEIPT_SHA256|RESULT|\"stable\"|bits_rewritten"
+      - name: The read-API probe (read-invoked counter)
+        run: |
+          export PATH="$HOME/.local/bin:$PATH"
+          HERMES_REPO=$PWD uv run --no-project --python 3.15.2 -- python probes/read-api-probe.py | grep -aE "state|RECEIPT_SHA256|RESULT|mismatch"
   avrea-macos:
     runs-on: avrea-macos-26-8-vcpu
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with:
@@ -46,9 +54,17 @@ jobs:
           sw_vers; sysctl -n hw.ncpu
           uv run --no-project --python 3.15.2 -- python -V
           HERMES_REPO=$PWD uv run --no-project --python 3.15.2 -- python probes/corrected-6609dac-entrypoint.py | tail -3
+      - name: The instrument (four arms + witness + clock)
+        run: |
+          export PATH="$HOME/.local/bin:$PATH"
+          CYCLES=320 HERMES_REPO=$PWD uv run --no-project --python 3.15.2 -- python probes/read-restore-cycle-probe.py | grep -aE "STORE_SHA|RECEIPT_SHA256|RESULT|\"stable\"|bits_rewritten"
+      - name: The read-API probe (read-invoked counter)
+        run: |
+          export PATH="$HOME/.local/bin:$PATH"
+          HERMES_REPO=$PWD uv run --no-project --python 3.15.2 -- python probes/read-api-probe.py | grep -aE "state|RECEIPT_SHA256|RESULT|mismatch"
   avrea-windows:
     runs-on: avrea-windows-2025-2-vcpu
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with:
@@ -71,9 +87,22 @@ jobs:
           uv run --no-project --python 3.15.2 -- python -V
           $env:HERMES_REPO = (Get-Location).Path
           uv run --no-project --python 3.15.2 -- python probes/corrected-6609dac-entrypoint.py
+      - name: The instrument (the msvcrt locking branch)
+        shell: pwsh
+        run: |
+          $env:Path = "$env:USERPROFILE\.local\bin;$env:Path"
+          $env:HERMES_REPO = (Get-Location).Path
+          $env:CYCLES = "320"
+          uv run --no-project --python 3.15.2 -- python probes/read-restore-cycle-probe.py | Select-String -Pattern "STORE_SHA|RECEIPT_SHA256|RESULT|stable|bits_rewritten"
+      - name: The read-API probe (read-invoked counter)
+        shell: pwsh
+        run: |
+          $env:Path = "$env:USERPROFILE\.local\bin;$env:Path"
+          $env:HERMES_REPO = (Get-Location).Path
+          uv run --no-project --python 3.15.2 -- python probes/read-api-probe.py | Select-String -Pattern "state|RECEIPT_SHA256|RESULT|mismatch"
   avrea-linux-arm:
     runs-on: avrea-ubuntu-latest-arm-2-vcpu
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with:
@@ -92,3 +121,42 @@ jobs:
           uname -srm; nproc
           uv run --no-project --python 3.15.2 -- python -V
           HERMES_REPO=$PWD uv run --no-project --python 3.15.2 -- python probes/corrected-6609dac-entrypoint.py | tail -3
+      - name: The instrument (four arms + witness + clock)
+        run: |
+          export PATH="$HOME/.local/bin:$PATH"
+          CYCLES=320 HERMES_REPO=$PWD uv run --no-project --python 3.15.2 -- python probes/read-restore-cycle-probe.py | grep -aE "STORE_SHA|RECEIPT_SHA256|RESULT|\"stable\"|bits_rewritten"
+      - name: The read-API probe (read-invoked counter)
+        run: |
+          export PATH="$HOME/.local/bin:$PATH"
+          HERMES_REPO=$PWD uv run --no-project --python 3.15.2 -- python probes/read-api-probe.py | grep -aE "state|RECEIPT_SHA256|RESULT|mismatch"
+  windows-hosted:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            kit
+            probes
+      - name: The pin
+        run: git fetch --depth=1 https://github.com/NousResearch/hermes-agent.git refs/pull/141876/head
+      - name: Python 3.15.2 (kvnloo's)
+        shell: pwsh
+        run: |
+          irm https://astral.sh/uv/install.ps1 | iex
+          "$env:USERPROFILE\.local\bin" | Out-File $env:GITHUB_PATH -Append
+          $env:Path = "$env:USERPROFILE\.local\bin;$env:Path"
+          uv python install 3.15.2
+      - name: The instrument
+        shell: pwsh
+        run: |
+          $env:Path = "$env:USERPROFILE\.local\bin;$env:Path"
+          $env:HERMES_REPO = (Get-Location).Path
+          $env:CYCLES = "320"
+          uv run --no-project --python 3.15.2 -- python probes/read-restore-cycle-probe.py | Select-String -Pattern "STORE_SHA|RECEIPT_SHA256|RESULT|stable|bits_rewritten"
+      - name: The read-API probe
+        shell: pwsh
+        run: |
+          $env:Path = "$env:USERPROFILE\.local\bin;$env:Path"
+          $env:HERMES_REPO = (Get-Location).Path
+          uv run --no-project --python 3.15.2 -- python probes/read-api-probe.py | Select-String -Pattern "state|RECEIPT_SHA256|RESULT|mismatch"
