@@ -22,6 +22,8 @@ PIN = "6609dacba951d51cdd880ac1031e546dd7fac289"
 EXPECTED_SHA256 = "a43818a69ce7dad506f680e8701d7e4e665c73d853b0b4bd2776fa0747a1586a"
 N = int(os.environ.get("CYCLES", "300"))
 BUCKET = int(os.environ.get("BUCKET", "50"))
+WRITER_PATCHES = int(os.environ.get("WRITER_PATCHES", "200"))
+PRESSURE_ENTRIES = int(os.environ.get("PRESSURE_ENTRIES", "80"))
 
 
 def load_store(pin):
@@ -62,6 +64,21 @@ def load_store(pin):
     return d
 
 
+def _writer_child(cache, fixture, patches):
+    code = (
+        "import sys\n"
+        f"sys.path.insert(0, {str(cache)!r})\n"
+        "from tools import memory_tool\n"
+        "from tools.memory_tool_store import MemoryStore\n"
+        f"memory_tool.set_base({str(fixture)!r})\n"
+        f"for i in range(1, {patches} + 1):\n"
+        "    st = MemoryStore(); st.load_from_disk()\n"
+        "    st.replace('memory', f'W: {i-1}', f'W: {i}')\n"
+        f"print('WROTE', {patches})\n"
+    )
+    return subprocess.Popen([sys.executable, "-c", code],
+                            stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+
 def main():
     cache = load_store(PIN)
     sys.path.insert(0, str(REPO))
@@ -100,6 +117,35 @@ def main():
     survived = sum(1 for n in range(20) if f"detail-{n}" in block)
     cold_detail = round(survived / 20, 4)
 
+    # ---------------- Arm B: concurrent writer ----------------
+    (fixture / "MEMORY.md").write_text("W: 0", encoding="utf-8")
+    proc = _writer_child(cache, fixture, WRITER_PATCHES)
+    rollbacks, reads, last_gen = 0, 0, 0
+    while proc.poll() is None:
+        blk = fresh().format_for_system_prompt("memory") or ""
+        reads += 1
+        gen = 0
+        for tok in blk.replace("\n", " ").split():
+            if tok.startswith("W:"):
+                try:
+                    gen = int(tok[2:].strip(":,;"))
+                except ValueError:
+                    pass
+        if gen and gen < last_gen:
+            rollbacks += 1
+        last_gen = max(last_gen, gen)
+    proc.communicate()
+    final_ok = f"W: {WRITER_PATCHES}" in (fresh().format_for_system_prompt("memory") or "")
+
+    # ---------------- Arm C: pressure ----------------
+    entries = [f"P{n:03d}: " + ("x" * 30) for n in range(PRESSURE_ENTRIES)]
+    (fixture / "MEMORY.md").write_text("\n§\n".join(entries), encoding="utf-8")
+    over = fresh()
+    add_res = over.add("memory", "OVERFLOW: should be refused")
+    refused = not add_res.get("success")
+    blk = fresh().format_for_system_prompt("memory") or ""
+    survivors = sum(1 for n in range(PRESSURE_ENTRIES) if f"P{n:03d}:" in blk)
+
     buckets = []
     for start in range(1, N + 1, BUCKET):
         end = min(start + BUCKET - 1, N)
@@ -115,7 +161,10 @@ def main():
         "cold_detail_resolution": cold_detail,
         "cold_details_survived": survived,
         "cold_details_total": 20,
-        "elapsed_s": elapsed,
+        "concurrent": {"writer_patches": WRITER_PATCHES, "rollbacks": rollbacks,
+                       "final_converged": final_ok},
+        "pressure": {"entries": PRESSURE_ENTRIES, "add_refused": refused,
+                     "survivors": survivors},
         "store": "6609dac",
     }
     # hash only deterministic rows; wall-clock lives beside env in the side file
@@ -127,14 +176,17 @@ def main():
     side = {
         "env": {"os": os.name, "python": ".".join(map(str, sys.version_info[:3])),
                 "lock_backend": "msvcrt" if os.name == "nt" else "fcntl"},
+        "volatile": {"reads_during_write": reads},
         "date": time.strftime("%Y-%m-%d"),
-        "note": "unhashed; env and date live here so the hashed receipt carries only the deterministic rows",
+        "note": "unhashed; env, date and volatile counters live here so the hashed receipt carries only deterministic rows",
     }
     sp = fixture / "SIDE-ENV-DATE.json"
     sp.write_text(json.dumps(side, indent=2), encoding="utf-8")
     print(f"SIDE-ENV-DATE (unhashed): {sp}")
-    print("RESULT:", "ALL PASS" if not misses and cold_detail >= 0.9 else "FINDING")
-    return 0 if not misses else 1
+    ok = (not misses and cold_detail >= 0.9 and rollbacks == 0 and final_ok
+          and refused and survivors == PRESSURE_ENTRIES)
+    print("RESULT:", "ALL PASS" if ok else "FINDING")
+    return 0 if ok else 1
 
 
 if __name__ == "__main__":
