@@ -33,6 +33,10 @@ jobs:
         run: |
           export PATH="$HOME/.local/bin:$PATH"
           HERMES_REPO=$PWD uv run --no-project --python 3.15.2 -- python probes/read-api-probe.py | grep -aE "state|RECEIPT_SHA256|RESULT|mismatch"
+      - name: The concurrency row (locked vs lock-removed)
+        run: |
+          export PATH="$HOME/.local/bin:$PATH"
+          HERMES_REPO=$PWD uv run --no-project --python 3.15.2 -- python probes/concurrency-probe-20261129.py | tail -2
   avrea-macos:
     runs-on: avrea-macos-26-8-vcpu
     timeout-minutes: 30
@@ -62,6 +66,10 @@ jobs:
         run: |
           export PATH="$HOME/.local/bin:$PATH"
           HERMES_REPO=$PWD uv run --no-project --python 3.15.2 -- python probes/read-api-probe.py | grep -aE "state|RECEIPT_SHA256|RESULT|mismatch"
+      - name: The concurrency row (locked vs lock-removed)
+        run: |
+          export PATH="$HOME/.local/bin:$PATH"
+          HERMES_REPO=$PWD uv run --no-project --python 3.15.2 -- python probes/concurrency-probe-20261129.py | tail -2
   avrea-windows:
     runs-on: avrea-windows-2025-2-vcpu
     timeout-minutes: 30
@@ -129,6 +137,10 @@ jobs:
         run: |
           export PATH="$HOME/.local/bin:$PATH"
           HERMES_REPO=$PWD uv run --no-project --python 3.15.2 -- python probes/read-api-probe.py | grep -aE "state|RECEIPT_SHA256|RESULT|mismatch"
+      - name: The concurrency row (locked vs lock-removed)
+        run: |
+          export PATH="$HOME/.local/bin:$PATH"
+          HERMES_REPO=$PWD uv run --no-project --python 3.15.2 -- python probes/concurrency-probe-20261129.py | tail -2
   windows-hosted:
     runs-on: windows-latest
     timeout-minutes: 30

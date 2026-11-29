@@ -29,8 +29,11 @@ jobs:
       - name: The battery (anchor + six mutants, declared verdicts)
         run: |
           export PATH="$HOME/.local/bin:$PATH"
+          set -o pipefail
           PYTHON="uv run --no-project --python 3.15.2 -- python" \
-          HERMES_REPO="$PWD" bash kit/run-attack-battery.sh
+          HERMES_REPO="$PWD" bash kit/run-attack-battery.sh 2>&1 | tee battery.log
+      - name: Gate the battery on its receipt (a green step that printed nothing fails here)
+        run: bash kit/receipt-gate.sh battery.log 'BATTERY: ALL CASES CAUGHT' 1
   windows:
     runs-on: windows-latest
     timeout-minutes: 30
