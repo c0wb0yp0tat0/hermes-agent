@@ -19,6 +19,12 @@ jobs:
           set WSL_UTF8=1
           echo === current distros ===
           wsl.exe -l -v
+          echo === is the distro already there? ===
+          wsl.exe -l -q | findstr /C:"UbuntuProbe" >nul 2>&1
+          if not errorlevel 1 (
+            echo DISTRO_ALREADY_IMPORTED - skipping download and import
+            goto :probe
+          )
           echo === download a public Ubuntu rootfs ===
           if not exist C:\wsl mkdir C:\wsl
           curl.exe -L --fail -o C:\wsl\ubuntu.tar.gz https://cloud-images.ubuntu.com/wsl/jammy/current/ubuntu-jammy-wsl-amd64-ubuntu22.04lts.rootfs.tar.gz
@@ -29,6 +35,7 @@ jobs:
           echo IMPORT_RC=%errorlevel%
           echo === list again ===
           wsl.exe -l -v
+          :probe
           echo === run python inside it ===
           wsl.exe -d UbuntuProbe -- bash -lc "uname -srm; (python3 -V || apt-get update -qq && apt-get install -y -qq python3 >/dev/null && python3 -V) 2>&1"
           echo === the probe inside WSL2 ===
