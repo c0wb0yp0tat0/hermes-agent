@@ -118,7 +118,9 @@ def main():
         "elapsed_s": elapsed,
         "store": "6609dac",
     }
-    receipt = hashlib.sha256(json.dumps(rows, sort_keys=True).encode()).hexdigest()
+    # hash only deterministic rows; wall-clock lives beside env in the side file
+    hashed = {k: v for k, v in rows.items() if k != "elapsed_s"}
+    receipt = hashlib.sha256(json.dumps(hashed, sort_keys=True).encode()).hexdigest()
     print(json.dumps(rows, indent=2, sort_keys=True))
     print(f"RECEIPT_SHA256: {receipt}")
 
