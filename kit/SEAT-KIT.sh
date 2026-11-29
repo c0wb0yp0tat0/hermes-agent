@@ -41,6 +41,7 @@ HOST="$(hostname 2>/dev/null || echo unknown)"
 TS="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 fail=0
 wasi_gap=0
+WASI_DISAGREE=""   # set -u: an unset variable here killed the seat silently
 
 say() { printf '%s\n' "$*"; }
 need() {
@@ -212,8 +213,11 @@ if [ -f kit/wasm/scorer.wasm ]; then
         fi
         # a disagreement is EVIDENCE, not a shrug: keep the cases that differ so the finding can be
         # reported with its datum attached
-        say "  runtime=$(basename "$rt") ${WX:-no verdict} — differing cases:"
+        say "  runtime=$(basename "$rt") ${WX:-no verdict} — evidence:"
         printf '%s\n' "$WXOUT" | grep -aE 'BAD|MISMATCH' | head -3 | sed 's/^/    /'
+        # "no verdict" means xcheck itself produced nothing: show its own output, because a runtime
+        # that cannot start and a runtime that disagrees require different responses
+        printf '%s\n' "$WXOUT" | grep -aqE 'BAD|MISMATCH' || printf '%s\n' "$WXOUT" | tail -3 | sed 's/^/    /'
         printf '%s\n' "$WXOUT" | grep -aE 'BAD|MISMATCH' | head -1 > "kit/receipts/wasi-disagreement-$(basename "$rt").txt" 2>/dev/null || true
         WASI_DISAGREE="$WASI_DISAGREE $(basename "$rt")"
     done
