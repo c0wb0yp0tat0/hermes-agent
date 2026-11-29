@@ -6,37 +6,55 @@ permissions:
 jobs:
   linux-rig:
     runs-on: [self-hosted, rig]
-    timeout-minutes: 25
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - name: The pin
         run: git fetch --depth=1 https://github.com/NousResearch/hermes-agent.git refs/pull/141876/head
-      - name: The kit
+      - name: The read kit (all ten files)
+        run: |
+          mkdir -p kit && cd kit
+          for f in README.md RUN.sh STRUCTURAL-LOCK-CHECK-20261127.py STRUCTURAL-LOCK-RECEIPT-20261127.json c4_doc_probe.py memory_tool_store.py receipt.json stall_probe.py threat_patterns.py utils.py; do
+            curl -fsSL "https://gist.githubusercontent.com/c0wb0yp0tat0/28594f78bd9662013eb586d26cffc77e/raw/$f" -o "$f"
+          done
+      - name: The envelope (the kit's RUN.sh)
+        run: sh kit/RUN.sh | tail -8
+      - name: The structural check (a9c65dc4)
+        run: cd kit && python3 STRUCTURAL-LOCK-CHECK-20261127.py | tail -6
+      - name: The C4 doc probe
+        run: cd kit && python3 c4_doc_probe.py | tail -8
+      - name: The v2 receipt (6609dac)
         run: |
           curl -fsSL https://gist.githubusercontent.com/c0wb0yp0tat0/35bee2bdb34b96b0ac66476ac43420eb/raw/corrected-6609dac-entrypoint.py -o v2.py
-          curl -fsSL https://gist.githubusercontent.com/c0wb0yp0tat0/f4ecf6de38a78493e422e31fd5fbb462/raw/concurrency-probe-20261129.py -o conc.py
-          curl -fsSL https://gist.githubusercontent.com/c0wb0yp0tat0/28594f78bd9662013eb586d26cffc77e/raw/stall_probe.py -o stall.py
-      - name: The v2 receipt
-        run: HERMES_REPO=$PWD python3 v2.py | tail -4
+          HERMES_REPO=$PWD python3 v2.py | tail -4
       - name: The concurrency row
-        run: HERMES_REPO=$PWD python3 conc.py
-      - name: The stall instrument
-        run: PROBE_REPO=$PWD python3 stall.py | tail -10
+        run: |
+          curl -fsSL https://gist.githubusercontent.com/c0wb0yp0tat0/f4ecf6de38a78493e422e31fd5fbb462/raw/concurrency-probe-20261129.py -o conc.py
+          HERMES_REPO=$PWD python3 conc.py
   linux-loom:
     runs-on: [self-hosted, loom]
-    timeout-minutes: 25
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - name: The pin
         run: git fetch --depth=1 https://github.com/NousResearch/hermes-agent.git refs/pull/141876/head
-      - name: The kit
+      - name: The read kit (all ten files)
+        run: |
+          mkdir -p kit && cd kit
+          for f in README.md RUN.sh STRUCTURAL-LOCK-CHECK-20261127.py STRUCTURAL-LOCK-RECEIPT-20261127.json c4_doc_probe.py memory_tool_store.py receipt.json stall_probe.py threat_patterns.py utils.py; do
+            curl -fsSL "https://gist.githubusercontent.com/c0wb0yp0tat0/28594f78bd9662013eb586d26cffc77e/raw/$f" -o "$f"
+          done
+      - name: The envelope (the kit's RUN.sh)
+        run: sh kit/RUN.sh | tail -8
+      - name: The structural check (a9c65dc4)
+        run: cd kit && python3 STRUCTURAL-LOCK-CHECK-20261127.py | tail -6
+      - name: The C4 doc probe
+        run: cd kit && python3 c4_doc_probe.py | tail -8
+      - name: The v2 receipt (6609dac)
         run: |
           curl -fsSL https://gist.githubusercontent.com/c0wb0yp0tat0/35bee2bdb34b96b0ac66476ac43420eb/raw/corrected-6609dac-entrypoint.py -o v2.py
-          curl -fsSL https://gist.githubusercontent.com/c0wb0yp0tat0/f4ecf6de38a78493e422e31fd5fbb462/raw/concurrency-probe-20261129.py -o conc.py
-          curl -fsSL https://gist.githubusercontent.com/c0wb0yp0tat0/28594f78bd9662013eb586d26cffc77e/raw/stall_probe.py -o stall.py
-      - name: The v2 receipt
-        run: HERMES_REPO=$PWD python3 v2.py | tail -4
+          HERMES_REPO=$PWD python3 v2.py | tail -4
       - name: The concurrency row
-        run: HERMES_REPO=$PWD python3 conc.py
-      - name: The stall instrument
-        run: PROBE_REPO=$PWD python3 stall.py | tail -10
+        run: |
+          curl -fsSL https://gist.githubusercontent.com/c0wb0yp0tat0/f4ecf6de38a78493e422e31fd5fbb462/raw/concurrency-probe-20261129.py -o conc.py
+          HERMES_REPO=$PWD python3 conc.py
