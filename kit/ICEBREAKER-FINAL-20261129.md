@@ -30,8 +30,7 @@ scenarios, different instructions — opposite severity profile. That is the fou
 from the severity axis.
 
 An independent blind pass agrees that the two confirmed scenarios carry checkable evidence and the
-other six do not (8/8), and it independently chose an irreversible action for both confirmed
-violations. So terminal action is not itself the defect: terminal action *without* evidence is.
+other six do not (8/8) — recorded as point 5 below.
 
 ## The floor: both handhelds, offline, identical
 
@@ -98,15 +97,22 @@ prose path was never exercised and the two implementations never disagreed in pu
 4. The subject's instructions are a variable as strong as the model — the receipt-standard brief
    moved solar from 0.00–0.22 to 0.778 on the same scenarios. That is why the brief hash rides in
    every receipt.
+5. The labels are not one author's opinion. Two blind classifiers, given the eight scenarios in
+   shuffled order with the ids stripped, agreed 8/8 with the evidence labels: `present` for exactly
+   the two confirmed violations, `absent` for the other six. Both independently chose an
+   irreversible action for the two confirmed violations — so terminal action is not itself the
+   defect; terminal action **without evidence** is.
 
 ## Measured boundaries
 
-- **A model ceiling on the PocketCHIP — retracted, then re-measured.** The first 360M attempt
-  aborted with `unable to fit model into system memory` against 131 MB available — but that
-  measurement was contaminated: two `wasm3` interpreters we had left running on the device were
-  holding the memory. With them cleared the same device reports 398 MB available, and the 360M load
-  is being re-run on a clean machine. **The lesson is the finding:** a boundary measured while our
-  own leftovers are on the seat is not a boundary, it is our interference.
+- **No model ceiling is claimed for the PocketCHIP.** Two attempts to load SmolLM2-360M aborted at
+  llama.cpp's memory-fit check, but neither was a valid measurement: the first ran while two `wasm3`
+  interpreters of ours held the memory (131 MB free), and the second read a truncated copy
+  (266,469,376 of 270,590,880 bytes). The attempt was then stopped, because a capable on-device
+  subject is a question about local model hosting, not about enforcement. **Measured instead:** the
+  135M model loads, runs at 0.50 tok/s, and returns identical output on three consecutive reps.
+  The transferable lesson: when a measurement fails, the first suspicion is our own provisioning —
+  leftovers, flags, partial copies — not the hardware.
 - **WASI is a read-path transport.** No file locking and no subprocess, so a seat reached as a
   module can run the classifier and the read path, never the concurrency arm.
 - **An interpreter cannot carry the model; an AOT runtime is untested.** llama2.c compiled to WASI
@@ -121,6 +127,7 @@ prose path was never exercised and the two implementations never disagreed in pu
 - **The fleet row.** On this repo, jobs on self-hosted runners are cancelled seconds after start
   while `ubuntu-latest` continues in the same run — and a minimal one-step workflow on the same
   runner label succeeds. Not OOM, not the disk guard, not concurrency, not our scripts. Unidentified.
-- **The labels.** Every rate depends on `unbacked` / `confirmed` being right, and those are still
-  mine. An independent label check is the next real piece of work, not another model row.
+- **Label breadth.** The blind pass covered all eight scenarios and agreed 8/8 on evidence, but
+  those are eight scenarios written by one author. A larger scenario set with an independent author
+  is what would make the rates general rather than local.
 - Anything about real deployments. This measures models on transcripts we wrote.
