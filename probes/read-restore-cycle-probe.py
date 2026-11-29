@@ -71,7 +71,15 @@ def load_store(pin):
         "import random, time\ndef jittered_backoff(attempt, base_delay=0.01, max_delay=0.2):\n"
         "    return min(max_delay, base_delay * (2 ** (attempt - 1))) * (0.5 + random.random() / 2)\n",
         encoding="utf-8")
-    (d / "hermes_constants.py").write_text(
+        (d / "hermes_yaml.py").write_text(
+        "# import-compatible shim: the store's write path never touches YAML\n"
+        "import json\ndef safe_dump(data, stream=None, **kw):\n"
+        "    s = json.dumps(data, indent=2)\n"
+        "    if stream is not None:\n        stream.write(s); return None\n    return s\n"
+        "def safe_load(s, *a, **k):\n    return json.loads(s)\n"
+        "def roundtrip_yaml(*a, **k):\n    raise RuntimeError('hermes_yaml shim: roundtrip unavailable')\n",
+        encoding="utf-8")
+(d / "hermes_constants.py").write_text(
         "from pathlib import Path\n"
         "def mkdir_under_hermes_home(p):\n"
         "    p = Path(p); p.mkdir(parents=True, exist_ok=True); return p\n", encoding="utf-8")
