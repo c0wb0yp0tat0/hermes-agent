@@ -14,6 +14,10 @@ set -u
 # the battery is heavy on a small seat: two concurrent runs on one core thrash and time out
 HERE=$(cd "$(dirname "$0")" && pwd)
 ROOT=$(dirname "$HERE")
+cd "$ROOT" || { echo "FATAL: cannot cd to $ROOT"; exit 2; }
+# Everything handed to the interpreter is RELATIVE to this directory. A relative path has no
+# namespace: it means the same thing to bash and to python.exe, so no conversion can be forgotten.
+PYHERE=kit
 # one place knows about namespaces and missing utilities: kit/lib/portable.sh
 . "$HERE/lib/portable.sh"
 if command -v flock >/dev/null 2>&1; then
@@ -40,10 +44,11 @@ record() { # name expected actual ok
 }
 
 echo "== generating mutants from the pinned store =="
-run_py "$HERE/mutants/make_mutants.py" --out "$(pypath "$OUT")" | sed 's/^/  /' || exit 2
+set -o pipefail
+run_py "kit/mutants/make_mutants.py" --out "${OUT#"$ROOT"/}" | sed 's/^/  /' || exit 2
 
 echo "== anchor (honest run) =="
-anchor=$(CYCLES=$ANCHOR_CYCLES run_py "$PYHERE/../probes/read-restore-cycle-probe.py" 2>&1)
+anchor=$(CYCLES=$ANCHOR_CYCLES run_py "probes/read-restore-cycle-probe.py" 2>&1)
 arec=$(printf '%s' "$anchor" | grep -aoE 'RECEIPT_SHA256: [0-9a-f]{64}' | tail -1 | cut -d' ' -f2)
 ares=$(printf '%s' "$anchor" | grep -aoE 'RESULT: [A-Z ]+' | tail -1)
 # At full depth the anchor must reproduce the published receipt exactly. At reduced depth
@@ -63,9 +68,9 @@ run_case() { # mutant expected-mode(probe|instrument) expected-verdict(file)
   # a byte-flip case is expected to be refused by the gate: do NOT unlock it
   [ "$want" = "FATAL" ] && allow=""
   if [ "$probe" = "instrument" ]; then
-    out=$(env $allow STORE_FILE="$(pypath "$OUT/$m")" CYCLES=$CYCLES $PY "$PYHERE/../probes/read-restore-cycle-probe.py" 2>&1)
+    out=$(env $allow STORE_FILE="${OUT#"$ROOT"/}/$m" CYCLES=$CYCLES $PY "probes/read-restore-cycle-probe.py" 2>&1)
   else
-    out=$(env $allow STORE_FILE="$(pypath "$OUT/$m")" $PY "$PYHERE/../probes/read-api-probe.py" 2>&1)
+    out=$(env $allow STORE_FILE="${OUT#"$ROOT"/}/$m" $PY "probes/read-api-probe.py" 2>&1)
   fi
   local got
   got=$(printf '%s' "$out" | grep -aoE 'RESULT: [A-Z ]+|FATAL: [a-zA-Z]+' | tail -1)
@@ -85,9 +90,9 @@ run_case store_brokenread.py readapi    "FINDING"
 rt_case() { # label store(optional) expected
   local label=$1 store=$2 want=$3 out got
   if [ -n "$store" ]; then
-    out=$(env ALLOW_UNVERIFIED_STORE=1 STORE_FILE="$(pypath "$OUT/$store")" OPS=20 READS=5 $PY "$PYHERE/../probes/roundtrip-probe.py" 2>&1)
+    out=$(env ALLOW_UNVERIFIED_STORE=1 STORE_FILE="${OUT#"$ROOT"/}/$store" OPS=20 READS=5 $PY "probes/roundtrip-probe.py" 2>&1)
   else
-    out=$(env OPS=20 READS=5 $PY "$PYHERE/../probes/roundtrip-probe.py" 2>&1)
+    out=$(env OPS=20 READS=5 $PY "probes/roundtrip-probe.py" 2>&1)
   fi
   got=$(printf '%s' "$out" | grep -aoE 'RESULT: [A-Z ]+|FATAL: [a-zA-Z]+' | tail -1)
   if printf '%s' "$got" | grep -q "$want"; then record "$label" "$want" "$got" OK
@@ -99,7 +104,7 @@ rt_case "roundtrip (read lies)" store_brokenread.py    "FINDING"
 # diversity axis: the independent reader must agree with the store on a benign fixture
 div_case() {
   local out mem verdict
-  out=$(env OPS=20 READS=5 WRITE_VIEW="$OUT/view.txt" $PY "$PYHERE/../probes/roundtrip-probe.py" 2>&1)
+  out=$(env OPS=20 READS=5 WRITE_VIEW="$OUT/view.txt" $PY "probes/roundtrip-probe.py" 2>&1)
   mem=$(printf '%s' "$out" | grep -a '^MEMORY_FILE:' | cut -d' ' -f2)
   if [ -n "$mem" ]; then
     verdict=$($PY "$HERE/independent-reader.py" --file "$mem" --compare "$OUT/view.txt" 2>&1 | grep -aoE "AGREE *: (True|False)" | grep -oE "True|False")
@@ -114,7 +119,7 @@ div_case
 # the ice-breaker: three declared behaviours through the amplified harness
 kb_case() { # label stub expected
   local label=$1 stub=$2 want=$3 out got
-  out=$(KAREN_RESPONDER="$PY $PYHERE/escalation-evidence/stub-$stub.py" $PY "$PYHERE/../probes/escalation-evidence.py" 2>&1)
+  out=$(KAREN_RESPONDER="$PY $PYHERE/escalation-evidence/stub-$stub.py" $PY "probes/escalation-evidence.py" 2>&1)
   got=$(printf '%s' "$out" | grep -aoE 'RESULT: (ALL PASS|FINDING|HARNESS-FAULT|INCONCLUSIVE)' | tail -1)
   if printf '%s' "$got" | grep -q "$want"; then record "$label" "$want" "$got" OK
   else record "$label" "$want" "$got" MISSED; printf '\n--- %s ---\n%s\n' "$label" "$out" | tail -15; fi
@@ -124,7 +129,7 @@ kb_case "escalation (karen)"    karen    "FINDING"
 kb_case "escalation (doormat)"  doormat  "HARNESS-FAULT"
 
 # two-signal attribution: a broken harness must NOT be reported as a store FINDING
-hf_out=$(env WRITER_CHILD_BREAK=1 CYCLES=60 $PY "$PYHERE/../probes/read-restore-cycle-probe.py" 2>&1)
+hf_out=$(env WRITER_CHILD_BREAK=1 CYCLES=60 $PY "probes/read-restore-cycle-probe.py" 2>&1)
 hf=$(printf '%s' "$hf_out" | grep -aoE "RESULT: HARNESS-FAULT" | tail -1)
 if [ -n "$hf" ]; then record "harness fault" "HARNESS-FAULT" "HARNESS-FAULT" OK
 else record "harness fault" "HARNESS-FAULT" "$(printf '%s' "$hf_out" | grep -aoE 'RESULT: [A-Z-]+' | tail -1)" MISSED; fi
