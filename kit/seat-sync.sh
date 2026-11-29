@@ -44,4 +44,4 @@ sshpass -p "$HOST" ssh -o ConnectTimeout=10 -o StrictHostKeyChecking=no -o UserK
 sshpass -p "$HOST" ssh -o ConnectTimeout=10 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null "$TARGET" \
     "rm -rf ~/.lab-kit.old; mv ~/lab-kit ~/.lab-kit.old 2>/dev/null || true; mkdir -p ~/lab-kit && \
      tar -xzf /tmp/seatkit.tgz -C ~/lab-kit && chmod +x ~/lab-kit/kit/*.sh && \
-     cd ~/lab-kit && PYTHON=$PYEXPR bash kit/SEAT-KIT.sh --verify"
+     cd ~/lab-kit && PYTHON=$PYEXPR bash kit/SEAT-KIT.sh"
