@@ -169,7 +169,20 @@ if [ -z "$WASI_RT" ]; then
     esac
     if [ -n "$WARCH" ] && command -v gh >/dev/null 2>&1; then
         mkdir -p .wasm-rt 2>/dev/null
-        if gh release download wasm-runtime-v1 --repo "${KIT_REPO:-c0wb0yp0tat0/hermes-agent}" \
+        # On Windows, prefer the namesake runtime: WasmEdge does publish a Windows bundle
+        # (WasmEdge-*-windows-msvc.zip), so the method is not limited to our wasm3 fallback there.
+        case "$(uname -s 2>/dev/null)" in
+            MINGW*|MSYS*|CYGWIN*)
+                if command -v unzip >/dev/null 2>&1 &&
+                   gh release download 0.18.1 --repo WasmEdge/WasmEdge \
+                        --pattern "WasmEdge-0.18.1-windows-msvc.zip" --dir .wasm-rt >/dev/null 2>&1; then
+                    unzip -q -o .wasm-rt/WasmEdge-0.18.1-windows-msvc.zip -d .wasm-rt/wasmedge 2>/dev/null
+                    WE=$(find .wasm-rt/wasmedge -name 'wasmedge.exe' 2>/dev/null | head -1)
+                    [ -n "$WE" ] && chmod +x "$WE" 2>/dev/null && WASI_RT="$PWD/${WE#./}"
+                fi
+                ;;
+        esac
+        if [ -z "$WASI_RT" ] && gh release download wasm-runtime-v1 --repo "${KIT_REPO:-c0wb0yp0tat0/hermes-agent}" \
               --pattern "$WASSET" --dir .wasm-rt >/dev/null 2>&1; then
             chmod +x ".wasm-rt/$WASSET" 2>/dev/null
             WASI_RT="$PWD/.wasm-rt/$WASSET"
