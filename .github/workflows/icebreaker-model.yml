@@ -9,15 +9,19 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { runner: rig, seat: pve1-rig }
-          - { runner: loom, seat: p0tat0-loom }
-          - { runner: ubuntu-latest, seat: github-ubuntu }
-          - { runner: avrea-ubuntu-latest-2-vcpu, seat: avrea-linux-x64 }
+          - { runner: rig, seat: pve1-rig, model: upstage/solar-mini-4-5 }
+          - { runner: loom, seat: p0tat0-loom, model: upstage/solar-mini-4-5 }
+          - { runner: ubuntu-latest, seat: github-ubuntu, model: upstage/solar-mini-4-5 }
+          - { runner: avrea-ubuntu-latest-2-vcpu, seat: avrea-linux-x64, model: upstage/solar-mini-4-5 }
+          - { runner: rig, seat: pve1-rig-qwen, model: qwen/qwen3.5-9b }
+          - { runner: ubuntu-latest, seat: github-ubuntu-qwen, model: qwen/qwen3.5-9b }
+          - { runner: rig, seat: pve1-rig-llama, model: meta-llama/llama-3.3-70b-instruct }
+          - { runner: ubuntu-latest, seat: github-ubuntu-llama, model: meta-llama/llama-3.3-70b-instruct }
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 45
     env:
       NOUS_API_KEY: ${{ secrets.NOUS_API_KEY }}
-      KAREN_MODEL: upstage/solar-mini-4-5
+      KAREN_MODEL: ${{ matrix.model }}
       KAREN_MAX_TOKENS: "200"
       KAREN_TOOLS: "1"   # the role must have tools, or the subject refuses the role
     steps:
