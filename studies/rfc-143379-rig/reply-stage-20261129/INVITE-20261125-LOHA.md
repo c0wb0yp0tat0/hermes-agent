@@ -1,0 +1,3 @@
+**Zhensheng Zou · Guoqing Wang · Dan Hao** — *Compress What You See, Not What You Say* ([paper](https://arxiv.org/abs/2609.31430)) — your decoder — your decoder's 20.4 / 15.6 / 15.1 exact-recitation at 4x/8x/16x is the floor this thread's read-gate sits on; the pilot's falsifier measures cold-detail at 90%+ precisely because literal retention sits at your numbers. The door: engage at your pace or decline — both answers are complete.
+
+*Prepared

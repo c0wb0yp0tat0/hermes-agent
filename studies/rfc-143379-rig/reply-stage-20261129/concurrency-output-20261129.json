@@ -1,0 +1,2 @@
+{"adds_per_trial": 25, "arm": "locked", "committed_total": 1280, "disk_of_committed": "1280/1280", "lost_total": 0, "read_entries_range": [0, 64], "trials": 20, "trials_with_loss": 0, "writers": 4}
+{"adds_per_trial": 25, "arm": "lock-removed", "committed_total": 2000, "disk_of_committed": "136/2000", "lost_total": 1864, "read_entries_range": [0, 20], "trials": 20, "trials_with_loss": 20, "writers": 4}

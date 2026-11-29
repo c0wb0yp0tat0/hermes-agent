@@ -1,0 +1,10 @@
+{
+  "schedule_counts": {
+    "inside_attempts": 0,
+    "blocked_inside": 0,
+    "success_inside": 0,
+    "reads": 0,
+    "writes": 0
+  },
+  "note": "unhashed; run-dependent scheduling counts excluded from the hashed receipt"
+}

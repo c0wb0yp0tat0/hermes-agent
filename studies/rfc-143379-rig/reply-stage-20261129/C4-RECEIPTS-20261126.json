@@ -1,0 +1,8 @@
+{
+ "probe": "c4_doc_probe.py (in the kit)",
+ "runs": {
+  "fix-replace": "BOTH-SURVIVE (the a9c65dc4 doc-add appends, section-delimited)",
+  "gate-replace": "SILENT-OVERWRITE (268bb091 reproduced: the second add replaces the first)",
+  "gate-append": "BOTH-SURVIVE (the C4 locked append recovers both entries)"
+ }
+}

@@ -1,0 +1,3 @@
+**Guanghui Min & Chen Chen** — *Source-Judged Compaction* ([paper](https://arxiv.org/abs/2610.20927)) — your 83% — your 83% — failures tracing to actions carrying a summary entry — is the provenance class this thread verified in-thread. Your source-judging is the classification half; our decision-ledger rows are the carry half. The door: engage at your pace or decline — both answers are complete.
+
+*Prepared

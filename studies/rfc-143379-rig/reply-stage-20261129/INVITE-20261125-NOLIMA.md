@@ -1,0 +1,3 @@
+**@modarressi @dernoncourt @trungsliver @ryanrossi @david-yoon @hdeilams** and **Hinrich Schütze** — *NoLiMa* ([paper](https://arxiv.org/abs/2502.05167)) — your 11-of-13 — your 11-of-13 below 50% at 32K once lexical matching is removed is why this thread's probe measures verbatim and paraphrase-immune, and why the pilot's falsifier bypasses literal recall. The door: engage at your pace or decline — both answers are complete.
+
+*Prepared
