@@ -16,6 +16,15 @@
 set -u
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT" || { echo "FATAL: cannot cd to $ROOT"; exit 2; }
+# One kit operation per seat at a time. Two concurrent installs produced a partial tree that
+# still listed directory names — the worst kind of failure, because it looks like a pass.
+LOCK="${TMPDIR:-/tmp}/seat-kit.lock"
+exec 9>"$LOCK" || { echo "SEAT-KIT: cannot open $LOCK"; exit 2; }
+if ! flock -n 9; then
+    echo "SEAT-KIT: BUSY — another kit operation holds $LOCK on this seat"
+    exit 4
+fi
+
 VERIFY_ONLY=0
 [ "${1:-}" = "--verify" ] && VERIFY_ONLY=1
 
