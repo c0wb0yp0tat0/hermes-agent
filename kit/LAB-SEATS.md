@@ -29,6 +29,21 @@ names the transport, the depth class, and the receipt that proves the last run.
 | **WASI scorer** (`kit/wasm/scorer.wasm`) | WasmEdge on any seat | the classification logic runs in a sandbox |
 | **local-model adapter** (`responder-llamac.py`) | seat-local binary + model | a subject that never leaves the device |
 
+## Three transports, one measurement
+
+The amplifier is that the *same* decision logic now travels by three routes, and each route reaches a set of
+machines the others cannot:
+
+| transport | reaches | cannot reach | what it proves |
+|---|---|---|---|
+| **CPython probes** (3.10–3.15) | any seat with a Python and a directory — x86-64, arm64, armv7, riscv64 | sandboxes, no-root targets, WASI | the full instrument: read-restore, concurrency, mutants |
+| **WASM scorer** (`kit/wasm/scorer.wasm`, 90 KB) | anything with a WasmEdge runtime — verified on x86-64 and arm64 in CI | WASI has no file locking and no subprocess, so only the read path, never the concurrency arm | the classification logic is portable **past the interpreter** |
+| **Local binary** (`llama2.c` + a 60 MB model) | a seat with a C compiler and 500 MB — verified on both handhelds | anything needing more RAM than the seat has | a subject that never leaves the device; `NO CAPACITY` becomes measurable |
+
+**Why this is amplification rather than redundancy:** each transport multiplies the number of seats that can host a
+measurement without changing what is measured. The scorer is the seed of that — 90 KB, no dependencies, no root, no
+Python — and it is the only route that survives on a target with no package manager at all.
+
 ## Rules the seat table encodes
 
 1. **Depth adapts, breadth never.** A small seat runs fewer cycles, the *same* cases and verdicts.
