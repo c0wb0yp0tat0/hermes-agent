@@ -13,6 +13,8 @@ jobs:
           sparse-checkout: |
             kit
             probes
+      - name: The pin
+        run: git fetch --depth=1 https://github.com/NousResearch/hermes-agent.git refs/pull/141876/head
       - name: The host
         run: |
           uname -srm; nproc
