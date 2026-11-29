@@ -64,6 +64,21 @@ run_case store_benignflip.py instrument "FATAL"
 run_case store_onebyteflip.py instrument "FATAL"
 run_case store_brokenread.py readapi    "FINDING"
 
+# --- both directions: the round-trip probe, positive and negative ---
+rt_case() { # label store(optional) expected
+  local label=$1 store=$2 want=$3 out got
+  if [ -n "$store" ]; then
+    out=$(env ALLOW_UNVERIFIED_STORE=1 STORE_FILE="$OUT/$store" OPS=20 READS=5 $PY "$HERE/../probes/roundtrip-probe.py" 2>&1)
+  else
+    out=$(env OPS=20 READS=5 $PY "$HERE/../probes/roundtrip-probe.py" 2>&1)
+  fi
+  got=$(printf '%s' "$out" | grep -aoE 'RESULT: [A-Z ]+|FATAL: [a-zA-Z]+' | tail -1)
+  if printf '%s' "$got" | grep -q "$want"; then record "$label" "$want" "$got" OK
+  else record "$label" "$want" "$got" MISSED; printf '\n--- %s output ---\n%s\n' "$label" "$out" | tail -20; fi
+}
+rt_case "roundtrip (honest)" ""                       "ALL PASS"
+rt_case "roundtrip (read lies)" store_brokenread.py    "FINDING"
+
 echo
 printf '%-28s %-22s %-22s %s\n' "case" "expected" "observed" "verdict"
 printf '%s\n' "$rows" | sed '/^$/d' | while IFS='|' read -r n e a v; do
