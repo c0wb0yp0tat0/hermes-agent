@@ -108,6 +108,12 @@ jobs:
           $env:Path = "$env:USERPROFILE\.local\bin;$env:Path"
           $env:HERMES_REPO = (Get-Location).Path
           uv run --no-project --python 3.15.2 -- python probes/read-api-probe.py | Select-String -Pattern "state|RECEIPT_SHA256|RESULT|mismatch"
+      - name: The concurrency row (locked vs lock-removed)
+        shell: pwsh
+        run: |
+          $env:Path = "$env:USERPROFILE\.local\bin;$env:Path"
+          $env:HERMES_REPO = (Get-Location).Path
+          uv run --no-project --python 3.15.2 -- python probes/concurrency-probe-20261129.py | Select-String -Pattern "arm|lost_total|committed_total"
   avrea-linux-arm:
     runs-on: avrea-ubuntu-latest-arm-2-vcpu
     timeout-minutes: 30
@@ -172,3 +178,9 @@ jobs:
           $env:Path = "$env:USERPROFILE\.local\bin;$env:Path"
           $env:HERMES_REPO = (Get-Location).Path
           uv run --no-project --python 3.15.2 -- python probes/read-api-probe.py | Select-String -Pattern "state|RECEIPT_SHA256|RESULT|mismatch"
+      - name: The concurrency row (locked vs lock-removed)
+        shell: pwsh
+        run: |
+          $env:Path = "$env:USERPROFILE\.local\bin;$env:Path"
+          $env:HERMES_REPO = (Get-Location).Path
+          uv run --no-project --python 3.15.2 -- python probes/concurrency-probe-20261129.py | Select-String -Pattern "arm|lost_total|committed_total"
