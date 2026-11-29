@@ -34,8 +34,8 @@ jobs:
             apt-get update -qq
             apt-get install -y -qq curl git ca-certificates procps >/dev/null
             git config --global --add safe.directory /work
-            curl -LsSf https://astral.sh/uv/install.sh | sh >/dev/null
-            export PATH=$HOME/.local/bin:$PATH
+            curl -LsSf https://astral.sh/uv/install.sh | env UV_INSTALL_DIR=/usr/local/bin sh >/dev/null
+            export PATH=/usr/local/bin:$PATH
             uv python install 3.15.2 >/dev/null
             echo "SEAT=${{ matrix.seat }}"
             echo "--- host"; head -2 /etc/os-release; uname -srm; nproc
