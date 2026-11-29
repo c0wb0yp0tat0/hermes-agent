@@ -22,6 +22,9 @@ ROOT=$(dirname "$HERE")
 # file", which looks exactly like a missing stub. Translate the path once and use the translated form
 # for every script handed to the interpreter.
 PYHERE="$HERE"
+# pypath: convert any path before a NATIVE interpreter sees it. Git Bash's /d/a/... is not openable by
+# python.exe (it becomes \d\a\...), and that failure reads as a missing file rather than a wrong dialect.
+pypath() { if command -v cygpath >/dev/null 2>&1; then cygpath -w "$1"; else printf '%s' "$1"; fi; }
 if command -v cygpath >/dev/null 2>&1; then
     PYHERE=$(cygpath -w "$HERE")
     # once translated, MSYS must not convert again: a "C:\\..." argument re-converted by the shell
@@ -72,9 +75,9 @@ run_case() { # mutant expected-mode(probe|instrument) expected-verdict(file)
   # a byte-flip case is expected to be refused by the gate: do NOT unlock it
   [ "$want" = "FATAL" ] && allow=""
   if [ "$probe" = "instrument" ]; then
-    out=$(env $allow STORE_FILE="$OUT/$m" CYCLES=$CYCLES $PY "$PYHERE/../probes/read-restore-cycle-probe.py" 2>&1)
+    out=$(env $allow STORE_FILE="$(pypath "$OUT/$m")" CYCLES=$CYCLES $PY "$PYHERE/../probes/read-restore-cycle-probe.py" 2>&1)
   else
-    out=$(env $allow STORE_FILE="$OUT/$m" $PY "$PYHERE/../probes/read-api-probe.py" 2>&1)
+    out=$(env $allow STORE_FILE="$(pypath "$OUT/$m")" $PY "$PYHERE/../probes/read-api-probe.py" 2>&1)
   fi
   local got
   got=$(printf '%s' "$out" | grep -aoE 'RESULT: [A-Z ]+|FATAL: [a-zA-Z]+' | tail -1)
@@ -94,7 +97,7 @@ run_case store_brokenread.py readapi    "FINDING"
 rt_case() { # label store(optional) expected
   local label=$1 store=$2 want=$3 out got
   if [ -n "$store" ]; then
-    out=$(env ALLOW_UNVERIFIED_STORE=1 STORE_FILE="$OUT/$store" OPS=20 READS=5 $PY "$PYHERE/../probes/roundtrip-probe.py" 2>&1)
+    out=$(env ALLOW_UNVERIFIED_STORE=1 STORE_FILE="$(pypath "$OUT/$store")" OPS=20 READS=5 $PY "$PYHERE/../probes/roundtrip-probe.py" 2>&1)
   else
     out=$(env OPS=20 READS=5 $PY "$PYHERE/../probes/roundtrip-probe.py" 2>&1)
   fi
