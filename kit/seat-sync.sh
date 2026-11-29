@@ -12,14 +12,16 @@
 set -u
 HERE=$(cd "$(dirname "$0")" && pwd)
 ROOT=$(dirname "$HERE")
-LOCK="${TMPDIR:-/tmp}/seat-sync.lock"
-exec 7>"$LOCK" || exit 2
-flock -n 7 || { echo "SEAT-SYNC: BUSY — another seat operation holds $LOCK"; exit 4; }
-
 TARGET=${1:-}
 [ -z "$TARGET" ] && { echo "usage: seat-sync.sh user@host [python] | --local [python]"; exit 2; }
 shift || true
 PYEXPR=${1:-python3}
+
+# PER-TARGET lock: two different seats cannot collide, so serialising them would only cost time.
+# The lock protects one seat from two installers, which is the failure that produced a false pass.
+LOCK="${TMPDIR:-/tmp}/seat-sync.$(printf '%s' "$TARGET" | tr '@/:' '___').lock"
+exec 7>"$LOCK" || exit 2
+flock -n 7 || { echo "SEAT-SYNC: BUSY — another operation is running against $TARGET ($LOCK)"; exit 4; }
 
 TARBALL=$(mktemp "${TMPDIR:-/tmp}/seatkit.XXXXXX.tgz")
 trap 'rm -f "$TARBALL"' EXIT
