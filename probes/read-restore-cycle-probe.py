@@ -46,6 +46,10 @@ def load_store(pin):
         "def set_base(p):\n    global _BASE\n    _BASE = Path(p)\n"
         "def get_memory_dir():\n    return _BASE\n", encoding="utf-8")
     (d / "utils.py").write_text("import os, tempfile\nfrom pathlib import Path\ndef atomic_write_text(path, text, **kw):\n    p = Path(path); p.parent.mkdir(parents=True, exist_ok=True)\n    fd, tmp = tempfile.mkstemp(dir=str(p.parent))\n    with os.fdopen(fd, 'w', encoding='utf-8') as fh: fh.write(text)\n    os.replace(tmp, p)\n", encoding="utf-8")
+    (d / "hermes_constants.py").write_text(
+        "from pathlib import Path\n"
+        "def mkdir_under_hermes_home(p):\n"
+        "    p = Path(p); p.mkdir(parents=True, exist_ok=True); return p\n", encoding="utf-8")
     for helper in ("threat_patterns.py",):
         pin_src = subprocess.run(["git", "-C", str(REPO), "show", f"{pin}:tools/{helper}"],
                                  capture_output=True)
