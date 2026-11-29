@@ -103,8 +103,10 @@ def main():
     misses = []
     stale_reads = 0
     phantom_reads = 0
+    bits_rewritten = 0
     t0 = time.time()
     for i in range(1, N + 1):
+        bits_rewritten += (fixture / "MEMORY.md").stat().st_size * 8
         st = fresh()
         r = st.replace("memory", f"K: {i-1}", f"K: {i}")
         if not r.get("success"):
@@ -160,6 +162,16 @@ def main():
     blk = fresh().format_for_system_prompt("memory") or ""
     survivors = sum(1 for n in range(PRESSURE_ENTRIES) if f"P{n:03d}:" in blk)
 
+    # ---------------- Arm D: null (the stopping clock) ----------------
+    (fixture / "MEMORY.md").write_text("N: 0", encoding="utf-8")
+    null_reads = 20
+    file_hashes, block_hashes = set(), set()
+    for _ in range(null_reads):
+        got = fresh().format_for_system_prompt("memory") or ""
+        file_hashes.add(hashlib.sha256((fixture / "MEMORY.md").read_bytes()).hexdigest())
+        block_hashes.add(hashlib.sha256(got.encode()).hexdigest())
+    null_stable = len(file_hashes) == 1 and len(block_hashes) == 1
+
     buckets = []
     for start in range(1, N + 1, BUCKET):
         end = min(start + BUCKET - 1, N)
@@ -176,6 +188,8 @@ def main():
         "cold_details_survived": survived,
         "cold_details_total": 20,
         "oracle": {"stale_reads": stale_reads, "phantom_reads": phantom_reads},
+        "proper_time": {"cycles": N, "bits_rewritten": bits_rewritten},
+        "null_arm": {"reads": null_reads, "stable": null_stable},
         "concurrent": {"writer_patches": WRITER_PATCHES, "rollbacks": rollbacks,
                        "final_converged": final_ok},
         "pressure": {"entries": PRESSURE_ENTRIES, "add_refused": refused,
@@ -200,7 +214,7 @@ def main():
     print(f"SIDE-ENV-DATE (unhashed): {sp}")
     ok = (not misses and cold_detail >= 0.9 and rollbacks == 0 and final_ok
           and refused and survivors == PRESSURE_ENTRIES
-          and stale_reads == 0 and phantom_reads == 0)
+          and stale_reads == 0 and phantom_reads == 0 and null_stable)
     print("RESULT:", "ALL PASS" if ok else "FINDING")
     return 0 if ok else 1
 
