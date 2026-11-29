@@ -17,8 +17,8 @@ set -euo pipefail
 
 TARGET=${1:?usage: deploy.sh <ssh-target> [--kit]}
 shift || true
-WANT_KIT=0
-for a in "$@"; do [ "$a" = "--kit" ] && WANT_KIT=1; done
+WANT_KIT=1                       # full instrument by default: one command must mean one thing
+for a in "$@"; do [ "$a" = "--module-only" ] && WANT_KIT=0; done
 
 REPO_ROOT=$(cd "$(dirname "$0")/.." && pwd)
 TAG=wasm-runtime-v1
@@ -106,4 +106,7 @@ if [ "$WANT_KIT" = "1" ]; then
   KSHA=$(sha256sum "$TAR" | cut -d' ' -f1)
   "${SCP[@]}" "$TAR" "$TARGET:~/$DEST/kit.tgz" >/dev/null 2>&1
   "${SSH[@]}" "$TARGET" "cd ~/$DEST && [ \"\$(sha256sum kit.tgz|cut -d' ' -f1)\" = \"$KSHA\" ] && tar -xzf kit.tgz && rm -f kit.tgz && echo 'kit extracted, hash OK' || { echo 'KIT SHA MISMATCH'; exit 5; }"
+  # the instrument, on the seat, with the runtime this seat actually has
+  echo "--- seat kit"
+  "${SSH[@]}" "$TARGET" "cd ~/$DEST && KIT_REPO=$REPO bash kit/SEAT-KIT.sh --verify 2>&1 | grep -aE '^  |^SEAT-KIT' | tail -14"
 fi
