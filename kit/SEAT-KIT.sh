@@ -227,6 +227,34 @@ if [ -z "$WASI_OK" ]; then
     wasi_gap=1
 fi
 
+# 5b. the read instrument, then a SECOND implementation checking the receipt it just produced.
+# The point of the pair: the seat measures the store in Python, and an unrelated C program on the
+# seat decides whether the digest it printed is the expected one. Two languages, one verdict.
+say "-- read instrument + independent verifier"
+EXPECT_MAIN_60=bf3077bafd08bb3bc34aeac10296e78aa55f14bef11b897b4bb22dc53f14a45d
+EXPECT_DELTA_60=0a50b9186a1dd4678007fadfe352f00e714c4e3a9532de062ebe6f146faa6b2f
+RR=$(CYCLES=60 sh kit/run-read-restore.sh 2>&1)
+# anchored: DELTA_RECEIPT_SHA256 contains RECEIPT_SHA256, so an unanchored match picks the delta
+RMAIN=$(printf '%s' "$RR" | grep -aoE '^RECEIPT_SHA256: [0-9a-f]+' | tail -1 | cut -d' ' -f2)
+RDELTA=$(printf '%s' "$RR" | grep -aoE '^DELTA_RECEIPT_SHA256: [0-9a-f]+' | tail -1 | cut -d' ' -f2)
+if [ -z "$RMAIN" ]; then
+    say "  GAP: the read instrument produced no receipt on this seat"
+    wasi_gap=1
+elif [ "$RMAIN" = "$EXPECT_MAIN_60" ] && [ "$RDELTA" = "$EXPECT_DELTA_60" ]; then
+    say "  receipts match the 60-cycle pin"
+    if [ -n "$WASI_RT" ] && [ -x "$WASI_RT" ]; then
+        CHK=$(printf '%s' "$RR" | "$WASI_RT" kit/wasm/readcheck.wasm "$RMAIN" "$RDELTA" 2>/dev/null | tail -1)
+        say "  verifier($(basename "$WASI_RT")): ${CHK:-no verdict}"
+        [ "${CHK:-}" = "PASS" ] || { say "  the verifier rejected a receipt the instrument passed"; fail=1; }
+    else
+        say "  GAP: no WASI runtime, so no second implementation on this seat"
+        wasi_gap=1
+    fi
+else
+    say "  receipts differ from the 60-cycle pin: main=${RMAIN:0:12} delta=${RDELTA:0:12}"
+    fail=1
+fi
+
 # 6. receipt
 KIT_SHA=$(find kit probes -type f \( -name '*.py' -o -name '*.sh' -o -name '*.md' -o -name '*.wasm' \) \
           -print0 2>/dev/null | sort -z | xargs -0 sha256sum 2>/dev/null | sha256sum | cut -d' ' -f1)
