@@ -34,7 +34,11 @@ PY=${PYTHON:-python3}
 run_py() { $PY "$@"; }
 CYCLES=${CYCLES:-320}
 ANCHOR_CYCLES=${ANCHOR_CYCLES:-320}
-OUT=${OUT:-$(mktemp -d)}
+# Scratch stays inside the repo: mktemp -d returns an MSYS path (/tmp/...) under Git Bash, and a
+# native Python reads that as \tmp\... on the current drive — the mutant is written to one namespace
+# and read from the other, which surfaces as FileNotFoundError and looks like a missing file.
+OUT=${OUT:-${ROOT:-.}/.battery-tmp}
+mkdir -p "$OUT" 2>/dev/null
 export HERMES_REPO=${HERMES_REPO:-$ROOT}
 
 pass=0; fail=0; rows=""
