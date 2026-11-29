@@ -22,7 +22,13 @@ ROOT=$(dirname "$HERE")
 # file", which looks exactly like a missing stub. Translate the path once and use the translated form
 # for every script handed to the interpreter.
 PYHERE="$HERE"
-command -v cygpath >/dev/null 2>&1 && PYHERE=$(cygpath -w "$HERE")
+if command -v cygpath >/dev/null 2>&1; then
+    PYHERE=$(cygpath -w "$HERE")
+    # once translated, MSYS must not convert again: a "C:\\..." argument re-converted by the shell
+    # layer becomes garbage. This keeps the crossing single and explicit.
+    export MSYS2_ARG_CONV_EXCL='*'
+    export MSYS_NO_PATHCONV=1
+fi
 PY=${PYTHON:-python3}
 # PYTHON may be a command line (e.g. "uv run --no-project --python 3.15.2 -- python")
 run_py() { $PY "$@"; }

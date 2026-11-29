@@ -46,7 +46,13 @@ case "$OS" in
     if command -v curl >/dev/null 2>&1 && command -v tar >/dev/null 2>&1; then
         curl -sSfL "$REL/WasmEdge-$VER-darwin_$A.tar.gz" | tar xz -C "$ROOT" >/dev/null 2>&1
         WE=$(find "$ROOT" -name wasmedge -type f 2>/dev/null | head -1)
-        if [ -n "$WE" ]; then chmod +x "$WE" 2>/dev/null; have "$WE" && { echo "$WE"; exit 0; }; fi
+        if [ -n "$WE" ]; then
+            chmod +x "$WE" 2>/dev/null
+            # a zip-extracted wasmedge.exe needs the MSVC runtime beside it; if it will not run, say so
+            # rather than letting it fail the case table and look like a scorer disagreement.
+            if have "$WE"; then echo "$WE"; exit 0; fi
+            echo "WASM-PROVISION: wasmedge.exe will not run (likely missing msvcp140/vcruntime140)" >&2
+        fi
     fi
     ;;
   MINGW*|MSYS*|CYGWIN*)
@@ -54,7 +60,13 @@ case "$OS" in
         curl -sSfL -o "$ROOT/we.zip" "$REL/WasmEdge-$VER-windows-msvc.zip" >/dev/null 2>&1 &&
         unzip -q -o "$ROOT/we.zip" -d "$ROOT/wasmedge" >/dev/null 2>&1
         WE=$(find "$ROOT/wasmedge" -name 'wasmedge.exe' 2>/dev/null | head -1)
-        if [ -n "$WE" ]; then chmod +x "$WE" 2>/dev/null; have "$WE" && { echo "$WE"; exit 0; }; fi
+        if [ -n "$WE" ]; then
+            chmod +x "$WE" 2>/dev/null
+            # a zip-extracted wasmedge.exe needs the MSVC runtime beside it; if it will not run, say so
+            # rather than letting it fail the case table and look like a scorer disagreement.
+            if have "$WE"; then echo "$WE"; exit 0; fi
+            echo "WASM-PROVISION: wasmedge.exe will not run (likely missing msvcp140/vcruntime140)" >&2
+        fi
     fi
     ;;
 esac
