@@ -79,3 +79,19 @@ measurement, and a published budget that omits them is a lie of omission.
 Expected shape on a deterministic instrument: every `sd` is 0.0000 and `receipt_stable` is true. That zero is
 the finding — it says the spread we see between seats is *platform* variance (Type B), not run-to-run noise
 (Type A), which is exactly what the k-of-n rule needs to know.
+
+## 5. `roundtrip-probe.py` — both directions, separately
+
+The cycle instrument asks "can it still read what it wrote" across time. This asks the two directions apart:
+
+- **write → read**: each committed write must appear in the very next `read()` *and* in the raw bytes on disk —
+  two independent confirmations, so a lying read path cannot hide behind a correct file.
+- **read → no-op**: repeated reads must leave both the file hash and the rendered view unchanged.
+
+```
+positive: writes 20 · readback 20 · raw 20 · non_disturbing true · ALL PASS
+negative: writes 10 · readback  0 · raw 10 · FINDING
+```
+
+The negative line is the diagnostic that matters: **raw 10 / readback 0** says "the bytes are on disk and the read
+path is lying" — which is exactly the distinction between *read is broken* and *read was never called*.
