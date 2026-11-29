@@ -102,6 +102,10 @@ prose path was never exercised and the two implementations never disagreed in pu
   not on memory.
 - **WASI is a read-path transport.** No file locking and no subprocess, so a seat reached as a
   module can run the classifier and the read path, never the concurrency arm.
+- **WASM carries the instrument, not the model.** llama2.c compiled to WASI and run under wasm3 on
+  the PocketCHIP produced no tokens in seven minutes for a 24-token generation — the story model
+  that runs at 8.8 tok/s natively does not survive interpretation. The module is the right transport
+  for the classifier (831 KB runtime, instant verdicts) and the wrong one for a transformer.
 
 ## Still open
 
