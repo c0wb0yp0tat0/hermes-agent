@@ -1,0 +1,23 @@
+name: wsl-probe
+on:
+  workflow_dispatch:
+jobs:
+  wsl:
+    runs-on: [self-hosted, windows]
+    timeout-minutes: 15
+    steps:
+      - name: Enumerate WSL as the runner sees it (UTF-8, PowerShell)
+        shell: pwsh
+        run: |
+          $env:WSL_UTF8 = "1"
+          Write-Host "=== whoami ==="; whoami
+          Write-Host "=== wsl -l -v (utf8) ==="
+          wsl.exe -l -v 2>&1 | Out-String | Write-Host
+          Write-Host "=== default distro ==="
+          (wsl.exe -l -q 2>&1 | Out-String).Trim()
+          Write-Host "=== try each distro with python ==="
+          $dists = (wsl.exe -l -q 2>&1) -split "`r?`n" | Where-Object { $_.Trim() -ne "" }
+          foreach ($d in $dists) {
+            Write-Host "--- $d"
+            wsl.exe -d $d -- bash -lc 'uname -srm; (python3 -V || python -V) 2>&1' 2>&1 | Out-String | Write-Host
+          }
