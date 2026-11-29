@@ -39,4 +39,6 @@ jobs:
             echo "SEAT=${{ matrix.seat }}"
             head -2 /etc/os-release; uname -srm
             CYCLES=320 HERMES_REPO=/work uv run --no-project --python 3.15.2 -- python probes/read-restore-cycle-probe.py
+            echo "--- the delta comparator (base vs base — identity control)"
+            CYCLES=320 REPEATS=2 HERMES_REPO=/work uv run --no-project --python 3.15.2 -- python probes/fix-delta-probe.py | tail -4
           '

@@ -18,7 +18,7 @@ import time
 from pathlib import Path
 
 REPO = Path(os.environ.get("HERMES_REPO", "/root/workspace/repos/hermes-agent"))
-PIN = "6609dacba951d51cdd880ac1031e546dd7fac289"
+PIN = os.environ.get("PIN_OVERRIDE", "6609dacba951d51cdd880ac1031e546dd7fac289")
 EXPECTED_SHA256 = "a43818a69ce7dad506f680e8701d7e4e665c73d853b0b4bd2776fa0747a1586a"
 N = int(os.environ.get("CYCLES", "300"))
 BUCKET = int(os.environ.get("BUCKET", "50"))
@@ -27,13 +27,17 @@ PRESSURE_ENTRIES = int(os.environ.get("PRESSURE_ENTRIES", "80"))
 
 
 def load_store(pin):
-    src = subprocess.run(["git", "-C", str(REPO), "show", f"{pin}:tools/memory_tool_store.py"],
-                         capture_output=True, text=True)
-    if src.returncode != 0:
-        sys.exit(f"FATAL: cannot fetch {pin}:tools/memory_tool_store.py: {src.stderr}")
-    data = src.stdout.encode("utf-8")
+    store_file = os.environ.get("STORE_FILE")
+    if store_file:
+        data = Path(store_file).read_bytes()
+    else:
+        src = subprocess.run(["git", "-C", str(REPO), "show", f"{pin}:tools/memory_tool_store.py"],
+                             capture_output=True, text=True)
+        if src.returncode != 0:
+            sys.exit(f"FATAL: cannot fetch {pin}:tools/memory_tool_store.py: {src.stderr}")
+        data = src.stdout.encode("utf-8")
     got = hashlib.sha256(data).hexdigest()
-    if got != EXPECTED_SHA256:
+    if not store_file and got != EXPECTED_SHA256:
         sys.exit(f"FATAL: sha256 mismatch for {pin}:tools/memory_tool_store.py: got {got}, expected {EXPECTED_SHA256}")
     d = Path(tempfile.mkdtemp(prefix="rr_cache_6609dac_"))
     (d / "memory_tool_store.py").write_bytes(data)
@@ -85,6 +89,21 @@ def main():
     sys.path.insert(0, str(cache))
     from tools import memory_tool
     from tools.memory_tool_store import MemoryStore
+
+    if os.environ.get("STALE_INJECT") == "1":
+        _orig = MemoryStore.load_from_disk
+        _cache = {}
+
+        def _stale(self):
+            if "loaded" in _cache:
+                self.memory_entries = list(_cache["memory"])
+                self.user_entries = list(_cache["user"])
+                return None
+            _orig(self)
+            _cache["memory"] = list(self.memory_entries)
+            _cache["user"] = list(self.user_entries)
+
+        MemoryStore.load_from_disk = _stale
 
     fixture = Path(tempfile.mkdtemp(prefix="rr_fixture_"))
     memory_tool.set_base(fixture)
