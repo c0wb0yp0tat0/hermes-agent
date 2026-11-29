@@ -38,7 +38,9 @@ jobs:
           while IFS=$'\t' read -r id name concl; do
             [ "$concl" = "success" ] || continue
             safe=$(printf '%s' "$name" | tr -c 'A-Za-z0-9._-' '_')
-            gh api "repos/$REPO/actions/jobs/$id/logs" > "logs/$safe.zip" 2>/dev/null || true
+            curl -sSL -H "Authorization: Bearer $GH_TOKEN" \
+              "https://api.github.com/repos/$REPO/actions/jobs/$id/logs" -o "logs/$safe.zip" || true
+            echo "  $name -> $(wc -c < "logs/$safe.zip" 2>/dev/null || echo 0) bytes"
             if [ -s "logs/$safe.zip" ]; then
               unzip -p "logs/$safe.zip" > "logs/$safe.log" 2>/dev/null || cp "logs/$safe.zip" "logs/$safe.log"
             fi
