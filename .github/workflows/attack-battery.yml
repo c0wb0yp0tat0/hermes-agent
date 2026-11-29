@@ -50,7 +50,7 @@ jobs:
       - name: The battery (msvcrt platform)
         shell: bash
         run: |
-          export PATH="$USERPROFILE/.local/bin:$PATH"
+          export PATH="$HOME/.local/bin:$PATH"
           export HERMES_REPO="$PWD"
           export PYTHON="uv run --no-project --python 3.15.2 -- python"
           bash kit/run-attack-battery.sh

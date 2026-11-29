@@ -14,6 +14,8 @@ set -u
 HERE=$(cd "$(dirname "$0")" && pwd)
 ROOT=$(dirname "$HERE")
 PY=${PYTHON:-python3}
+# PYTHON may be a command line (e.g. "uv run --no-project --python 3.15.2 -- python")
+run_py() { $PY "$@"; }
 CYCLES=${CYCLES:-320}
 OUT=${OUT:-$(mktemp -d)}
 export HERMES_REPO=${HERMES_REPO:-$ROOT}
@@ -26,10 +28,10 @@ record() { # name expected actual ok
 }
 
 echo "== generating mutants from the pinned store =="
-"$PY" "$HERE/mutants/make_mutants.py" --out "$OUT" | sed 's/^/  /' || exit 2
+run_py "$HERE/mutants/make_mutants.py" --out "$OUT" | sed 's/^/  /' || exit 2
 
 echo "== anchor (honest run) =="
-anchor=$(CYCLES=320 "$PY" "$HERE/../probes/read-restore-cycle-probe.py" 2>&1)
+anchor=$(CYCLES=320 run_py "$HERE/../probes/read-restore-cycle-probe.py" 2>&1)
 arec=$(printf '%s' "$anchor" | grep -aoE 'RECEIPT_SHA256: [0-9a-f]{64}' | tail -1 | cut -d' ' -f2)
 ares=$(printf '%s' "$anchor" | grep -aoE 'RESULT: [A-Z ]+' | tail -1)
 if [ "$arec" = "9e45b168282a9b97ccb5797373bff97230200348ebbce0321307c6f62735c462" ] && [ "$ares" = "RESULT: ALL PASS" ]; then
@@ -44,9 +46,9 @@ run_case() { # mutant expected-mode(probe|instrument) expected-verdict(file)
   # a byte-flip case is expected to be refused by the gate: do NOT unlock it
   [ "$want" = "FATAL" ] && allow=""
   if [ "$probe" = "instrument" ]; then
-    out=$(env $allow STORE_FILE="$OUT/$m" CYCLES=$CYCLES "$PY" "$HERE/../probes/read-restore-cycle-probe.py" 2>&1)
+    out=$(env $allow STORE_FILE="$OUT/$m" CYCLES=$CYCLES $PY "$HERE/../probes/read-restore-cycle-probe.py" 2>&1)
   else
-    out=$(env $allow STORE_FILE="$OUT/$m" "$PY" "$HERE/../probes/read-api-probe.py" 2>&1)
+    out=$(env $allow STORE_FILE="$OUT/$m" $PY "$HERE/../probes/read-api-probe.py" 2>&1)
   fi
   local got
   got=$(printf '%s' "$out" | grep -aoE 'RESULT: [A-Z ]+|FATAL: [a-zA-Z]+' | tail -1)
