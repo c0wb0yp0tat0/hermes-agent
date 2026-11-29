@@ -22,7 +22,7 @@ for s in $SEATS; do
     raw=$(sshpass -p "$host" ssh -o ConnectTimeout=8 -o StrictHostKeyChecking=no \
             -o UserKnownHostsFile=/dev/null "$s" \
             "cd ~/lab-kit 2>/dev/null && printf 'PROFILE %s\n' \"\$(bash kit/seat-profile.sh --json 2>/dev/null | base64 -w0)\"; \
-             printf 'RECEIPT %s\n' \"\$(cat ~/lab-kit/kit/receipts/$(hostname).json 2>/dev/null | tr -d '\n' | grep -o '\"seat_receipt_sha256\": *\"[0-9a-f]*\"' | grep -o '[0-9a-f]\{64\}' | head -1)\"" 2>/dev/null)
+             printf 'RECEIPT %s\n' \"\$(cat ~/lab-kit/kit/receipts/\$(hostname).json 2>/dev/null | tr -d '\n' | grep -o '\"seat_receipt_sha256\": *\"[0-9a-f]*\"' | grep -o '[0-9a-f]\{64\}' | head -1)\"" 2>/dev/null)
     if ! printf '%s' "$raw" | grep -q '^PROFILE '; then
         printf '%s\t%s\t\n' "$s" "" >> "$TMP"
         echo "UNREACHABLE  $s" >&2
