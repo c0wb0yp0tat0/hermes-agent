@@ -159,7 +159,13 @@ def main():
     # console-only diagnostics: the child's own health, never part of the hashed rows
     print(f"WRITER_CHILD: rc={proc.returncode} stdout={out.strip()[:120]!r} stderr={err.strip()[:2000]!r}")
     if proc.returncode != 0:
-        print("WRITER_CHILD_FAILED: the concurrent arm measured a dead writer, not a store")
+        low = err.lower()
+        if "winerror 5" in low or "failed to write" in low or "permissionerror" in low:
+            print("WRITER_CHILD_FAILED: STORE-WRITE-FAILED — the store's own write path raised")
+            print("  class: atomic replace refused while a reader held the file (Windows: WinError 5)")
+            print("  meaning: concurrent read+write is BROKEN on this platform, and it fails loudly")
+        else:
+            print("WRITER_CHILD_FAILED: the concurrent arm measured a dead writer, not a store")
     final_ok = f"W: {WRITER_PATCHES}" in (fresh().format_for_system_prompt("memory") or "")
 
     # ---------------- Arm C: pressure ----------------
