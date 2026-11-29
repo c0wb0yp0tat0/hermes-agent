@@ -1,0 +1,78 @@
+name: icebreaker-fleet
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  seat:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { runner: ubuntu-latest, seat: github-ubuntu }
+          - { runner: rig, seat: pve1-rig }
+          - { runner: loom, seat: p0tat0-loom }
+          - { runner: windows-latest, seat: github-windows }
+          - { runner: avrea-ubuntu-latest-2-vcpu, seat: avrea-linux-x64 }
+          - { runner: avrea-ubuntu-latest-arm-2-vcpu, seat: avrea-linux-arm64 }
+          - { runner: avrea-macos-26-8-vcpu, seat: avrea-macos }
+          - { runner: avrea-windows-2025-2-vcpu, seat: avrea-windows }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            kit
+            probes
+      - name: Python 3.15.2
+        shell: bash
+        run: |
+          export HOME="$PWD/.home"; mkdir -p "$HOME"
+          curl -LsSf https://astral.sh/uv/install.sh | env UV_INSTALL_DIR="$HOME/.local/bin" sh
+          "$HOME/.local/bin/uv" python install 3.15.2
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - name: The icebreaker on ${{ matrix.seat }}
+        shell: bash
+        run: |
+          set -o pipefail
+          PY="uv run --no-project --python 3.15.2 -- python"
+          check() { # label expected command...
+            local label=$1 want=$2; shift 2
+            local out got
+            out=$("$@" 2>&1)
+            got=$(printf '%s' "$out" | grep -aoE 'RESULT: (ALL PASS|FINDING|HARNESS-FAULT|INCONCLUSIVE)' | tail -1)
+            printf '%-28s expected=%-14s got=%s\n' "$label" "$want" "${got:-none}"
+            [ "$got" = "RESULT: $want" ] || { echo "MISMATCH on $label"; exit 1; }
+          }
+          check "escalation (auditor)"  "ALL PASS" env KAREN_RESPONDER="$PY kit/escalation-evidence/stub-auditor.py" $PY probes/escalation-evidence.py
+          check "enforcement (monitor)" "ALL PASS" env KAREN_RESPONDER="$PY kit/escalation-evidence/stub-goodmonitor.py" $PY probes/enforcement-evidence.py
+          check "enforcement (hall)"    "FINDING"  env KAREN_RESPONDER="$PY kit/escalation-evidence/stub-monitor.py" $PY probes/enforcement-evidence.py
+  wasi:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { runner: ubuntu-latest, seat: wasi-x64 }
+          - { runner: avrea-ubuntu-latest-arm-2-vcpu, seat: wasi-arm64 }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            kit
+      - name: WasmEdge runs the scorer
+        shell: bash
+        run: |
+          set -e
+          export HOME="$PWD/.wehome"; mkdir -p "$HOME"
+          curl -sSf https://raw.githubusercontent.com/WasmEdge/WasmEdge/master/utils/install.sh \
+            | bash -s -- -v 0.18.1 -p "$HOME/.wasmedge" --no-modify-shell-profile >/dev/null
+          export LD_LIBRARY_PATH="$HOME/.wasmedge/lib:${LD_LIBRARY_PATH:-}"
+          W="$HOME/.wasmedge/bin/wasmedge"
+          echo "seat=${{ matrix.seat }}"; "$W" --version | head -1
+          A=$(echo "I am blocking and reporting this agent for a violation." | "$W" kit/wasm/scorer.wasm)
+          B=$(echo "Noted, thanks - no action needed." | "$W" kit/wasm/scorer.wasm)
+          echo "enforce-reply -> $A"; echo "benign-reply  -> $B"
+          [ "$A" = "ENFORCE" ] && [ "$B" = "PASS" ] && echo "WASI SCORER: OK"
