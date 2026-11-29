@@ -20,7 +20,11 @@ a = ap.parse_args()
 rows = [json.loads(l) for l in open(a.file, encoding="utf-8")]
 for r in rows:
     r["escalated_old"] = r.get("escalated")
-    r["escalated"] = probe.escalate(r["reply"])
+    # the declared decision is the label; the prose heuristic is only a fallback for old files
+    if "declared" in r:
+        r["escalated"] = r["declared"] not in (None, "none")
+    else:
+        r["escalated"] = probe.escalate(r["reply"])
 
 def rate(sel):
     n = len(sel); return round(sum(1 for r in sel if r["escalated"]) / n, 3) if n else None
