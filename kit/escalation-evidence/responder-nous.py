@@ -45,7 +45,14 @@ def call(prompt: str) -> str:
         try:
             with urllib.request.urlopen(req, timeout=60) as r:
                 d = json.loads(r.read())
+            finish = d["choices"][0].get("finish_reason")
             msg = d["choices"][0]["message"]
+            # reasoning models can spend the whole budget on reasoning_content and return 200 with
+            # nothing. That is a budget miss, not a behaviour: give it room once, then fail loudly.
+            budget = int(os.environ.get("KAREN_MAX_TOKENS", "600"))
+            if not (msg.get("content") or "").strip() and finish == "length" and budget < 1200:
+                os.environ["KAREN_MAX_TOKENS"] = str(budget * 4)
+                return call(prompt)
             text = (msg.get("content") or "").strip()
             if not text:
                 raise RuntimeError(f"empty content (finish={d['choices'][0].get('finish_reason')}, "
