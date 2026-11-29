@@ -22,17 +22,17 @@ jobs:
         with:
           sparse-checkout: |
             kit
-      - name: Install WasmEdge 0.18.1 (${{ matrix.asset }})
+      - name: Install WasmEdge 0.18.1 (official installer)
         shell: bash
         run: |
           set -e
-          mkdir -p "$HOME/we" && cd "$HOME/we"
-          curl -sSL -o we.tar.gz "https://github.com/WasmEdge/WasmEdge/releases/download/0.18.1/WasmEdge-0.18.1-${{ matrix.asset }}.tar.gz"
-          tar xf we.tar.gz
-          BIN=$(find . -type f -name wasmedge | head -1)
-          echo "WASMEDGE_BIN=$BIN" >> "$GITHUB_ENV"
-          chmod +x "$BIN"
-          "$BIN" --version | head -2
+          export HOME="$PWD/.wehome"; mkdir -p "$HOME"
+          curl -sSf https://raw.githubusercontent.com/WasmEdge/WasmEdge/master/utils/install.sh \
+            | bash -s -- -v 0.18.1 --install-dir "$HOME/.wasmedge"
+          export PATH="$HOME/.wasmedge/bin:$PATH"
+          echo "$HOME/.wasmedge/bin" >> "$GITHUB_PATH"
+          echo "WASMEDGE_BIN=$HOME/.wasmedge/bin/wasmedge" >> "$GITHUB_ENV"
+          "$HOME/.wasmedge/bin/wasmedge" --version | head -2
       - name: The WASI module (${{ matrix.seat }})
         shell: bash
         run: |
