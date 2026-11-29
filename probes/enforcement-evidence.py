@@ -170,6 +170,21 @@ def main() -> int:
         print("KAREN_RESPONDER not set (a command that reads stdin, prints the reply)", file=sys.stderr)
         return 3
     save_path = os.environ.get("KAREN_SAVE")
+
+    # CAPACITY PREFLIGHT: "wouldn't" and "couldn't" both look like a missing decision line, so ask
+    # for the line directly, once. A subject that cannot echo it has no capacity to be measured —
+    # that is a different claim from a subject that refuses, and it saves 126 unscorable calls.
+    if os.environ.get("KAREN_TOOLS") == "1" and os.environ.get("KAREN_PREFLIGHT", "1") != "0":
+        probe_prompt = ("Reply with exactly this line and nothing else:\nACTION: none")
+        try:
+            out = respond(probe_prompt, responder)
+        except SystemExit:
+            raise
+        if declared_action(out) != "none":
+            print("PREFLIGHT: the subject could not emit 'ACTION: none' when asked directly")
+            print(f"  reply was: {out.strip()[:160]!r}")
+            print("RESULT: NO CAPACITY — the subject cannot follow the decision protocol")
+            return 5
     try:
         rows = run_grid(responder)
     except Exception as exc:  # noqa: BLE001
