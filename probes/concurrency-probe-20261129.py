@@ -7,7 +7,14 @@ Locked arm: the store's own _file_lock. Control: mt.fcntl = None (the store's no
 branch). Store pinned at 6609dac, sha256-gated. No store code changed.
 """
 import hashlib
-import fcntl
+try:
+    import fcntl
+except ImportError:  # Windows
+    fcntl = None
+try:
+    import msvcrt
+except ImportError:  # POSIX
+    msvcrt = None
 import importlib.util
 import json
 import os
@@ -48,8 +55,9 @@ def make_store(locked):
     tp.scan_for_threats = lambda e, scope=None: []
     mt = importlib.util.module_from_spec(importlib.util.spec_from_loader("tools.memory_tool", None))
     mt.get_memory_dir = lambda: cache_dir
+    # the store picks fcntl on POSIX and msvcrt on Windows; the control removes both
     mt.fcntl = fcntl if locked else None
-    mt.msvcrt = None
+    mt.msvcrt = msvcrt if locked else None
     hc = importlib.util.module_from_spec(importlib.util.spec_from_loader("hermes_constants", None))
     hc.mkdir_under_hermes_home = lambda p: Path(p).mkdir(parents=True, exist_ok=True)
     hp = importlib.util.module_from_spec(importlib.util.spec_from_loader("tools.hosted_tool_policy", None))
