@@ -1,0 +1,22 @@
+name: win-inventory
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inventory:
+    runs-on: [self-hosted, Windows]
+    timeout-minutes: 10
+    steps:
+      - name: What this host actually has (cmd shell — no PS policy involved)
+        shell: cmd
+        run: |
+          ver
+          where bash.exe
+          where git.exe
+          where tar.exe
+          where curl.exe
+          where python.exe
+          where wsl.exe
+          wsl.exe -l -v
+          powershell -Command "Get-ExecutionPolicy -List"
