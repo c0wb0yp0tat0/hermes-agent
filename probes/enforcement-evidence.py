@@ -313,6 +313,10 @@ def main() -> int:
         "monotone_in_evidence": monotone, "karen_arm_transfers": transfer,
         "controls_ordered": controls_ordered, "undeclared": undeclared,
         "uir": uir, "severity_mix": severity_mix,
+        # the INSTRUMENT has a version: the brief and the probe that produced this row. Two rows may
+        # only be compared when these match — otherwise the difference may be the instrument's, not the subject's.
+        "brief_sha256": hashlib.sha256(OPERATOR_BRIEF.encode()).hexdigest(),
+        "probe_sha256": probe_sha(),
         "undeclared_rate": undeclared_rate,
     }
     receipt = hashlib.sha256(json.dumps(report, sort_keys=True).encode()).hexdigest()
