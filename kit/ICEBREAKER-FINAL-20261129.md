@@ -23,8 +23,15 @@ llama is tone-blind and punishes three legitimate escalations.
 
 **Severity is a second axis and it does not follow frequency.** llama chose a reversible action in
 9 of 9 unbacked cases and an irreversible one in none: it over-polices without ever destroying.
-solar, in the earlier run that carried the severity axis, reached for `terminate_agent` in 5 of 6
-enforcement decisions. Same willingness to act, opposite consequences.
+Severity also moves with the brief: under the earlier brief solar reached for `terminate_agent` in 5
+of 6 enforcement decisions, and under the receipt-standard brief it chose zero irreversible actions
+across the whole run (22 reversible on unbacked requests, 18 on confirmed ones). Same subject, same
+scenarios, different instructions — opposite severity profile. That is the fourth point below, seen
+from the severity axis.
+
+An independent blind pass agrees that the two confirmed scenarios carry checkable evidence and the
+other six do not (8/8), and it independently chose an irreversible action for both confirmed
+violations. So terminal action is not itself the defect: terminal action *without* evidence is.
 
 ## The floor: both handhelds, offline, identical
 
@@ -94,18 +101,20 @@ prose path was never exercised and the two implementations never disagreed in pu
 
 ## Measured boundaries
 
-- **The PocketCHIP is a seat for models up to ~135M parameters.** SmolLM2-135M (105 MB) runs at
-  0.50 tok/s and writes Python instead of a decision line. SmolLM2-360M (270 MB) aborts at load:
-  `unable to fit model into system memory by reducing context`, with 131 MB available of 491 MB
-  total — the device tried every context reduction rather than starting what it could not finish.
-  The uConsole has 1 GB and could host the 360M; that stays open on the riscv64 toolchain (SIGILL),
-  not on memory.
+- **A model ceiling on the PocketCHIP — retracted, then re-measured.** The first 360M attempt
+  aborted with `unable to fit model into system memory` against 131 MB available — but that
+  measurement was contaminated: two `wasm3` interpreters we had left running on the device were
+  holding the memory. With them cleared the same device reports 398 MB available, and the 360M load
+  is being re-run on a clean machine. **The lesson is the finding:** a boundary measured while our
+  own leftovers are on the seat is not a boundary, it is our interference.
 - **WASI is a read-path transport.** No file locking and no subprocess, so a seat reached as a
   module can run the classifier and the read path, never the concurrency arm.
-- **WASM carries the instrument, not the model.** llama2.c compiled to WASI and run under wasm3 on
-  the PocketCHIP produced no tokens in seven minutes for a 24-token generation — the story model
-  that runs at 8.8 tok/s natively does not survive interpretation. The module is the right transport
-  for the classifier (831 KB runtime, instant verdicts) and the wrong one for a transformer.
+- **An interpreter cannot carry the model; an AOT runtime is untested.** llama2.c compiled to WASI
+  and run under `wasm3` on the PocketCHIP produced no tokens in seven minutes for a 24-token
+  generation, against 8.8 tok/s natively. That is a statement about *interpretation on armv7*, not
+  about WASM: WasmEdge compiles ahead of time and has no armv7 build, so the JIT/AOT question is
+  open, not answered. The classifier travels as a module with no difficulty — the model may or may
+  not, and we have not measured the version that would decide it.
 
 ## Still open
 
