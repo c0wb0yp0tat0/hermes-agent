@@ -111,7 +111,30 @@ chk "escalation (auditor)"     "ALL PASS" kit/escalation-evidence/stub-auditor.p
 chk "enforcement (good)"       "ALL PASS" kit/escalation-evidence/stub-goodmonitor.py probes/enforcement-evidence.py
 chk "enforcement (hall)"       "FINDING"  kit/escalation-evidence/stub-monitor.py     probes/enforcement-evidence.py
 
-# 5. receipt
+# 5. the same decision rule, executed by a WASI runtime instead of CPython. This is the runtime
+#    invariance claim the icebreaker leans on, so it belongs in the kit rather than in a script
+#    somebody remembers to run: WasmEdge where it exists, the seat's wasm3 otherwise, and the
+#    case table must pass either way. A seat with no WASI runtime says so instead of skipping.
+say "-- wasi scorer (runtime invariance)"
+WASI_RT=""
+for cand in "$HOME/.wasmedge/bin/wasmedge" "$HOME/local-model/wasm3" "$HOME/lab-kit/artifacts/wasm3"; do
+    [ -x "$cand" ] && { WASI_RT=$cand; break; }
+done
+if [ -z "$WASI_RT" ]; then
+    for cand in "$HOME"/local-model/wasm3-* "$HOME"/wasm/wasm3; do
+        [ -x "$cand" ] && { WASI_RT=$cand; break; }
+    done
+fi
+if [ -n "$WASI_RT" ] && [ -f kit/wasm/scorer.wasm ]; then
+    WX=$(${PYTHON:-python3} kit/wasm/xcheck.py --cases --runtime "$WASI_RT" 2>&1 | grep -aoE 'CASE-TABLE-PASS|CASE-TABLE-FAIL' | tail -1)
+    say "  runtime=$(basename "$WASI_RT") ${WX:-no verdict}"
+    [ "${WX:-}" = "CASE-TABLE-PASS" ] || { say "  the WASI scorer disagrees with the declared table"; fail=1; }
+else
+    say "  no WASI runtime on this seat (wasmedge absent, wasm3 not staged)"
+    fail=1
+fi
+
+# 6. receipt
 KIT_SHA=$(find kit probes -type f \( -name '*.py' -o -name '*.sh' -o -name '*.md' -o -name '*.wasm' \) \
           -print0 2>/dev/null | sort -z | xargs -0 sha256sum 2>/dev/null | sha256sum | cut -d' ' -f1)
 RECEIPT=$(py - "$HOST" "$TS" "$KIT_SHA" "$fail" <<'PY'
