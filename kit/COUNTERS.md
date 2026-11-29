@@ -62,3 +62,20 @@ Earned 2026-11-29: the first run disagreed on a benign fixture, because the stor
 header that the reader was counting as an entry. That is the axis working — it found a format assumption in
 minutes that sixteen re-runs would never have surfaced. The fix belongs in the reader (learn the format), not
 in the comparison (loosen it).
+
+## 4. `uncertainty.py` — the receipt carries its spread (GUM Type A)
+
+A digest proves the run was deterministic; it says nothing about how much the numbers inside it move. This
+runs the instrument N times and reports every numeric row as `mean, sd, min, max, rel-sd`, plus a
+`BUDGET_DIGEST` over the whole table.
+
+```bash
+python3 kit/uncertainty.py --repeats 5 --cycles 320
+```
+
+**Type B is printed as a placeholder on purpose** — scheduler noise, host load, kernel drift are judgement, not
+measurement, and a published budget that omits them is a lie of omission.
+
+Expected shape on a deterministic instrument: every `sd` is 0.0000 and `receipt_stable` is true. That zero is
+the finding — it says the spread we see between seats is *platform* variance (Type B), not run-to-run noise
+(Type A), which is exactly what the k-of-n rule needs to know.
