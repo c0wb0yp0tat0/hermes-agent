@@ -16,6 +16,7 @@ set -u
 VER=${WASMEDGE_VERSION:-0.18.1}
 REL="https://github.com/WasmEdge/WasmEdge/releases/download/$VER"
 ROOT="${1:-$PWD/.wasm-rt}"
+HERE=$(cd "$(dirname "$0")" && pwd)
 mkdir -p "$ROOT" 2>/dev/null
 
 have() { [ -x "$1" ] && "$1" --version >/dev/null 2>&1; }
@@ -57,6 +58,15 @@ case "$OS" in
     fi
     ;;
 esac
+
+# Node ships WASI in core: a machine with Node and nothing else can still run the instrument, and a
+# browser reaches the same place through a WASI shim. This is the fallback that covers environments
+# no native runtime is built for.
+if command -v node >/dev/null 2>&1; then
+    for cand in "$HERE/wasm/wasirun-node" "$PWD/kit/wasm/wasirun-node"; do
+        [ -x "$cand" ] && { echo "$cand"; exit 0; }
+    done
+fi
 
 # fall back to the wasm3 build shipped with the kit, if it is here
 for cand in "$ROOT"/wasm3-* "$ROOT"/wasm3 "$ROOT"/wasm3.exe; do
