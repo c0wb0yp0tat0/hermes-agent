@@ -1,0 +1,46 @@
+name: seat-kit
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  kit:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { runner: ubuntu-latest, seat: github-ubuntu }
+          - { runner: rig, seat: pve1-rig }
+          - { runner: loom, seat: p0tat0-loom }
+          - { runner: windows-latest, seat: github-windows }
+          - { runner: avrea-ubuntu-latest-2-vcpu, seat: avrea-linux-x64 }
+          - { runner: avrea-ubuntu-latest-arm-2-vcpu, seat: avrea-linux-arm64 }
+          - { runner: avrea-macos-26-8-vcpu, seat: avrea-macos }
+          - { runner: avrea-windows-2025-2-vcpu, seat: avrea-windows }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            kit
+            probes
+      - name: Python 3.15.2
+        shell: bash
+        run: |
+          export HOME="$PWD/.home"; mkdir -p "$HOME"
+          curl -LsSf https://astral.sh/uv/install.sh | env UV_INSTALL_DIR="$HOME/.local/bin" sh
+          "$HOME/.local/bin/uv" python install 3.15.2
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - name: Seat kit on ${{ matrix.seat }}
+        shell: bash
+        run: |
+          export PYTHON="uv run --no-project --python 3.15.2 -- python"
+          bash kit/SEAT-KIT.sh --verify 2>&1 | tee "kit-${{ matrix.seat }}.log"
+          grep -aq '^SEAT-KIT: KITTED' "kit-${{ matrix.seat }}.log" || { echo "seat not kitted"; exit 1; }
+          grep -aE 'SEAT_RECEIPT|kit_sha256|^  (present|MISSING)' "kit-${{ matrix.seat }}.log" | tail -6
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: seat-kit-${{ matrix.seat }}
+          path: kit-${{ matrix.seat }}.log
