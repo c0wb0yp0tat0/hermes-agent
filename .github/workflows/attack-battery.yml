@@ -21,7 +21,9 @@ jobs:
         run: git fetch --depth=1 https://github.com/NousResearch/hermes-agent.git refs/pull/141876/head
       - name: Python 3.15.2
         run: |
-          curl -LsSf https://astral.sh/uv/install.sh | sh
+          # the self-hosted runner can have HOME unset; give uv a repo-local home
+          export HOME="$PWD/.home"; mkdir -p "$HOME/.local/bin"
+          curl -LsSf https://astral.sh/uv/install.sh | env UV_INSTALL_DIR="$HOME/.local/bin" sh
           "$HOME/.local/bin/uv" python install 3.15.2
       - name: The battery (anchor + six mutants, declared verdicts)
         run: |
