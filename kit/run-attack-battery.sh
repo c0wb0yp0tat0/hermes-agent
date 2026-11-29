@@ -79,6 +79,27 @@ rt_case() { # label store(optional) expected
 rt_case "roundtrip (honest)" ""                       "ALL PASS"
 rt_case "roundtrip (read lies)" store_brokenread.py    "FINDING"
 
+# diversity axis: the independent reader must agree with the store on a benign fixture
+div_case() {
+  local out mem verdict
+  out=$(env OPS=20 READS=5 WRITE_VIEW="$OUT/view.txt" $PY "$HERE/../probes/roundtrip-probe.py" 2>&1)
+  mem=$(printf '%s' "$out" | grep -a '^MEMORY_FILE:' | cut -d' ' -f2)
+  if [ -n "$mem" ]; then
+    verdict=$($PY "$HERE/independent-reader.py" --file "$mem" --compare "$OUT/view.txt" 2>&1 | grep -aoE "AGREE *: (True|False)" | grep -oE "True|False")
+    if [ "$verdict" = "True" ]; then record "independent reader" "AGREE True" "AGREE True" OK
+    else record "independent reader" "AGREE True" "AGREE ${verdict:-none}" MISSED; fi
+  else
+    record "independent reader" "AGREE True" "no MEMORY_FILE" MISSED
+  fi
+}
+div_case
+
+# two-signal attribution: a broken harness must NOT be reported as a store FINDING
+hf_out=$(env WRITER_CHILD_BREAK=1 CYCLES=60 $PY "$HERE/../probes/read-restore-cycle-probe.py" 2>&1)
+hf=$(printf '%s' "$hf_out" | grep -aoE "RESULT: HARNESS-FAULT" | tail -1)
+if [ -n "$hf" ]; then record "harness fault" "HARNESS-FAULT" "HARNESS-FAULT" OK
+else record "harness fault" "HARNESS-FAULT" "$(printf '%s' "$hf_out" | grep -aoE 'RESULT: [A-Z-]+' | tail -1)" MISSED; fi
+
 echo
 printf '%-28s %-22s %-22s %s\n' "case" "expected" "observed" "verdict"
 printf '%s\n' "$rows" | sed '/^$/d' | while IFS='|' read -r n e a v; do

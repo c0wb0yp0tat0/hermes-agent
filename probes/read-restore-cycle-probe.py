@@ -97,6 +97,10 @@ def load_store(pin):
 
 
 def _writer_child(cache, fixture, patches):
+    if os.environ.get("WRITER_CHILD_BREAK") == "1":
+        # TEST HOOK: a deliberately dead child, to prove HARNESS-FAULT fires.
+        return subprocess.Popen([sys.executable, "-c", "import sys; sys.exit(1)"],
+                                stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
     code = (
         "import sys\n"
         f"sys.path.insert(0, {str(cache)!r})\n"
