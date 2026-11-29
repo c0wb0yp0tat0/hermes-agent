@@ -34,7 +34,9 @@ ANCHOR_CYCLES=${ANCHOR_CYCLES:-320}
 # and read from the other, which surfaces as FileNotFoundError and looks like a missing file.
 OUT=${OUT:-${ROOT:-.}/.battery-tmp}
 mkdir -p "$OUT" 2>/dev/null
-export HERMES_REPO=${HERMES_REPO:-$ROOT}
+# "." because we are already in the repo: a relative path is the same string to bash, to
+# python and to git.exe, so no namespace conversion can be forgotten or double-applied.
+export HERMES_REPO=${HERMES_REPO:-.}
 
 pass=0; fail=0; rows=""
 record() { # name expected actual ok

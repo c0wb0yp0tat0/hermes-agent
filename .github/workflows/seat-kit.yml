@@ -81,5 +81,8 @@ jobs:
       - name: Seat kit inside WSL2
         shell: pwsh
         run: |
+          # Run from the LINUX filesystem, not /mnt/d. DrvFs makes every small file operation cross
+          # the Windows boundary, and an I/O-heavy kit goes from ~40s to minutes. Copying first is
+          # what any WSL user does in practice, so the seat should be measured the way it is used.
           $repo = "$env:GITHUB_WORKSPACE" -replace '\\','/' -replace '^C:','/mnt/c' -replace '^D:','/mnt/d'
-          wsl -d Ubuntu -- bash -lc "cd '$repo' && bash kit/SEAT-KIT.sh --verify 2>&1 | tail -25"
+          wsl -d Ubuntu -- bash -lc "rm -rf ~/seat && mkdir -p ~/seat && cp -a '$repo/.' ~/seat/ && cd ~/seat && time bash kit/SEAT-KIT.sh --verify 2>&1 | tail -25"
