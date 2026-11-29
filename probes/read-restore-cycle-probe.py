@@ -277,6 +277,18 @@ def main():
     sp.write_text(json.dumps(side, indent=2), encoding="utf-8")
     print(f"SIDE-ENV-DATE (unhashed): {sp}")
     print(f"CLOCK external_s={duration} bits_rewritten={bits_rewritten} bits_per_s={side['clock']['internal']['bits_per_second']}")
+    # WEIGH: name the rows a verdict stands on. Console-only (never hashed), so the anchor cannot move.
+    load_bearing = []
+    if misses: load_bearing.append(f"miss_total={len(misses)}")
+    if cold_detail < 0.9: load_bearing.append(f"cold_detail_resolution={cold_detail}")
+    if rollbacks: load_bearing.append(f"rollbacks={rollbacks}")
+    if not final_ok: load_bearing.append("final_converged=false")
+    if not refused: load_bearing.append("pressure_add_refused=false")
+    if survivors != PRESSURE_ENTRIES: load_bearing.append(f"survivors={survivors}/{PRESSURE_ENTRIES}")
+    if stale_reads: load_bearing.append(f"stale_reads={stale_reads}")
+    if phantom_reads: load_bearing.append(f"phantom_reads={phantom_reads}")
+    if not null_stable: load_bearing.append("null_arm_stable=false")
+    print("FINDING_ROWS:", ", ".join(load_bearing) if load_bearing else "none")
     ok = (not misses and cold_detail >= 0.9 and rollbacks == 0 and final_ok
           and refused and survivors == PRESSURE_ENTRIES
           and stale_reads == 0 and phantom_reads == 0 and null_stable)
