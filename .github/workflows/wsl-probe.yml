@@ -7,7 +7,7 @@ jobs:
     timeout-minutes: 15
     steps:
       - name: Enumerate WSL as the runner sees it (UTF-8, PowerShell)
-        shell: pwsh
+        shell: powershell
         run: |
           $env:WSL_UTF8 = "1"
           Write-Host "=== whoami ==="; whoami
