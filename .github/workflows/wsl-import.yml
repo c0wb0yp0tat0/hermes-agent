@@ -15,7 +15,7 @@ jobs:
           wsl.exe -l -v
           echo === download a public Ubuntu rootfs ===
           if not exist C:\wsl mkdir C:\wsl
-          curl.exe -L --fail -o C:\wsl\ubuntu.tar.gz https://cloud-images.ubuntu.com/wsl/jammy/current/ubuntu-jammy-wsl-amd64-wsl.rootfs.tar.gz
+          curl.exe -L --fail -o C:\wsl\ubuntu.tar.gz https://cloud-images.ubuntu.com/wsl/jammy/current/ubuntu-jammy-wsl-amd64-ubuntu22.04lts.rootfs.tar.gz
           if errorlevel 1 (echo DOWNLOAD_FAILED & exit /b 1)
           dir C:\wsl\ubuntu.tar.gz
           echo === import as the service account ===
