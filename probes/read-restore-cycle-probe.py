@@ -17,7 +17,8 @@ import tempfile
 import time
 from pathlib import Path
 
-REPO = Path(os.environ.get("HERMES_REPO", "/root/workspace/repos/hermes-agent"))
+# default to THIS file's repo, never a host-specific path: the instrument must run on any seat
+REPO = Path(os.environ.get("HERMES_REPO", str(Path(__file__).resolve().parents[1])))
 PIN = os.environ.get("PIN_OVERRIDE", "6609dacba951d51cdd880ac1031e546dd7fac289")
 EXPECTED_SHA256 = "a43818a69ce7dad506f680e8701d7e4e665c73d853b0b4bd2776fa0747a1586a"
 N = int(os.environ.get("CYCLES", "300"))
@@ -35,8 +36,15 @@ def load_store(pin):
         src = subprocess.run(["git", "-C", str(REPO), "show", f"{pin}:tools/memory_tool_store.py"],
                              capture_output=True, text=True)
         if src.returncode != 0:
-            sys.exit(f"FATAL: cannot fetch {pin}:tools/memory_tool_store.py: {src.stderr}")
-        data = src.stdout.encode("utf-8")
+            # the kit carries the pinned artifact so a seat needs no git history;
+            # the sha check below still decides whether it is the right bytes
+            fixture = REPO / "kit" / "fixtures" / f"store-{pin[:7]}.py"
+            if not fixture.exists():
+                sys.exit(f"FATAL: cannot fetch {pin}:tools/memory_tool_store.py ({src.stderr.strip()}) "
+                         f"and no fixture at {fixture}")
+            data = fixture.read_bytes()
+        else:
+            data = src.stdout.encode("utf-8")
     got = hashlib.sha256(data).hexdigest()
     allow_unverified = os.environ.get("ALLOW_UNVERIFIED_STORE") == "1"
     if got != EXPECTED_SHA256 and not allow_unverified:
@@ -62,6 +70,8 @@ def load_store(pin):
     utils_src = subprocess.run(["git", "-C", str(REPO), "show", f"{pin}:utils.py"], capture_output=True)
     if utils_src.returncode == 0 and utils_src.stdout:
         (d / "utils.py").write_bytes(utils_src.stdout)
+    elif (REPO / "kit" / "fixtures" / f"utils-{pin[:7]}.py").exists():
+        (d / "utils.py").write_bytes((REPO / "kit" / "fixtures" / f"utils-{pin[:7]}.py").read_bytes())
     else:
         (d / "utils.py").write_text(
             "import os, tempfile\nfrom pathlib import Path\ndef atomic_replace(tmp, target):\n"
@@ -89,6 +99,9 @@ def load_store(pin):
                                  capture_output=True)
         if pin_src.returncode == 0 and pin_src.stdout:
             (d / "tools" / helper).write_bytes(pin_src.stdout)
+        elif (REPO / "kit" / "fixtures" / f"{helper[:-3]}-{pin[:7]}.py").exists():
+            (d / "tools" / helper).write_bytes(
+                (REPO / "kit" / "fixtures" / f"{helper[:-3]}-{pin[:7]}.py").read_bytes())
         else:
             local = REPO / "tools" / helper
             if local.exists():
