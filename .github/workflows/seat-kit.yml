@@ -40,6 +40,19 @@ jobs:
           bash kit/SEAT-KIT.sh --verify 2>&1 | tee "kit-${{ matrix.seat }}.log"
           grep -aq '^SEAT-KIT: KITTED' "kit-${{ matrix.seat }}.log" || { echo "seat not kitted"; exit 1; }
           grep -aE 'SEAT_RECEIPT|kit_sha256|^  (present|MISSING)' "kit-${{ matrix.seat }}.log" | tail -6
+      - name: Attack battery, uncaptured
+        # The kit captures the battery's output, so a battery that dies before printing its verdict
+        # is a silent red seat. This step runs it with the output visible, which is the only way to
+        # see whether it dies and where.
+        if: always()
+        continue-on-error: true
+        shell: bash
+        run: |
+          export PYTHON="uv run --no-project --python 3.15.2 -- python"
+          echo "uname: $(uname -srm)  python: $($PYTHON -c 'import platform;print(platform.python_version())' 2>&1)"
+          set -o pipefail
+          CYCLES=20 bash kit/run-attack-battery.sh 2>&1 | tail -30
+          echo "battery exit: ${PIPESTATUS[0]}"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
