@@ -47,9 +47,14 @@ def load_store(pin):
         "def get_memory_dir():\n    return _BASE\n", encoding="utf-8")
     (d / "utils.py").write_text("import os, tempfile\nfrom pathlib import Path\ndef atomic_write_text(path, text, **kw):\n    p = Path(path); p.parent.mkdir(parents=True, exist_ok=True)\n    fd, tmp = tempfile.mkstemp(dir=str(p.parent))\n    with os.fdopen(fd, 'w', encoding='utf-8') as fh: fh.write(text)\n    os.replace(tmp, p)\n", encoding="utf-8")
     for helper in ("threat_patterns.py",):
-        src = REPO / "tools" / helper
-        if src.exists():
-            (d / "tools" / helper).write_bytes(src.read_bytes())
+        pin_src = subprocess.run(["git", "-C", str(REPO), "show", f"{pin}:tools/{helper}"],
+                                 capture_output=True)
+        if pin_src.returncode == 0 and pin_src.stdout:
+            (d / "tools" / helper).write_bytes(pin_src.stdout)
+        else:
+            local = REPO / "tools" / helper
+            if local.exists():
+                (d / "tools" / helper).write_bytes(local.read_bytes())
     return d
 
 
