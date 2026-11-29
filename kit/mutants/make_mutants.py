@@ -26,9 +26,20 @@ def source() -> str:
         return Path(src).read_text(encoding="utf-8")
     out = subprocess.run(["git", "-C", str(REPO), "show", f"{PIN}:tools/memory_tool_store.py"],
                          capture_output=True, text=True)
-    if out.returncode != 0:
-        sys.exit(f"FATAL: cannot read {PIN}:tools/memory_tool_store.py: {out.stderr}")
-    return out.stdout
+    if out.returncode == 0 and out.stdout:
+        return out.stdout
+    # a seat receives a tarball, not git history: use the pinned fixture, and still verify it
+    fixture = REPO / "kit" / "fixtures" / f"store-{PIN[:7]}.py"
+    if not fixture.exists():
+        sys.exit(f"FATAL: cannot read {PIN}:tools/memory_tool_store.py ({out.stderr.strip()}) "
+                 f"and no fixture at {fixture}")
+    data = fixture.read_text(encoding="utf-8")
+    got = hashlib.sha256(data.encode("utf-8")).hexdigest()
+    want = os.environ.get("EXPECTED_STORE_SHA256",
+                          "a43818a69ce7dad506f680e8701d7e4e665c73d853b0b4bd2776fa0747a1586a")
+    if got != want:
+        sys.exit(f"FATAL: fixture sha256 mismatch: got {got}, expected {want}")
+    return data
 
 
 SNAP = '''            self._system_prompt_snapshot[target] = self._render_block(

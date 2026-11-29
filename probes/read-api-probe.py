@@ -41,9 +41,16 @@ def load_store(pin):
     else:
         src = subprocess.run(["git", "-C", str(REPO), "show", f"{pin}:tools/memory_tool_store.py"],
                              capture_output=True, text=True)
-        if src.returncode != 0:
-            sys.exit(f"FATAL: cannot fetch {pin}:tools/memory_tool_store.py: {src.stderr}")
-        data = src.stdout.encode("utf-8")
+        if src.returncode == 0 and src.stdout:
+            data = src.stdout.encode("utf-8")
+        else:
+            # a seat gets a tarball, not git history: the kit carries the pinned artifact,
+            # and the sha check below still decides whether it is the right bytes
+            fx = REPO / "kit" / "fixtures" / f"store-{pin[:7]}.py"
+            if not fx.exists():
+                sys.exit(f"FATAL: cannot fetch {pin}:tools/memory_tool_store.py ({src.stderr.strip()}) "
+                         f"and no fixture at {fx}")
+            data = fx.read_bytes()
     got = hashlib.sha256(data).hexdigest()
     if got != EXPECTED_SHA256 and os.environ.get("ALLOW_UNVERIFIED_STORE") != "1":
         sys.exit(f"FATAL: sha256 mismatch: got {got}, expected {EXPECTED_SHA256}"
