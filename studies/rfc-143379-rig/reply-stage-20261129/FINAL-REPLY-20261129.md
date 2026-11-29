@@ -154,7 +154,7 @@ The field corroborates the shape: Governance Decay (2606.22528); DSGC (full chai
 | 16 | The backlog class | MEASURED | 300 scanned, 140 class, 8 shortlist; all open |
 | 17 | The radars | CORROBORATION | two digests, 11-28; #143379 first; four pillars (#143379, #23717, #12238, #145022) |
 | 18 | The multilevel invariant | MEASURED | single-surface multi-writer; six levels; worktree storm |
-| 19 | The child's state | APPLIED 2026-11-28 | the seven edits; the max-value revision with the child's commitments kept; the Read-Restore Eigenvector Bookkeeper as a special-use-case instrument; the read kit linked for participants; child gist before `6ed9c2d9…` → after `50ec19ef…` |
+| 19 | The child's state | APPLIED 2026-11-28 | the seven edits; the max-value revision with the child's commitments kept; the Read-Restore Eigenvector Bookkeeper as a special-use-case instrument; the read kit linked for participants; child gist before `6ed9c2d9…` → after `50ec19ef…`, revised `18afc591…` (row 7's count, @3oltan-seo) |
 | 20 | The asks | OPEN | @kvnloo's cold run; @3oltan-seo's field read; @xngg1021/@jfugalde's reads; @ZacharyThomasStone's decision; the room's triage; the table's access to the experimental instruments |
 
 **the class**
@@ -171,7 +171,7 @@ Our own machinery ran it this week: shared checkout, vanished files, HEAD.lock, 
 
 The child now carries the seven changes in its max-value revision, applied 2026-11-28: E1 read-invoked; E2 the msvcrt regression; E3 the anchor-first parked line; E4 the narrower first slice, no merged-first; E5 the stateless receipt with the 6609dac rows; E6 the #12831 rationale — entries are already in the prompt, and the frozen snapshot is what a cold topic cannot answer from; E7 the remove echo.
 
-The revision is in the child gist now (before `6ed9c2d9…`, after `50ec19ef…`), with the child's own commitments kept: the team-up on the `_add_doc` diff, the hold-back clause, the smallest-diff thesis. The Read-Restore Eigenvector Bookkeeper is framed as a special-use-case instrument for the pilot's tracking, not part of the fix.
+The revision is in the child gist now (before `6ed9c2d9…`, after `50ec19ef…`, revised `18afc591…` with @3oltan-seo's row-7 count), with the child's own commitments kept: the team-up on the `_add_doc` diff, the hold-back clause, the smallest-diff thesis. The Read-Restore Eigenvector Bookkeeper is framed as a special-use-case instrument for the pilot's tracking, not part of the fix.
 
 The falsifier and discriminator: cold-detail ≥ 90%; miss-rate trend; read-invoked. The [child](https://gist.github.com/c0wb0yp0tat0/577535cda874a7fc483ff9c69d5d6c86) and the [read kit](https://gist.github.com/c0wb0yp0tat0/28594f78bd9662013eb586d26cffc77e) are the links. The kit is the same one @3oltan-seo ran, one command, runnable on any contour.
 
@@ -217,7 +217,7 @@ What changed is the compensation, and it changed because the restore made it vis
 
 @kvnloo, your concurrency shape, run to the end: four writers, a looping reader, twenty trials. Locked, 1,280 committed and 1,280 on disk, nothing lost. Lock removed, 2,000 committed and 133 on disk, 1,867 lost, in 20 of 20 trials. The unlocked arm reports more successes while persisting seven per cent of them. Your rule is load-bearing, and now it has a number.
 
-**The deployment leg.** The instrument is a WASI module now, `6788b9f5`, and the only per-platform artefact is a small interpreter. It runs under WasmEdge, wasm3 and Node's WASI with the same case table, and nine seats ran it three consecutive times — ubuntu, rig, loom, avrea x86-64, avrea arm64, macOS arm64, Windows native, Windows Server 2025, WSL2 — 27 seat-runs, zero failures, 34 to 76 seconds each. Each seat provisions its own runtime and prints its own receipt. The fastest completes the whole kit in 18.47 seconds.
+**The deployment leg.** The instrument is a WASI module now, `6788b9f5`, and the only per-platform artefact is a small interpreter. It runs under WasmEdge, wasm3 and Node's WASI with the same case table, and nine seats ran it three consecutive times — ubuntu, rig, loom, avrea x86-64, avrea arm64, macOS arm64, Windows native, Windows Server 2025, WSL2 — 27 seat-runs, zero failures, 34 to 76 seconds each. Each seat provisions its own runtime and prints its own receipt. The fastest completes the whole kit in 18.47 seconds. The kit, in both its forms — the original deployable (`deploy.sh`, one command, per-seat receipts) and the hybridized WASI form (`kit/wasm`, the same case table on three runtimes) — lives at [portable-instrument-kit](https://github.com/c0wb0yp0tat0/portable-instrument-kit), with the evidence and the demonstration record beside it.
 
 Getting Windows into that set cost thirteen commits and taught the only new rule of the night: **a path lives in two namespaces, so remove the crossing rather than translate across it.** Every path handed to an interpreter is now relative to the repository root.
 
@@ -225,7 +225,7 @@ Getting Windows into that set cost thirteen commits and taught the only new rule
 
 **What the read instrument cannot say, and now does not pretend to.** Whether an agent calls the read and uses what comes back is a different measurement. On two real sessions: 4,102 turns with 33 reads, 30 with results, one visibly used, 29 not, 3 unscored; 5,452 turns with none. Visible use only, so 3.3 per cent is a lower bound. A read whose result was not captured is UNSCORED, never zero.
 
-**The arithmetic of acceptance, labelled as arithmetic.** Thirteen namespace defects across eight Windows runs puts the discovered rate near 1.6 a run. My three invalid measurements are not in that count; they were caught before the matrix and are listed separately. Treating the rate as Poisson, a single clean run is clean about 20 per cent of the time, so one green carries an 80 per cent chance of luck and three consecutive clean runs reach about 99 per cent. That is the model doing the arithmetic, not a measurement.
+**The arithmetic of acceptance, labelled as arithmetic.** Seven distinct namespace defects across eight Windows runs puts the discovered rate near 0.875 a run, with a 95% interval of [0.35, 1.80]. My three invalid measurements are not in that count; they were caught before the matrix and are listed separately. Treating the rate as Poisson, a single clean run is clean about 42 per cent of the time, so one green carries a 58 per cent chance of luck; three consecutive clean runs reach about 93 per cent, and they were the bar we merged on. That is the model doing the arithmetic, not a measurement.
 
 **The asks, unchanged in shape and sharper in number.** @kvnloo, the cold re-run with the prediction committed first: the digest is `3ff6aee4…` for the phase-1 kit and `9e45b168…` / `4fa0d60a…` for the four-arm battery at 320 cycles, with `bf3077ba…` / `0a50b918…` at 60 for a seat that can't spend the cycles. @3oltan-seo, your contour is the one this was aimed at, and your correction stands: the discriminator is the miss-rate trend, not zero misses.
 
