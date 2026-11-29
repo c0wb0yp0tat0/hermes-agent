@@ -71,3 +71,24 @@ jobs:
           uv run --no-project --python 3.15.2 -- python -V
           $env:HERMES_REPO = (Get-Location).Path
           uv run --no-project --python 3.15.2 -- python probes/corrected-6609dac-entrypoint.py
+  avrea-linux-arm:
+    runs-on: avrea-ubuntu-latest-arm-2-vcpu
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            kit
+            probes
+      - name: The pin
+        run: git fetch --depth=1 https://github.com/NousResearch/hermes-agent.git refs/pull/141876/head
+      - name: Python 3.15.2 (kvnloo's)
+        run: |
+          curl -LsSf https://astral.sh/uv/install.sh | sh
+          "$HOME/.local/bin/uv" python install 3.15.2
+      - name: The host + the v2 receipt
+        run: |
+          export PATH="$HOME/.local/bin:$PATH"
+          uname -srm; nproc
+          uv run --no-project --python 3.15.2 -- python -V
+          HERMES_REPO=$PWD uv run --no-project --python 3.15.2 -- python probes/corrected-6609dac-entrypoint.py | tail -3
