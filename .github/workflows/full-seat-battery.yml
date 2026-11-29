@@ -1,0 +1,60 @@
+name: full-seat-battery
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  seat:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { runner: ubuntu-latest, seat: github-ubuntu-x64 }
+          - { runner: rig, seat: pve1-rig }
+          - { runner: loom, seat: p0tat0-loom }
+          - { runner: windows-latest, seat: github-windows }
+          - { runner: avrea-macos-26-8-vcpu, seat: avrea-macos }
+          - { runner: avrea-ubuntu-latest-2-vcpu, seat: avrea-linux-x64 }
+          - { runner: avrea-ubuntu-latest-arm-2-vcpu, seat: avrea-linux-arm64 }
+          - { runner: avrea-windows-2025-2-vcpu, seat: avrea-windows }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            kit
+            probes
+            tools
+      - name: The pin
+        shell: bash
+        run: git fetch --depth=1 https://github.com/NousResearch/hermes-agent.git refs/pull/141876/head
+      - name: Python 3.15.2
+        shell: bash
+        run: |
+          export HOME="$PWD/.home"
+          mkdir -p "$HOME"
+          curl -LsSf https://astral.sh/uv/install.sh | env UV_INSTALL_DIR="$HOME/.local/bin" sh
+          "$HOME/.local/bin/uv" python install 3.15.2
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - name: Full battery on ${{ matrix.seat }}
+        shell: bash
+        run: |
+          set -o pipefail
+          PY="uv run --no-project --python 3.15.2 -- python"
+          export HERMES_REPO="$PWD"
+          echo "=== seat: ${{ matrix.seat }} ==="
+          uname -srm 2>/dev/null || echo windows
+          echo "--- instrument"
+          CYCLES=320 $PY probes/read-restore-cycle-probe.py 2>&1 | grep -aE "STORE_SHA|RECEIPT_SHA256|RESULT" || true
+          echo "--- roundtrip (both directions)"
+          OPS=20 READS=5 WRITE_VIEW="$PWD/view.txt" $PY probes/roundtrip-probe.py 2>&1 | tee rt.log | grep -aE "RECEIPT_SHA256|RESULT|MEMORY_FILE" || true
+          MEM=$(grep -a '^MEMORY_FILE:' rt.log | cut -d' ' -f2)
+          echo "--- independent reader (diversity axis)"
+          if [ -n "$MEM" ]; then $PY kit/independent-reader.py --file "$MEM" --compare "$PWD/view.txt" 2>&1 | grep -aE "AGREE|entries" || true; else echo "no MEMORY_FILE"; fi
+          echo "--- read-api (read-invoked counter)"
+          $PY probes/read-api-probe.py 2>&1 | grep -aE "state|RECEIPT_SHA256|RESULT" || true
+          echo "--- uncertainty (3 repeats)"
+          $PY kit/uncertainty.py --repeats 3 --cycles 60 2>&1 | grep -aE "repeats|BUDGET_DIGEST|proper_time.bits" || true
+          echo "--- concurrency (locked vs lock-removed)"
+          $PY probes/concurrency-probe-20261129.py 2>&1 | tail -2 || true

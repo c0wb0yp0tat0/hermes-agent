@@ -118,6 +118,15 @@ def main():
     view_after = st.format_for_system_prompt("memory") or ""
     non_disturbing = (before == after) and (view_before == view_after)
 
+    view_path = os.environ.get("WRITE_VIEW")
+    if view_path:
+        # the long-lived store's view is a snapshot frozen at load; a fair comparison against the
+        # file must come from a FRESH load (same bytes, same clock)
+        fresh = MemoryStore(); fresh.load_from_disk()
+        Path(view_path).write_text(fresh.format_for_system_prompt("memory") or "", encoding="utf-8")
+        print(f"VIEW_FILE: {view_path}")
+        print(f"MEMORY_FILE: {mem}")
+
     rows = {
         "ops": OPS,
         "writes_ok": write_ok,
