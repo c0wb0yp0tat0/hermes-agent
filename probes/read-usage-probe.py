@@ -74,6 +74,7 @@ def main() -> int:
         print("RESULT: NO TURNS — the transcript is empty or unreadable", file=sys.stderr)
         return 3
 
+    read_turns, used_turns = [], []
     reads = writes = 0
     reads_returning_entries = 0
     used = unused = 0
@@ -84,6 +85,7 @@ def main() -> int:
         action = str(args.get("action", "")).lower()
         if action in READ_ACTIONS:
             reads += 1
+            read_turns.append(i)
             # look ahead for the result and then for any use of it
             entries, j = None, i + 1
             while j < len(turns) and entries is None and j <= i + 3:
@@ -106,6 +108,8 @@ def main() -> int:
                 if any(len(e) >= 12 and e[:24] in blob for e in entries):
                     needle_used = True
                     break
+            if needle_used:
+                used_turns.append(i)
             used += 1 if needle_used else 0
             unused += 0 if needle_used else 1
         elif action in WRITE_ACTIONS:
@@ -122,6 +126,9 @@ def main() -> int:
         "unused_after_read": unused,
         "unscored_reads": unscored,
         "use_rate": round(used / scored, 3) if scored else None,
+        "read_turn_indices": read_turns,
+        "used_turn_indices": used_turns,
+        "replay": f"python3 probes/read-usage-probe.py --file {' '.join(a.file)}",
         "receipt": hashlib.sha256(
             json.dumps([reads, writes, used, unused, unscored], sort_keys=True).encode()
         ).hexdigest()[:16],
