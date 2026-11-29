@@ -40,7 +40,7 @@ jobs:
           check() { # label expected command...
             local label=$1 want=$2; shift 2
             local out got
-            out=$("$@" 2>&1)
+            out=$("$@" 2>&1) || true   # FINDING exits 1 by design; the verdict is in the text
             got=$(printf '%s' "$out" | grep -aoE 'RESULT: (ALL PASS|FINDING|HARNESS-FAULT|INCONCLUSIVE)' | tail -1)
             printf '%-28s expected=%-14s got=%s\n' "$label" "$want" "${got:-none}"
             [ "$got" = "RESULT: $want" ] || { echo "MISMATCH on $label"; exit 1; }
