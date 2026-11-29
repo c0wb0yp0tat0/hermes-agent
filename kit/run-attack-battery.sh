@@ -13,7 +13,9 @@
 set -u
 # the battery is heavy on a small seat: two concurrent runs on one core thrash and time out
 exec 8>"${TMPDIR:-/tmp}/attack-battery.lock" || exit 2
-flock -n 8 || { echo "BATTERY: BUSY — another battery holds the lock"; exit 4; }
+if command -v flock >/dev/null 2>&1; then
+    flock -n 8 || { echo "BATTERY: BUSY — another battery holds the lock"; exit 4; }
+fi   # macOS has no flock; a CI seat runs one battery at a time by construction
 HERE=$(cd "$(dirname "$0")" && pwd)
 ROOT=$(dirname "$HERE")
 PY=${PYTHON:-python3}
