@@ -517,8 +517,9 @@ class MemoryStore:
                     f"Patch would put memory at {new_total:,}/{limit:,} chars. Shorten the new "
                     f"text, or read the current entries (action='read') and 'remove' other stale or "
                     f"less important entries to make room, then retry — all in this turn."))
-            return patched, "Entry patched.", {
-                "patched_entry_before": before, "patched_entry_after": after}
+            # The entry no longer rides back on the result: read() exists now, so the caller can
+            # ask for the entry instead of being handed it on every write.
+            return patched, "Entry patched.", {}
         return self._mutate(target, _apply)
 
     def remove(self, target: str, old_text: str, matched_entry: Optional[str] = None) -> dict[str, Any]:
@@ -565,7 +566,7 @@ class MemoryStore:
                 return idx
             replaced = entries[:idx] + ([] if new_content is None else [new_content]) + entries[idx + 1:]
             if new_content is None:
-                return replaced, "Entry removed.", {"removed_entry": entries[idx]}
+                return replaced, "Entry removed.", {}
             new_total = len(ENTRY_DELIMITER.join(replaced))
             if new_total > limit:
                 return self._failure_with_entries(target, (
@@ -573,7 +574,7 @@ class MemoryStore:
                     f"current entries (action='read') and retry as ONE 'operations' batch with this replace "
                     f"plus removes/shortenings of other stale entries — the limit is checked only on the "
                     f"batch result."))
-            return replaced, "Entry replaced.", {"replaced_entry": entries[idx]}
+            return replaced, "Entry replaced.", {}
         return self._mutate(target, _apply)
 
     @staticmethod

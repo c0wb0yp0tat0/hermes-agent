@@ -36,11 +36,14 @@ class TestPatchSingleOp:
         assert result["success"] is True
         assert packed_store._entries_for("memory") == ["todo: item A; item B done; item C"]
 
-    def test_patch_returns_before_and_after(self, packed_store):
+    def test_patch_does_not_echo_the_entry(self, packed_store):
+        """With read() restored the entry no longer rides back on the mutation result: the caller
+        reads it when it wants it. The state after the patch is what proves the patch applied."""
         result = json.loads(memory_tool(
             action="patch", old_text="item B", new_text="item B done", store=packed_store))
-        assert result["patched_entry_before"] == PACKED
-        assert result["patched_entry_after"] == "todo: item A; item B done; item C"
+        assert result["success"] is True
+        assert "patched_entry_before" not in result and "patched_entry_after" not in result
+        assert packed_store._entries_for("memory") == ["todo: item A; item B done; item C"]
 
     def test_patch_requires_old_text(self, packed_store):
         result = json.loads(memory_tool(action="patch", new_text="x", store=packed_store))

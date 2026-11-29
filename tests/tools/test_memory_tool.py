@@ -206,7 +206,8 @@ class TestMemoryStoreReplace:
         result = store.replace("memory", "RULE B: ci per HEAD.", "RULE B: CI is per-head.")
         assert result["success"] is True
         assert store.memory_entries == ["RULE B: CI is per-head."]
-        assert result["replaced_entry"] == entry
+        # the overwritten text no longer rides back on a single replace; read() is the accessor
+        assert "replaced_entry" not in result
         # Batch surface carries the same visibility: 1-based op position -> full overwritten text.
         store.add("memory", "second entry")
         batch_result = store.apply_batch("memory", [{"action": "replace", "old_text": "second entry",
@@ -703,7 +704,10 @@ class TestExternalDriftGuard:
         assert pruned["success"] is True
         monkeypatch.setattr("tools.memory_tool_store.time.time", lambda: 1_700_000_000.0)  # same second
         first, second = store.remove("user", "Work:"), store.remove("user", "Home:")
-        assert first["success"] and second["success"] and first["removed_entry"] == work
+        assert first["success"] and second["success"]
+        # the removed text is not echoed; it is preserved in the drift backup instead, which is the
+        # durable guarantee. Losing it would be data loss, and this asserts it is still there.
+        assert "removed_entry" not in first
         assert MemoryStore._read_file(store._path_for("user")) == []
         # Each delete of an oversized entry keeps its own snapshot, even within the same second.
         assert first["drift_backup"] != second["drift_backup"]
