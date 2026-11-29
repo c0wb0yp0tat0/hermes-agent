@@ -25,6 +25,7 @@ jobs:
             uname -a; echo "---"
             pkg update -y >/dev/null 2>&1
             pkg install -y python git >/dev/null 2>&1
+            git config --global --add safe.directory /work
             echo "--- python"; python -V
             echo "--- read-api probe"; HERMES_REPO=/work python probes/read-api-probe.py 2>&1 | tail -6
           '
