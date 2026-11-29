@@ -56,8 +56,18 @@ before assuming the third.
 ## The pin
 
 The store is read from the repository at `6609dacba951d51cdd880ac1031e546dd7fac289` and
-sha256-gated against `a43818a6…`. Override with `HERMES_REPO` (a checkout containing that commit)
-or `STORE_FILE` (an explicit file, for falsifier tests).
+sha256-gated against `a43818a6…`. A fresh clone needs that commit fetched first — it lives on the
+upstream PR ref, not on the fork's `main`:
+
+```sh
+git clone --depth=1 https://github.com/c0wb0yp0tat0/hermes-agent.git
+cd hermes-agent
+git fetch --depth=1 https://github.com/NousResearch/hermes-agent.git refs/pull/141876/head
+sh kit/run-read-restore.sh
+```
+
+Override with `HERMES_REPO` (any checkout containing that commit) or `STORE_FILE` (an explicit
+file, for falsifier tests).
 
 ## What this kit does not do
 
