@@ -1,0 +1,17 @@
+name: android-termux-probe
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: avrea-ubuntu-latest-arm-2-vcpu
+    timeout-minutes: 20
+    steps:
+      - name: The host
+        run: |
+          uname -srm; nproc
+          docker --version || echo "NO_DOCKER"
+      - name: Can we run a Termux (Android-family) userland?
+        run: |
+          docker run --rm termux/termux-docker:aarch64 sh -c 'uname -a; echo "---"; command -v pkg || echo NO_PKG; python --version 2>/dev/null || python3 --version 2>/dev/null || echo NO_PY'
