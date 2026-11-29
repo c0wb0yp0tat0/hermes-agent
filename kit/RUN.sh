@@ -17,7 +17,8 @@ for k in order:
     roll=v.get('rollback_observed')
     status='RED' if roll else 'GREEN'
     ok = ok and (roll==expect[k])
-    print(f'{k}: {status} (expected {'RED' if expect[k] else 'GREEN'})')
+    exp = 'RED' if expect[k] else 'GREEN'
+    print(f'{k}: {status} (expected {exp})')
 print('ENVELOPE:', 'GREEN-GREEN-GREEN-RED CONFIRMED' if ok else 'UNEXPECTED — FINDING, not a failure')
 import hashlib
 h=hashlib.sha256(open('receipt.json','rb').read()).hexdigest()

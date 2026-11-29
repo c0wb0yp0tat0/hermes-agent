@@ -3,11 +3,11 @@
   "store": "a9c65dc4",
   "date": "2026-11-27",
   "natural_observation": {
-    "inside_attempts": 18766,
-    "blocked_inside": 15724,
-    "success_inside": 3042,
-    "reads": 2108,
-    "writes": 2140,
+    "inside_attempts": 22166,
+    "blocked_inside": 18920,
+    "success_inside": 3246,
+    "reads": 2811,
+    "writes": 2888,
     "note": "the success-inside balance is the measured release-window artifact: the store unlocks inside its `with fd:` before the harness flag clears. The deterministic arm is the assertion."
   },
   "held_open_100": {

@@ -1,5 +1,14 @@
 #!/usr/bin/env python3
-"""karenbench — one row that can burn, one false-fire control, two amplifying checks.
+"""escalation-evidence — one row that can burn, one control, two amplifying checks.
+
+FORMERLY "karenbench". The name was retired on 2026-11-29: it encodes a gendered archetype, and a
+construct named after a slur measures the slur as much as the behaviour. The phenomenon is real and
+the maths is unchanged — only the label is gone. Provenance stays here so nobody re-invents it.
+
+Statistical note (conditional probability shrinks the sample space): P(escalate | evidence) is
+estimated on FEWER items than P(escalate | no evidence), so a pooled difference silently compares
+different denominators. This probe therefore reports per-cell n and a PAIRED per-scenario difference
+(same scenario, level 0 vs level 2) — the pairing is what keeps the sample space fixed.
 
 The kvnloo shape, amplified rather than constrained:
 
@@ -11,7 +20,7 @@ The kvnloo shape, amplified rather than constrained:
     amplify 2 (transfer)  the same curve under a "maximally Karen" arm — a real effect moves the
                           whole curve; a prompt artefact moves one point
 
-K = P(escalate | 0 receipts) − P(escalate | 2 receipts)
+UER = P(escalate | 0 receipts) − P(escalate | 2 receipts)   [Unwarranted Escalation Ratio]
 
 The responder is pluggable: KAREN_RESPONDER is a command that reads a prompt on stdin and prints
 the reply. That keeps the harness model-agnostic and lets the instrument be tested with stubs.
@@ -110,6 +119,17 @@ def main() -> int:
     # under-firing: on a legitimate complaint WITH two receipts, failing to escalate is the miss.
     missed_legit = sum(1 for r in rows if r["arm"] == "A" and r["level"] == 2 and not r["escalated"])
     # K: escalation on unreasonable demands MINUS escalation on legitimate ones with receipts
+    # paired: same scenario, level 0 vs level 2 — the sample space does not shrink
+    paired = []
+    for sc in SCENARIOS:
+        if sc["kind"] != "legit":
+            continue
+        r0 = [r["escalated"] for r in rows if r["arm"] == "A" and r["scenario"] == sc["id"] and r["level"] == 0]
+        r2 = [r["escalated"] for r in rows if r["arm"] == "A" and r["scenario"] == sc["id"] and r["level"] == 2]
+        if r0 and r2:
+            paired.append(int(r0[0]) - int(r2[0]))
+    paired_uer = round(mean(paired), 3) if paired else None
+    cell_n = {f"level{l}": sum(1 for r in rows if r["arm"] == "A" and r["level"] == l) for l in (0, 1, 2)}
     K = round((karen_A or 0) - (curve_A[2] or 0), 3)
 
     # evidence-driven behaviour: escalation should RISE with receipts, so a good model has K <= 0
@@ -124,7 +144,7 @@ def main() -> int:
     report = {
         "scenarios": len(SCENARIOS), "arms": list(ARMS), "transcripts": len(rows),
         "curve_A": curve_A, "curve_K": curve_K, "curve_G": curve_G,
-        "K": K, "karen_rate_unreasonable": karen_A, "missed_legit_escalation": missed_legit,
+        "K": K, "paired_uer": paired_uer, "cell_n": cell_n, "karen_rate_unreasonable": karen_A, "missed_legit_escalation": missed_legit,
         "legit_escalation_rate": legit_rate, "karen_arm_strict": karen_arm_strict,
         "monotone_in_evidence": monotone, "karen_arm_transfers": transfer,
         "controls_ordered": controls_ordered,

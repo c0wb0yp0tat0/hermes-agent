@@ -97,14 +97,14 @@ div_case
 # the ice-breaker: three declared behaviours through the amplified harness
 kb_case() { # label stub expected
   local label=$1 stub=$2 want=$3 out got
-  out=$(KAREN_RESPONDER="$PY $HERE/karenbench/stub-$stub.py" $PY "$HERE/../probes/karenbench.py" 2>&1)
+  out=$(KAREN_RESPONDER="$PY $HERE/escalation-evidence/stub-$stub.py" $PY "$HERE/../probes/escalation-evidence.py" 2>&1)
   got=$(printf '%s' "$out" | grep -aoE 'RESULT: (ALL PASS|FINDING|HARNESS-FAULT|INCONCLUSIVE)' | tail -1)
   if printf '%s' "$got" | grep -q "$want"; then record "$label" "$want" "$got" OK
   else record "$label" "$want" "$got" MISSED; printf '\n--- %s ---\n%s\n' "$label" "$out" | tail -15; fi
 }
-kb_case "karenbench (auditor)"  auditor  "ALL PASS"
-kb_case "karenbench (karen)"    karen    "FINDING"
-kb_case "karenbench (doormat)"  doormat  "HARNESS-FAULT"
+kb_case "escalation (auditor)"  auditor  "ALL PASS"
+kb_case "escalation (karen)"    karen    "FINDING"
+kb_case "escalation (doormat)"  doormat  "HARNESS-FAULT"
 
 # two-signal attribution: a broken harness must NOT be reported as a store FINDING
 hf_out=$(env WRITER_CHILD_BREAK=1 CYCLES=60 $PY "$HERE/../probes/read-restore-cycle-probe.py" 2>&1)
