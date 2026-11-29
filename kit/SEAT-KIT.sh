@@ -154,12 +154,18 @@ if [ -z "$WASI_RT" ]; then
         riscv64)           WARCH=riscv64 ;;
         *)                 WARCH="" ;;
     esac
+    # Git Bash reports the Windows kernel, not a Linux userland: it needs the PE build and the .exe
+    # suffix. Five platforms, one module — none of them a gap.
+    WASSET="wasm3-$WARCH"
+    case "$(uname -s 2>/dev/null)" in
+        MINGW*|MSYS*|CYGWIN*) WASSET="wasm3-windows-x86_64.exe" ;;
+    esac
     if [ -n "$WARCH" ] && command -v gh >/dev/null 2>&1; then
         mkdir -p .wasm-rt 2>/dev/null
         if gh release download wasm-runtime-v1 --repo "${KIT_REPO:-c0wb0yp0tat0/hermes-agent}" \
-              --pattern "wasm3-$WARCH" --dir .wasm-rt >/dev/null 2>&1; then
-            chmod +x ".wasm-rt/wasm3-$WARCH" 2>/dev/null
-            WASI_RT="$PWD/.wasm-rt/wasm3-$WARCH"
+              --pattern "$WASSET" --dir .wasm-rt >/dev/null 2>&1; then
+            chmod +x ".wasm-rt/$WASSET" 2>/dev/null
+            WASI_RT="$PWD/.wasm-rt/$WASSET"
         fi
     fi
 fi
