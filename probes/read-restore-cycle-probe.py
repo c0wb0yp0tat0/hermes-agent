@@ -84,6 +84,7 @@ def _writer_child(cache, fixture, patches):
                             stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
 
 def main():
+    t_start = time.time()
     cache = load_store(PIN)
     sys.path.insert(0, str(REPO))
     sys.path.insert(0, str(cache))
@@ -202,7 +203,16 @@ def main():
     print(json.dumps(rows, indent=2, sort_keys=True))
     print(f"RECEIPT_SHA256: {receipt}")
 
+    t_end = time.time()
+    duration = round(t_end - t_start, 6)
     side = {
+        "clock": {
+            "external": {"start_epoch": round(t_start, 6), "end_epoch": round(t_end, 6),
+                         "duration_s": duration},
+            "internal": {"bits_rewritten": bits_rewritten,
+                         "bits_per_second": round(bits_rewritten / duration, 3) if duration else None},
+            "note": "hybrid clock: external timestamps + internal proper time (bits); unhashed by design",
+        },
         "env": {"os": os.name, "python": ".".join(map(str, sys.version_info[:3])),
                 "lock_backend": "msvcrt" if os.name == "nt" else "fcntl"},
         "volatile": {"reads_during_write": reads},
@@ -212,6 +222,7 @@ def main():
     sp = fixture / "SIDE-ENV-DATE.json"
     sp.write_text(json.dumps(side, indent=2), encoding="utf-8")
     print(f"SIDE-ENV-DATE (unhashed): {sp}")
+    print(f"CLOCK external_s={duration} bits_rewritten={bits_rewritten} bits_per_s={side['clock']['internal']['bits_per_second']}")
     ok = (not misses and cold_detail >= 0.9 and rollbacks == 0 and final_ok
           and refused and survivors == PRESSURE_ENTRIES
           and stale_reads == 0 and phantom_reads == 0 and null_stable)
