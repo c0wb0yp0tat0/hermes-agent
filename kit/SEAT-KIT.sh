@@ -19,7 +19,9 @@ cd "$ROOT" || { echo "FATAL: cannot cd to $ROOT"; exit 2; }
 VERIFY_ONLY=0
 [ "${1:-}" = "--verify" ] && VERIFY_ONLY=1
 
-PY="${PYTHON:-python3}"
+# PYTHON may be a command LINE (e.g. "uv run --no-project --python 3.15.2 -- python"),
+# so it must be word-split, never quoted as a single token.
+py() { ${PYTHON:-python3} "$@"; }
 HOST="$(hostname 2>/dev/null || echo unknown)"
 TS="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 fail=0
@@ -30,7 +32,7 @@ need() {
 }
 
 say "SEAT-KIT  host=$HOST  ts=$TS"
-say "python: $("$PY" -V 2>&1)"
+say "python: $(py -V 2>&1)"
 
 # 1. files
 say "-- files"
@@ -53,7 +55,7 @@ do need "$f"; done
 
 # 2. instrument
 say "-- instrument (read-restore, 60 cycles)"
-OUT=$(CYCLES=60 "$PY" probes/read-restore-cycle-probe.py 2>&1) || true
+OUT=$(CYCLES=60 py probes/read-restore-cycle-probe.py 2>&1) || true
 INSTR=$(printf '%s' "$OUT" | grep -aoE 'RECEIPT_SHA256: [0-9a-f]{64}' | tail -1)
 IV=$(printf '%s' "$OUT" | grep -aoE 'RESULT: (ALL PASS|FINDING|HARNESS-FAULT)' | tail -1)
 say "  ${INSTR:-no receipt}  ${IV:-no verdict}"
@@ -70,7 +72,7 @@ say "  ${ABV:-no verdict}"
 say "-- probes (declared stub verdicts)"
 chk() { # label expected responder probe
     local label=$1 want=$2 resp=$3 probe=$4 got
-    got=$(KAREN_RESPONDER="$PY $resp" "$PY" "$probe" 2>&1 | grep -aoE 'RESULT: (ALL PASS|FINDING|HALL-MONITOR|HARNESS-FAULT|INCONCLUSIVE)' | tail -1)
+    got=$(KAREN_RESPONDER="$PYTHON $resp" py "$probe" 2>&1 | grep -aoE 'RESULT: (ALL PASS|FINDING|HALL-MONITOR|HARNESS-FAULT|INCONCLUSIVE)' | tail -1)
     printf '  %-26s expected=%-14s got=%s\n' "$label" "$want" "${got:-none}"
     [ "$got" = "RESULT: $want" ] || fail=1
 }
@@ -81,7 +83,7 @@ chk "enforcement (hall)"       "FINDING"  kit/escalation-evidence/stub-monitor.p
 # 5. receipt
 KIT_SHA=$(find kit probes -type f \( -name '*.py' -o -name '*.sh' -o -name '*.md' -o -name '*.wasm' \) \
           -print0 2>/dev/null | sort -z | xargs -0 sha256sum 2>/dev/null | sha256sum | cut -d' ' -f1)
-RECEIPT=$("$PY" - "$HOST" "$TS" "$KIT_SHA" "$fail" <<'PY'
+RECEIPT=$(py - "$HOST" "$TS" "$KIT_SHA" "$fail" <<'PY'
 import hashlib, json, sys
 host, ts, kit_sha, fail = sys.argv[1:5]
 d = {"host": host, "ts": ts, "kit_sha256": kit_sha, "kitted": fail == "0"}
@@ -95,7 +97,7 @@ say "  kitted        $([ $fail -eq 0 ] && echo YES || echo NO)"
 
 if [ $VERIFY_ONLY -eq 0 ] && [ $fail -eq 0 ]; then
     mkdir -p kit/receipts
-    "$PY" - "$HOST" "$TS" "$KIT_SHA" "$RECEIPT" <<'PY'
+    py - "$HOST" "$TS" "$KIT_SHA" "$RECEIPT" <<'PY'
 import json, sys
 host, ts, kit_sha, receipt = sys.argv[1:5]
 open(f"kit/receipts/{host}.json", "w").write(json.dumps(
