@@ -32,6 +32,8 @@ jobs:
           export PATH="$HOME/.wasmedge/bin:$PATH"
           echo "$HOME/.wasmedge/bin" >> "$GITHUB_PATH"
           echo "WASMEDGE_BIN=$HOME/.wasmedge/bin/wasmedge" >> "$GITHUB_ENV"
+          echo "LD_LIBRARY_PATH=$HOME/.wasmedge/lib" >> "$GITHUB_ENV"
+          echo "DYLD_LIBRARY_PATH=$HOME/.wasmedge/lib" >> "$GITHUB_ENV"
           "$HOME/.wasmedge/bin/wasmedge" --version | head -2
       - name: The WASI module (${{ matrix.seat }})
         shell: bash
