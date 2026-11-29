@@ -14,11 +14,10 @@
 #
 # A seat that fails any check is NOT kitted, and says which check failed.
 set -u
-# some CI shells run without HOME exported; the per-seat lookups below must not die on it
-: "${HOME:=$(getent passwd "$(id -u)" 2>/dev/null | cut -d: -f6)}"
-: "${HOME:=/root}"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT" || { echo "FATAL: cannot cd to $ROOT"; exit 2; }
+# one place knows about namespaces, HOME-less shells and missing GNU utilities
+. "$ROOT/kit/lib/portable.sh"
 # One kit operation per seat at a time. Two concurrent installs produced a partial tree that
 # still listed directory names — the worst kind of failure, because it looks like a pass.
 LOCK="${TMPDIR:-/tmp}/seat-kit.lock"
@@ -29,18 +28,7 @@ if command -v flock >/dev/null 2>&1; then
         exit 4
     fi
 else
-    # macOS and Git Bash have no flock. A CI seat runs one kit at a time by construction, so the
-    # lock is unnecessary there; saying so is better than failing the seat for a missing utility.
     echo "SEAT-KIT: flock absent on this seat — running unlocked (CI seats are single-tenant)"
-fi
-
-# Userland portability: macOS ships shasum rather than sha256sum, and neither macOS nor Git Bash
-# guarantees timeout(1). The kit should ask the seat what it has, not assume a GNU distribution.
-if ! command -v sha256sum >/dev/null 2>&1 && command -v shasum >/dev/null 2>&1; then
-    sha256sum() { shasum -a 256 "$@"; }
-fi
-if ! command -v timeout >/dev/null 2>&1; then
-    timeout() { [ "$1" = "-k" ] && shift 2 || shift; "$@"; }
 fi
 
 VERIFY_ONLY=0

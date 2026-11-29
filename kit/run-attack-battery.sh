@@ -12,26 +12,14 @@
 # and a Python that can run the probes (3.10+).
 set -u
 # the battery is heavy on a small seat: two concurrent runs on one core thrash and time out
-exec 8>"${TMPDIR:-/tmp}/attack-battery.lock" || exit 2
-if command -v flock >/dev/null 2>&1; then
-    flock -n 8 || { echo "BATTERY: BUSY — another battery holds the lock"; exit 4; }
-fi   # macOS has no flock; a CI seat runs one battery at a time by construction
 HERE=$(cd "$(dirname "$0")" && pwd)
 ROOT=$(dirname "$HERE")
-# Native Python on Windows cannot open a Git-Bash path such as /d/a/repo/... — it exits 2 "can't open
-# file", which looks exactly like a missing stub. Translate the path once and use the translated form
-# for every script handed to the interpreter.
-PYHERE="$HERE"
-# pypath: convert any path before a NATIVE interpreter sees it. Git Bash's /d/a/... is not openable by
-# python.exe (it becomes \d\a\...), and that failure reads as a missing file rather than a wrong dialect.
-pypath() { if command -v cygpath >/dev/null 2>&1; then cygpath -w "$1"; else printf '%s' "$1"; fi; }
-if command -v cygpath >/dev/null 2>&1; then
-    PYHERE=$(cygpath -w "$HERE")
-    # once translated, MSYS must not convert again: a "C:\\..." argument re-converted by the shell
-    # layer becomes garbage. This keeps the crossing single and explicit.
-    export MSYS2_ARG_CONV_EXCL='*'
-    export MSYS_NO_PATHCONV=1
-fi
+# one place knows about namespaces and missing utilities: kit/lib/portable.sh
+. "$HERE/lib/portable.sh"
+if command -v flock >/dev/null 2>&1; then
+    exec 8>"${TMPDIR:-/tmp}/attack-battery.lock" || exit 2
+    flock -n 8 || { echo "BATTERY: BUSY — another battery holds the lock"; exit 4; }
+fi   # macOS has no flock; a CI seat runs one battery at a time by construction
 PY=${PYTHON:-python3}
 # PYTHON may be a command line (e.g. "uv run --no-project --python 3.15.2 -- python")
 run_py() { $PY "$@"; }
