@@ -79,6 +79,11 @@ def load_store(pin):
     t = subprocess.run(["git", "-C", str(REPO), "show", f"{pin}:tools/threat_patterns.py"], capture_output=True)
     if t.returncode == 0 and t.stdout:
         (d / "tools" / "threat_patterns.py").write_bytes(t.stdout)
+    elif (REPO / "kit" / "fixtures" / f"threat_patterns-{pin[:7]}.py").exists():
+        (d / "tools" / "threat_patterns.py").write_bytes(
+            (REPO / "kit" / "fixtures" / f"threat_patterns-{pin[:7]}.py").read_bytes())
+    else:
+        sys.exit("FATAL: the store imports tools.threat_patterns and this seat has no copy of it")
     return d
 
 

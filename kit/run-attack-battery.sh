@@ -11,6 +11,9 @@
 # Requires: HERMES_REPO pointing at a checkout containing the pin (refs/pull/141876/head),
 # and a Python that can run the probes (3.10+).
 set -u
+# the battery is heavy on a small seat: two concurrent runs on one core thrash and time out
+exec 8>"${TMPDIR:-/tmp}/attack-battery.lock" || exit 2
+flock -n 8 || { echo "BATTERY: BUSY — another battery holds the lock"; exit 4; }
 HERE=$(cd "$(dirname "$0")" && pwd)
 ROOT=$(dirname "$HERE")
 PY=${PYTHON:-python3}

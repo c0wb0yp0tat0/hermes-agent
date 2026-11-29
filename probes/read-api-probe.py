@@ -69,6 +69,9 @@ def load_store(pin):
     utils_src = subprocess.run(["git", "-C", str(REPO), "show", f"{pin}:utils.py"], capture_output=True)
     if utils_src.returncode == 0 and utils_src.stdout:
         (d / "utils.py").write_bytes(utils_src.stdout)
+    elif (REPO / "kit" / "fixtures" / f"utils-{pin[:7]}.py").exists():
+        # the pinned utils, not a stub: the store imports atomic_write_text from it
+        (d / "utils.py").write_bytes((REPO / "kit" / "fixtures" / f"utils-{pin[:7]}.py").read_bytes())
     else:
         (d / "utils.py").write_text(
             "import os\ndef atomic_replace(tmp, target):\n    os.replace(tmp, target); return str(target)\n",
@@ -94,6 +97,9 @@ def load_store(pin):
         src = subprocess.run(["git", "-C", str(REPO), "show", f"{pin}:tools/{helper}"], capture_output=True)
         if src.returncode == 0 and src.stdout:
             (d / "tools" / helper).write_bytes(src.stdout)
+        elif (REPO / "kit" / "fixtures" / f"{helper[:-3]}-{pin[:7]}.py").exists():
+            (d / "tools" / helper).write_bytes(
+                (REPO / "kit" / "fixtures" / f"{helper[:-3]}-{pin[:7]}.py").read_bytes())
         elif (REPO / "tools" / helper).exists():
             (d / "tools" / helper).write_bytes((REPO / "tools" / helper).read_bytes())
     return d, got
