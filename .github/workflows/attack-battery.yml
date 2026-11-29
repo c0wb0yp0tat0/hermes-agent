@@ -1,0 +1,56 @@
+name: attack-battery
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  linux:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-latest, rig]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            kit
+            probes
+      - name: The pin
+        run: git fetch --depth=1 https://github.com/NousResearch/hermes-agent.git refs/pull/141876/head
+      - name: Python 3.15.2
+        run: |
+          curl -LsSf https://astral.sh/uv/install.sh | sh
+          "$HOME/.local/bin/uv" python install 3.15.2
+      - name: The battery (anchor + six mutants, declared verdicts)
+        run: |
+          export PATH="$HOME/.local/bin:$PATH"
+          PYTHON="$HOME/.local/bin/uv run --no-project --python 3.15.2 -- python" \
+          HERMES_REPO="$PWD" bash kit/run-attack-battery.sh
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            kit
+            probes
+      - name: The pin
+        shell: bash
+        run: git fetch --depth=1 https://github.com/NousResearch/hermes-agent.git refs/pull/141876/head
+      - name: Python 3.15.2
+        shell: pwsh
+        run: |
+          irm https://astral.sh/uv/install.ps1 | iex
+          "$env:USERPROFILE\.local\bin" | Out-File $env:GITHUB_PATH -Append
+          $env:Path = "$env:USERPROFILE\.local\bin;$env:Path"
+          uv python install 3.15.2
+      - name: The battery (msvcrt platform)
+        shell: bash
+        run: |
+          export PATH="$USERPROFILE/.local/bin:$PATH"
+          export HERMES_REPO="$PWD"
+          export PYTHON="uv run --no-project --python 3.15.2 -- python"
+          bash kit/run-attack-battery.sh
