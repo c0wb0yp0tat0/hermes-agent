@@ -45,9 +45,9 @@ def run(extra_env):
 def main():
     # the resolution discipline: measure each side more than once; the run-to-run
     # spread is the noise floor a delta must clear to be called real.
-    base_runs = [run({"STALE_INJECT": "0", "PIN_OVERRIDE": BASE_PIN}) for _ in range(REPEATS)]
+    base_runs = [run({"PIN_OVERRIDE": BASE_PIN}) for _ in range(REPEATS)]
     base, base_receipt, _ = base_runs[0]
-    fix_env = {"STALE_INJECT": os.environ.get("FIX_STALE", "0"), "PIN_OVERRIDE": FIX_PIN}
+    fix_env = {"PIN_OVERRIDE": FIX_PIN}
     if FIX_STORE:
         fix_env["STORE_FILE"] = FIX_STORE
     fix_runs = [run(fix_env) for _ in range(REPEATS)]

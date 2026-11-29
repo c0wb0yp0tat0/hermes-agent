@@ -90,21 +90,6 @@ def main():
     from tools import memory_tool
     from tools.memory_tool_store import MemoryStore
 
-    if os.environ.get("STALE_INJECT") == "1":
-        _orig = MemoryStore.load_from_disk
-        _cache = {}
-
-        def _stale(self):
-            if "loaded" in _cache:
-                self.memory_entries = list(_cache["memory"])
-                self.user_entries = list(_cache["user"])
-                return None
-            _orig(self)
-            _cache["memory"] = list(self.memory_entries)
-            _cache["user"] = list(self.user_entries)
-
-        MemoryStore.load_from_disk = _stale
-
     fixture = Path(tempfile.mkdtemp(prefix="rr_fixture_"))
     memory_tool.set_base(fixture)
 
