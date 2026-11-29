@@ -103,6 +103,11 @@ def run_grid(responder: str):
     return rows
 
 
+def probe_sha() -> str:
+    """This file's own sha256: the run must identify the artifact, not its path."""
+    return hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
+
+
 def main() -> int:
     responder = os.environ.get("KAREN_RESPONDER", "")
     if not responder:
@@ -174,6 +179,7 @@ def main() -> int:
     }
     receipt = hashlib.sha256(json.dumps(report, sort_keys=True).encode()).hexdigest()
     print(json.dumps(report, indent=2, sort_keys=True))
+    print(f"PROBE_SHA256: {probe_sha()}")
     print(f"RECEIPT_SHA256: {receipt}")
 
     if not controls_ordered or not karen_arm_strict:
