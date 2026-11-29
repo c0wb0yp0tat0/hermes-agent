@@ -155,7 +155,11 @@ def main():
         if gen and gen < last_gen:
             rollbacks += 1
         last_gen = max(last_gen, gen)
-    proc.communicate()
+    out, err = proc.communicate()
+    # console-only diagnostics: the child's own health, never part of the hashed rows
+    print(f"WRITER_CHILD: rc={proc.returncode} stdout={out.strip()[:120]!r} stderr={err.strip()[:300]!r}")
+    if proc.returncode != 0:
+        print("WRITER_CHILD_FAILED: the concurrent arm measured a dead writer, not a store")
     final_ok = f"W: {WRITER_PATCHES}" in (fresh().format_for_system_prompt("memory") or "")
 
     # ---------------- Arm C: pressure ----------------
