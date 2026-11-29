@@ -25,10 +25,11 @@ jobs:
           export HOME="$PWD/.home"; mkdir -p "$HOME/.local/bin"
           curl -LsSf https://astral.sh/uv/install.sh | env UV_INSTALL_DIR="$HOME/.local/bin" sh
           "$HOME/.local/bin/uv" python install 3.15.2
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
       - name: The battery (anchor + six mutants, declared verdicts)
         run: |
           export PATH="$HOME/.local/bin:$PATH"
-          PYTHON="$HOME/.local/bin/uv run --no-project --python 3.15.2 -- python" \
+          PYTHON="uv run --no-project --python 3.15.2 -- python" \
           HERMES_REPO="$PWD" bash kit/run-attack-battery.sh
   windows:
     runs-on: windows-latest
