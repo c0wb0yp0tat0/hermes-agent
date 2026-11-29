@@ -1,0 +1,130 @@
+"""Read-restore cycle probe — the Phase-1 instrument.
+
+Measures the store's READ path over N write→read cycles:
+  - misses: a fresh process reading from disk does not see the latest committed value
+  - the miss-rate trend across buckets (the discriminator in 021)
+  - cold-detail resolution: after a fresh restart, what fraction of distinct details survive
+
+Deterministic rows only; env/date go in an unhashed side file (the v2 discipline).
+Store pinned at 6609dac; sha256-gated. No store code changed.
+"""
+import hashlib
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import time
+from pathlib import Path
+
+REPO = Path(os.environ.get("HERMES_REPO", "/root/workspace/repos/hermes-agent"))
+PIN = "6609dacba951d51cdd880ac1031e546dd7fac289"
+EXPECTED_SHA256 = "a43818a69ce7dad506f680e8701d7e4e665c73d853b0b4bd2776fa0747a1586a"
+N = int(os.environ.get("CYCLES", "300"))
+BUCKET = int(os.environ.get("BUCKET", "50"))
+
+
+def load_store(pin):
+    src = subprocess.run(["git", "-C", str(REPO), "show", f"{pin}:tools/memory_tool_store.py"],
+                         capture_output=True, text=True)
+    if src.returncode != 0:
+        sys.exit(f"FATAL: cannot fetch {pin}:tools/memory_tool_store.py: {src.stderr}")
+    data = src.stdout.encode("utf-8")
+    got = hashlib.sha256(data).hexdigest()
+    if got != EXPECTED_SHA256:
+        sys.exit(f"FATAL: sha256 mismatch for {pin}:tools/memory_tool_store.py: got {got}, expected {EXPECTED_SHA256}")
+    d = Path(tempfile.mkdtemp(prefix="rr_cache_6609dac_"))
+    (d / "memory_tool_store.py").write_bytes(data)
+    (d / "tools").mkdir(exist_ok=True)
+    (d / "tools" / "__init__.py").write_text("", encoding="utf-8")
+    (d / "tools" / "memory_tool_store.py").write_bytes(data)
+    (d / "tools" / "memory_tool.py").write_text(
+        "from pathlib import Path\n"
+        "try:\n    import fcntl\nexcept ImportError:\n    fcntl = None\n"
+        "try:\n    import msvcrt\nexcept ImportError:\n    msvcrt = None\n"
+        "_BASE = None\n"
+        "def set_base(p):\n    global _BASE\n    _BASE = Path(p)\n"
+        "def get_memory_dir():\n    return _BASE\n", encoding="utf-8")
+    (d / "utils.py").write_text("import os, tempfile\nfrom pathlib import Path\ndef atomic_write_text(path, text, **kw):\n    p = Path(path); p.parent.mkdir(parents=True, exist_ok=True)\n    fd, tmp = tempfile.mkstemp(dir=str(p.parent))\n    with os.fdopen(fd, 'w', encoding='utf-8') as fh: fh.write(text)\n    os.replace(tmp, p)\n", encoding="utf-8")
+    for helper in ("threat_patterns.py",):
+        src = REPO / "tools" / helper
+        if src.exists():
+            (d / "tools" / helper).write_bytes(src.read_bytes())
+    return d
+
+
+def main():
+    cache = load_store(PIN)
+    sys.path.insert(0, str(REPO))
+    sys.path.insert(0, str(cache))
+    from tools import memory_tool
+    from tools.memory_tool_store import MemoryStore
+
+    fixture = Path(tempfile.mkdtemp(prefix="rr_fixture_"))
+    memory_tool.set_base(fixture)
+
+    def fresh():
+        s = MemoryStore()
+        s.load_from_disk()
+        return s
+
+    (fixture / "MEMORY.md").write_text("K: 0", encoding="utf-8")
+
+    misses = []
+    t0 = time.time()
+    for i in range(1, N + 1):
+        st = fresh()
+        r = st.replace("memory", f"K: {i-1}", f"K: {i}")
+        if not r.get("success"):
+            sys.exit(f"FATAL: replace failed at cycle {i}: {r}")
+        read = fresh()
+        got = read.format_for_system_prompt("memory") or ""
+        if f"K: {i}" not in got:
+            misses.append(i)
+
+    elapsed = round(time.time() - t0, 3)
+
+    # cold-detail resolution: distinct details in a bounded file, fresh restart
+    (fixture / "MEMORY.md").write_text("\n§\n".join(f"D{n:03d}: detail-{n}" for n in range(20)), encoding="utf-8")
+    cold = fresh()
+    block = cold.format_for_system_prompt("memory") or ""
+    survived = sum(1 for n in range(20) if f"detail-{n}" in block)
+    cold_detail = round(survived / 20, 4)
+
+    buckets = []
+    for start in range(1, N + 1, BUCKET):
+        end = min(start + BUCKET - 1, N)
+        m = sum(1 for i in misses if start <= i <= end)
+        buckets.append({"from": start, "to": end, "misses": m})
+
+    rows = {
+        "cycles": N,
+        "bucket": BUCKET,
+        "buckets": buckets,
+        "miss_total": len(misses),
+        "miss_rate": round(len(misses) / N, 6),
+        "cold_detail_resolution": cold_detail,
+        "cold_details_survived": survived,
+        "cold_details_total": 20,
+        "elapsed_s": elapsed,
+        "store": "6609dac",
+    }
+    receipt = hashlib.sha256(json.dumps(rows, sort_keys=True).encode()).hexdigest()
+    print(json.dumps(rows, indent=2, sort_keys=True))
+    print(f"RECEIPT_SHA256: {receipt}")
+
+    side = {
+        "env": {"os": os.name, "python": ".".join(map(str, sys.version_info[:3])),
+                "lock_backend": "msvcrt" if os.name == "nt" else "fcntl"},
+        "date": time.strftime("%Y-%m-%d"),
+        "note": "unhashed; env and date live here so the hashed receipt carries only the deterministic rows",
+    }
+    sp = fixture / "SIDE-ENV-DATE.json"
+    sp.write_text(json.dumps(side, indent=2), encoding="utf-8")
+    print(f"SIDE-ENV-DATE (unhashed): {sp}")
+    print("RESULT:", "ALL PASS" if not misses and cold_detail >= 0.9 else "FINDING")
+    return 0 if not misses else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
