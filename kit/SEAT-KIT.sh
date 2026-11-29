@@ -62,16 +62,18 @@ for f in \
     probes/enforcement-evidence.py
 do need "$f"; done
 
-# 1b. manifest: a partial extract lists directory names but fails here, by filename
+# 1b. manifest — a FILE LIST, not a hash lock: a missing file is a broken install, while a changed
+# file is just a newer kit. Hashes are recorded in the seat receipt, not enforced against it.
 say "-- manifest"
 if [ -f kit/MANIFEST.sha256 ]; then
-    MISSING=$(cd "$ROOT" && sha256sum -c kit/MANIFEST.sha256 2>/dev/null | grep -c 'FAILED open or read')
-    BAD=$(cd "$ROOT" && sha256sum -c kit/MANIFEST.sha256 2>/dev/null | grep -c 'FAILED$')
-    say "  files=$(wc -l < kit/MANIFEST.sha256) missing=$MISSING mismatched=$BAD"
-    if [ "$MISSING" != "0" ] || [ "$BAD" != "0" ]; then
-        (cd "$ROOT" && sha256sum -c kit/MANIFEST.sha256 2>/dev/null | grep -E 'FAILED' | head -5)
-        say "  (SEAT-KIT.sh and MANIFEST.sha256 are excluded: a file cannot certify itself)"
+    MISSING=$(awk '{print $2}' kit/MANIFEST.sha256 | while read -r f; do [ -e "$f" ] || echo "$f"; done)
+    N=$(awk 'END{print NR}' kit/MANIFEST.sha256)
+    if [ -n "$MISSING" ]; then
+        say "  MISSING $(printf '%s\n' "$MISSING" | wc -l) of $N:"
+        printf '%s\n' "$MISSING" | head -5 | sed 's/^/    /'
         fail=1
+    else
+        say "  all $N files present"
     fi
 else
     say "  no manifest"; fail=1
