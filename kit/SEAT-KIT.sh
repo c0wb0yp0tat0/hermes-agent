@@ -115,7 +115,14 @@ say "  ${INSTR:-no receipt}  ${IV:-no verdict}"
 say "-- attack battery"
 AB=$(CYCLES=$CYCLES ANCHOR_CYCLES=$ANCHOR_CYCLES bash kit/run-attack-battery.sh 2>&1) || true
 ABV=$(printf '%s' "$AB" | grep -aoE 'BATTERY: ALL CASES CAUGHT|BATTERY: [0-9]+ FAIL' | tail -1)
-say "  ${ABV:-no verdict}"
+if [ -n "${ABV:-}" ]; then
+    say "  $ABV"
+else
+    # no verdict means the battery died before printing one; show its own last lines, otherwise a
+    # silent red seat is indistinguishable from a missing utility or a slow case.
+    say "  no verdict — battery output tail:"
+    printf '%s\n' "$AB" | tail -6 | sed 's/^/    /'
+fi
 [ "${ABV:-}" = "BATTERY: ALL CASES CAUGHT" ] || { say "  battery did not catch every case"; fail=1; }
 
 # 4. the two probes, on declared stubs
