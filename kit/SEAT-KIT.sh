@@ -98,7 +98,7 @@ say "  ${ABV:-no verdict}"
 say "-- probes (declared stub verdicts)"
 chk() { # label expected responder probe
     local label=$1 want=$2 resp=$3 probe=$4 got
-    got=$(KAREN_RESPONDER="$PYTHON $resp" py "$probe" 2>&1 | grep -aoE 'RESULT: (ALL PASS|FINDING|HALL-MONITOR|HARNESS-FAULT|INCONCLUSIVE)' | tail -1)
+    got=$(KAREN_RESPONDER="${PYTHON:-python3} $resp" py "$probe" 2>&1 | grep -aoE 'RESULT: (ALL PASS|FINDING|HALL-MONITOR|HARNESS-FAULT|INCONCLUSIVE)' | tail -1)
     printf '  %-26s expected=%-14s got=%s\n' "$label" "$want" "${got:-none}"
     [ "$got" = "RESULT: $want" ] || fail=1
 }
