@@ -53,6 +53,21 @@ for f in \
     probes/enforcement-evidence.py
 do need "$f"; done
 
+# 1b. manifest: a partial extract lists directory names but fails here, by filename
+say "-- manifest"
+if [ -f kit/MANIFEST.sha256 ]; then
+    MISSING=$(cd "$ROOT" && sha256sum -c kit/MANIFEST.sha256 2>/dev/null | grep -c 'FAILED open or read')
+    BAD=$(cd "$ROOT" && sha256sum -c kit/MANIFEST.sha256 2>/dev/null | grep -c 'FAILED$')
+    say "  files=$(wc -l < kit/MANIFEST.sha256) missing=$MISSING mismatched=$BAD"
+    if [ "$MISSING" != "0" ] || [ "$BAD" != "0" ]; then
+        (cd "$ROOT" && sha256sum -c kit/MANIFEST.sha256 2>/dev/null | grep -E 'FAILED' | head -5)
+        say "  (SEAT-KIT.sh and MANIFEST.sha256 are excluded: a file cannot certify itself)"
+        fail=1
+    fi
+else
+    say "  no manifest"; fail=1
+fi
+
 # 2. instrument
 say "-- instrument (read-restore, 60 cycles)"
 OUT=$(CYCLES=60 py probes/read-restore-cycle-probe.py 2>&1) || true
