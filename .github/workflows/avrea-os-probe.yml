@@ -2,6 +2,9 @@ name: avrea-os-probe
 # digest-identity step added 2026-12-01 (heredoc form)
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - darwin/arm-20261201
 permissions:
   contents: read
 jobs:
@@ -78,15 +81,20 @@ EOF
       - name: The distinct-item arm (the K-recency question) on darwin
         run: |
           export PATH="$HOME/.local/bin:$PATH"
+          echo "=== darwin host === "
+          sw_vers; sysctl -n hw.ncpu; uname -srm
+          echo "=== darwin memory before ==="
+          memory_pressure -Q 2>/dev/null | head -8 || true
+          vm_stat | head -12
           mkdir -p armwork && cd armwork
           cp ../arm-kit/RUN.sh ../arm-kit/arm.py ../arm-kit/checks.py ../arm-kit/CONTRADICTIONS.md ../arm-kit/MANIFEST.json .
           cp ../arm-kit/probes/distinct_item_probe.py ../arm-kit/probes/distinct_item_probe_m150.py .
           echo "=== 3.15.2 darwin (kvnloo's) ==="
-          PYTHON="$(uv run --no-project --python 3.15.2 -- python -c 'import sys;print(sys.executable)')\" sh RUN.sh || echo "ARM-EXIT-3152: $?"
+          PYTHON="$(uv run --no-project --python 3.15.2 -- python -c 'import sys;print(sys.executable)')" sh RUN.sh || echo "ARM-EXIT-3152: $?"
           echo "=== 3.9.6 darwin (pilot stratum) ==="
-          PYTHON="$(uv run --no-project --python 3.9.6 -- python -c 'import sys;print(sys.executable)')\" sh RUN.sh || echo "ARM-EXIT-396: $?"
+          PYTHON="$(uv run --no-project --python 3.9.6 -- python -c 'import sys;print(sys.executable)')" sh RUN.sh || echo "ARM-EXIT-396: $?"
           echo "=== 3.15.2 + 3.9.6 runtime invariance ==="
-          PYTHON="$(uv run --no-project --python 3.15.2 -- python -c 'import sys;print(sys.executable)')\" PYTHON2="$(uv run --no-project --python 3.9.6 -- python -c 'import sys;print(sys.executable)')\" sh RUN.sh || echo "ARM-EXIT-INV: $?"
+          PYTHON="$(uv run --no-project --python 3.15.2 -- python -c 'import sys;print(sys.executable)')" PYTHON2="$(uv run --no-project --python 3.9.6 -- python -c 'import sys;print(sys.executable)')" sh RUN.sh || echo "ARM-EXIT-INV: $?"
           echo "=== arm receipt digests ==="
           python3 -c "import hashlib,glob;[print(f,hashlib.sha256(open(f,'rb').read()).hexdigest()) for f in sorted(glob.glob('results/sweep-distinct.csv')+glob.glob('results/dose-k.csv'))]"
       - name: The pin
