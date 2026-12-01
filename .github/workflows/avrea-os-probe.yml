@@ -62,6 +62,8 @@ jobs:
           echo "=== 3.9.6 darwin (pilot stratum) ==="
           uv run --no-project --python 3.9.6 -- python runner.py; uv run --no-project --python 3.9.6 -- python verdict.py
           uv run --no-project --python 3.9.6 -- python scoping_test.py && echo SCOPING-396: PASS
+          echo "SWEEP-SHA-3152:"; uv run --no-project --python 3.15.2 -- python -c "import hashlib; print(hashlib.sha256(open('results/sweep.csv','rb').read()).hexdigest())"
+          echo "SWEEP-SHA-396:"; uv run --no-project --python 3.9.6 -- python -c "import hashlib; print(hashlib.sha256(open('results/sweep.csv','rb').read()).hexdigest())"
       - name: The pin
         run: git fetch --depth=1 https://github.com/NousResearch/hermes-agent.git refs/pull/141876/head
       - name: Python 3.15.2 (kvnloo's)
