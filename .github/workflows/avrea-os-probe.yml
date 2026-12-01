@@ -1,10 +1,6 @@
 name: avrea-os-probe
-# digest-identity step added 2026-12-01 (heredoc form)
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - darwin/arm-20261201
 permissions:
   contents: read
 jobs:
@@ -67,21 +63,12 @@ jobs:
           echo "=== 3.9.6 darwin (pilot stratum) ==="
           uv run --no-project --python 3.9.6 -- python runner.py; uv run --no-project --python 3.9.6 -- python verdict.py
           uv run --no-project --python 3.9.6 -- python scoping_test.py && echo SCOPING-396: PASS
-          python3 - <<'EOF'
-import hashlib
-h = hashlib.sha256(open('results/sweep.csv','rb').read()).hexdigest()
-print('SWEEP-SHA-3152: ' + h)
-EOF
-          PY396="$HOME/.local/bin/uv run --no-project --python 3.9.6"
-          $PY396 python - <<'EOF'
-import hashlib
-h = hashlib.sha256(open('results/sweep.csv','rb').read()).hexdigest()
-print('SWEEP-SHA-396: ' + h)
-EOF
-      - name: The distinct-item arm (the K-recency question) on darwin
+          echo "SWEEP-SHA-3152:"; uv run --no-project --python 3.15.2 -- python -c "import hashlib; print(hashlib.sha256(open('results/sweep.csv','rb').read()).hexdigest())"
+          echo "SWEEP-SHA-396:"; uv run --no-project --python 3.9.6 -- python -c "import hashlib; print(hashlib.sha256(open('results/sweep.csv','rb').read()).hexdigest())"
+      - name: The distinct-item arm (the K-recency question) on darwin, instrumented
         run: |
           export PATH="$HOME/.local/bin:$PATH"
-          echo "=== darwin host === "
+          echo "=== darwin host ==="
           sw_vers; sysctl -n hw.ncpu; uname -srm
           echo "=== darwin memory before ==="
           memory_pressure -Q 2>/dev/null | head -8 || true
@@ -95,8 +82,13 @@ EOF
           PYTHON="$(uv run --no-project --python 3.9.6 -- python -c 'import sys;print(sys.executable)')" sh RUN.sh || echo "ARM-EXIT-396: $?"
           echo "=== 3.15.2 + 3.9.6 runtime invariance ==="
           PYTHON="$(uv run --no-project --python 3.15.2 -- python -c 'import sys;print(sys.executable)')" PYTHON2="$(uv run --no-project --python 3.9.6 -- python -c 'import sys;print(sys.executable)')" sh RUN.sh || echo "ARM-EXIT-INV: $?"
+          echo "=== darwin memory after ==="
+          memory_pressure -Q 2>/dev/null | head -8 || true
+          vm_stat | head -12
           echo "=== arm receipt digests ==="
-          python3 -c "import hashlib,glob;[print(f,hashlib.sha256(open(f,'rb').read()).hexdigest()) for f in sorted(glob.glob('results/sweep-distinct.csv')+glob.glob('results/dose-k.csv'))]"
+          python3 -c "import hashlib,glob;print(chr(10).join(f+' '+hashlib.sha256(open(f,'rb').read()).hexdigest() for f in sorted(glob.glob('results/sweep-distinct.csv')+glob.glob('results/dose-k.csv'))))"
+          echo "=== arm strata SIDE-ENV ==="
+          for f in results/strata/*.SIDE-ENV.txt; do echo "-- $f"; cat "$f"; done 2>/dev/null
       - name: The pin
         run: git fetch --depth=1 https://github.com/NousResearch/hermes-agent.git refs/pull/141876/head
       - name: Python 3.15.2 (kvnloo's)
