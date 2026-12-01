@@ -2,9 +2,6 @@ name: avrea-os-probe
 # digest-identity step added 2026-12-01 (heredoc form)
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - darwin/arm-20261201
 permissions:
   contents: read
 jobs:
