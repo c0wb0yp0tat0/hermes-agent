@@ -48,6 +48,7 @@ jobs:
             probes
       - name: The gate probe (the metric, full band) on darwin
         run: |
+          curl -LsSf https://astral.sh/uv/install.sh | sh
           export PATH="$HOME/.local/bin:$PATH"
           uv python install 3.9.6
           mkdir -p gatework && cd gatework
