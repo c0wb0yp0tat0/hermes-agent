@@ -47,6 +47,7 @@ jobs:
           sparse-checkout: |
             kit
             probes
+            arm-kit
       - name: The gate probe (the metric, full band) on darwin
         run: |
           curl -LsSf https://astral.sh/uv/install.sh | sh
@@ -74,6 +75,20 @@ import hashlib
 h = hashlib.sha256(open('results/sweep.csv','rb').read()).hexdigest()
 print('SWEEP-SHA-396: ' + h)
 EOF
+      - name: The distinct-item arm (the K-recency question) on darwin
+        run: |
+          export PATH="$HOME/.local/bin:$PATH"
+          mkdir -p armwork && cd armwork
+          cp ../arm-kit/RUN.sh ../arm-kit/arm.py ../arm-kit/checks.py ../arm-kit/CONTRADICTIONS.md ../arm-kit/MANIFEST.json .
+          cp ../arm-kit/probes/distinct_item_probe.py ../arm-kit/probes/distinct_item_probe_m150.py .
+          echo "=== 3.15.2 darwin (kvnloo's) ==="
+          PYTHON="$(uv run --no-project --python 3.15.2 -- python -c 'import sys;print(sys.executable)')\" sh RUN.sh || echo "ARM-EXIT-3152: $?"
+          echo "=== 3.9.6 darwin (pilot stratum) ==="
+          PYTHON="$(uv run --no-project --python 3.9.6 -- python -c 'import sys;print(sys.executable)')\" sh RUN.sh || echo "ARM-EXIT-396: $?"
+          echo "=== 3.15.2 + 3.9.6 runtime invariance ==="
+          PYTHON="$(uv run --no-project --python 3.15.2 -- python -c 'import sys;print(sys.executable)')\" PYTHON2="$(uv run --no-project --python 3.9.6 -- python -c 'import sys;print(sys.executable)')\" sh RUN.sh || echo "ARM-EXIT-INV: $?"
+          echo "=== arm receipt digests ==="
+          python3 -c "import hashlib,glob;[print(f,hashlib.sha256(open(f,'rb').read()).hexdigest()) for f in sorted(glob.glob('results/sweep-distinct.csv')+glob.glob('results/dose-k.csv'))]"
       - name: The pin
         run: git fetch --depth=1 https://github.com/NousResearch/hermes-agent.git refs/pull/141876/head
       - name: Python 3.15.2 (kvnloo's)

@@ -1,0 +1,9 @@
+{
+ "_note": "K3 RESOLUTION (kvnloo, 2026-11-30): every key is a BASENAME. The kit ships in two layouts -- flat (gist: ./arm.py, ./distinct_item_probe.py) and tree (./probes/distinct_item_probe.py) -- and the same bytes must verify in both without a fallback choosing for you. Resolution is HERE/<name> then HERE/probes/<name> only; if both exist and differ the manifest reports AMBIGUOUS(<name>) and the run diverges. Keys starting with '_' are notes, not files, and are not hashed. This row is why no key carries a 'probes/' prefix and why there is no basename fallback left to hide a wrong copy.",
+ "RUN.sh": "da11cb42e685519d8e0baf66da8c48d7c0ae6182b7b50a26ce54fb5f68fe2df3",
+ "arm.py": "5d703d4a8526ae2d9dafc5439d34f8a5b335a2667cb55648d07f82b173ecb425",
+ "checks.py": "1079d26b7e184755cdce75dd81fe18285b465d24ac84f4e01d2302b3ca6b5bc0",
+ "CONTRADICTIONS.md": "6d72630747b2134e35c88c56863c9779cf634c0cdd5d58efc09e45a491a9d05a",
+ "distinct_item_probe.py": "e48b8cf8a4f53b1afef891c9467775af1595f2dd6520a09ea05329fbaeffb67b",
+ "distinct_item_probe_m150.py": "78ba10b5f524cd2efffb775219ffc1ceae0fc6cd2fe2be7ae4589f19a2618f15"
+}
