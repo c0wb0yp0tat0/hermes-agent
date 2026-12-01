@@ -79,6 +79,23 @@ jobs:
           sparse-checkout: |
             kit
             probes
+
+      - name: The gate probe (the metric, full band) on darwin
+        run: |
+          export PATH="$HOME/.local/bin:$PATH"
+          uv python install 3.9.6
+          mkdir -p gatework && cd gatework
+          cp ../probes/gate_probe.py probe.py
+          cp ../probes/gate_runner.py runner.py
+          cp ../probes/gate_verdict.py verdict.py
+          cp ../probes/gate_scoping_test.py scoping_test.py
+          echo "=== 3.15.2 darwin ==="
+          uv run --no-project --python 3.15.2 -- python runner.py; uv run --no-project --python 3.15.2 -- python verdict.py
+          uv run --no-project --python 3.15.2 -- python scoping_test.py && echo SCOPING-3152: PASS
+          echo "=== 3.9.6 darwin (pilot stratum) ==="
+          uv run --no-project --python 3.9.6 -- python runner.py; uv run --no-project --python 3.9.6 -- python verdict.py
+          uv run --no-project --python 3.9.6 -- python scoping_test.py && echo SCOPING-396: PASS
+
       - name: The pin
         run: git fetch --depth=1 https://github.com/NousResearch/hermes-agent.git refs/pull/141876/head
       - name: Python 3.15.2 (kvnloo's)
