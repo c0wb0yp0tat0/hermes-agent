@@ -11,7 +11,7 @@ One work — the operator and the machinery reflecting each other; the study's s
 - the study's standing: RFC #143379's read-restore field probe is live on the rig (verification leg, falsifier battery, envelope receipts); the RFC room runs on a fresh cadence, each row closed with a named FIRES-FIELD.
 - the landings' substance: verification receipts live on the branch as falsifier-battery dry-run machinery receipts (verdicts INCONCLUSIVE/NOT_RUN — the leg's live verdict is the open target); receipts live on the branch, this record stays speakable.
 - the branch's live tip (ls-remote, origin/study/rfc-143379-rig-20261105): 726c7cbddf00294896a33814fc7b775b4c3337aa — "MISSION-MAP: HOLD row 2026-12-02 ~22:1x — fix the map-sha token (placeholder is never an artifact)".
-- the thread's tail (asc+id-filter), read fresh: 30 comment rows on the read; newest 6677679653 @ 2026-11-06T05:24:58Z, handle @c0wb0yp0tat0, kind landing (wave-24 folded).
+- the thread's tail (asc+id-filter), read fresh: 1,649 comment rows on the read; newest 6677679653 @ 2026-11-06T05:24:58Z, handle @c0wb0yp0tat0, kind landing (wave-24 folded).
 - the disk (/dev/mapper/pve-root): 90% used, 7.1G avail — not a dry well.
 - gates' positions: the operator's word gates only public writes outside PR #1 (the court's posting, the RFC's surface, the autopilot's pilot gate) + deep deletions/money; every other hold is the fabricated class; no defect-holds; fork-only behind the quiet-boundaries.
 
@@ -28,4 +28,4 @@ The mirror-contract awaits the third voice's verdict; the operator's review of t
 the branch's `studies/rfc-143379-rig/` carries the receipts, the verdicts, the gates.
 
 **One-line state + FIRES-FIELD**
-fired since the last row: 0 (6677679653 @ 2026-11-06T05:24:58Z was the last row; the 726c7cbd MISSION-MAP HOLD row is newer — stall named, no fires fired since)
+fired since the last row: 0 (the 726c7cbd MISSION-MAP HOLD row is the last row; named stall, no fires since — newest thread row 6677679653 @ 2026-11-06T05:24:58Z precedes it)
