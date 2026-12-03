@@ -34,9 +34,20 @@ jobs:
         run: |
           export HOME="$PWD/.home"
           mkdir -p "$HOME"
-          curl -LsSf https://astral.sh/uv/install.sh | env UV_INSTALL_DIR="$HOME/.local/bin" sh
-          "$HOME/.local/bin/uv" python install 3.15.2
-          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            # Windows Git-Bash has no unzip; astral's sh installer needs it (the
+            # 2026-12-03 avrea-windows RED). Use the PowerShell installer instead,
+            # which expands the archive natively.
+            powershell -NoProfile -NonInteractive -Command "irm https://astral.sh/uv/install.ps1 | iex" || true
+            UV_EXE=$(find "$HOME" "$USERPROFILE" -name 'uv.exe' -path '*.local*' 2>/dev/null | head -1)
+            UV=$(dirname "$UV_EXE" 2>/dev/null)/uv.exe
+            [ -x "$UV" ] || UV="$HOME/.local/bin/uv.exe"
+          else
+            curl -LsSf https://astral.sh/uv/install.sh | env UV_INSTALL_DIR="$HOME/.local/bin" sh
+            UV="$HOME/.local/bin/uv"
+          fi
+          "$UV" python install 3.15.2
+          echo "$(dirname "$UV")" >> "$GITHUB_PATH"
       - name: Full battery on ${{ matrix.seat }}
         shell: bash
         run: |
