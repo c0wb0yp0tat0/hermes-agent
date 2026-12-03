@@ -1,0 +1,9 @@
+UTC_START 2026-12-03T17:51:20Z
+READ CUT HEAD ec649ad9d0907e7a3d4c98d82f7e3ba6a75f410a
+parents: fe5a5264 + ec649ad9 (read restore + hardening)
+CMD python3 -m pytest -q tests/tools/test_memory_tool.py tests/tools/test_memory_tool_schema.py
+........................................................................ [ 81%]
+................                                                         [100%]
+88 passed in 4.11s
+EXIT 0
+UTC_END 2026-12-03T17:51:25Z

@@ -1,0 +1,7 @@
+UTC 2026-12-03T17:51:27Z
+cmd: /home/cpi/lab-20261203-rev/LAB-RUN/wasm3-riscv64 /home/cpi/lab-20261203-rev/LAB-RUN/work/wasi-kit/kit/wasm/hello.wasm
+rc=0
+stdout:
+wasi-ok
+
+stderr:

@@ -1,0 +1,84 @@
+{
+ "addendum": "kvnloo lean-substrate test \u2014 operator feedback #2, after the main pre-registration seal",
+ "utc": "2026-12-03T17:54:57Z",
+ "order": "test kvnloo's lean-memory-substrate branch cold; run its own suite and the two compaction-time fixes' tests if present; run the read-restore kit against whatever read head the branch carries; file receipts; check the /pin #113309 harness",
+ "branch": {
+  "repo": "github.com/kvnloo/hermes-agent",
+  "ref": "refs/heads/feat/lean-memory-substrate",
+  "head_ls_remote": "30d8f534f1f02eed9fb116fcb11ae7b9cc9165d8",
+  "head_gh_api": "30d8f534f1f02eed9fb116fcb11ae7b9cc9165d8",
+  "record_commits_present_in_fork": [
+   "fe5a526414c6b11f981c99ab78c8e9902c51bcb7",
+   "ec649ad9d0907e7a3d4c98d82f7e3ba6a75f410a"
+  ],
+  "record_commits_are_ancestors": false,
+  "merge_base_with_fe5a5264": "681346296cbf26f3e6a3f2cc81c756f41451cf70",
+  "read_head_store_sha256": "34a3bb1943911c87fdb7371cb6376928e0f9888663e3e623eaa0f2ad35a00386",
+  "read_action_present_at_head": false
+ },
+ "expectations_from_order": {
+  "read_restore_cycles": 320,
+  "instrument_sha256": "9e45b168282a9b97ccb5797373bff97230200348ebbce0321307c6f62735c462",
+  "comparator_sha256": "4fa0d60ad81ef84e46cde5e121437f2ddfe0339c42a3df9ef884d82490057131",
+  "plain_envelope_sha256": "3ff6aee45b16d45b6d8db1084381c6447f549fd01ab72da11c4aedcb5071fba9",
+  "note": "expectations are the operator's, not chosen after a result"
+ },
+ "results": {
+  "branch_head_pytest": {
+   "tests": 75,
+   "passed": 75,
+   "seconds": 4.75,
+   "files": [
+    "tests/tools/test_memory_tool.py",
+    "tests/tools/test_memory_tool_schema.py",
+    "tests/agent/test_compaction_recovery_pointers.py"
+   ],
+   "receipt": "receipts/branch-head-pytest.txt"
+  },
+  "branch_head_read_restore": {
+   "store_sha256": "34a3bb1943911c87fdb7371cb6376928e0f9888663e3e623eaa0f2ad35a00386",
+   "binding": "unverified (ALLOW_UNVERIFIED_STORE=1)",
+   "cycles": 320,
+   "result": "BLOCKED AT IMPORT: ModuleNotFoundError: No module named 'approval'",
+   "exit": 1,
+   "receipt": "receipts/branch-head-read-restore.txt"
+  },
+  "read_cut_ec649ad9_pytest": {
+   "tests": 88,
+   "passed": 88,
+   "seconds": 4.11,
+   "files": [
+    "tests/tools/test_memory_tool.py",
+    "tests/tools/test_memory_tool_schema.py"
+   ],
+   "receipt": "receipts/read-cut-pytest.txt"
+  },
+  "read_cut_ec649ad9_read_restore": {
+   "store_sha256": "a43818a69ce7dad506f680e8701d7e4e665c73d853b0b4bd2776fa0747a1586a",
+   "binding": "pinned",
+   "cycles": 320,
+   "instrument_sha256": "9e45b168282a9b97ccb5797373bff97230200348ebbce0321307c6f62735c462",
+   "instrument_result": "ALL PASS",
+   "comparator_sha256": "4fa0d60ad81ef84e46cde5e121437f2ddfe0339c42a3df9ef884d82490057131",
+   "comparator_result": "UNCHANGED",
+   "exit": 0,
+   "receipt": "receipts/read-cut-read-restore.txt"
+  },
+  "two_compaction_time_fixes": {
+   "present": false,
+   "evidence": "no chain_docs/orphan_docs code or test and no compacted memory(action=read, doc=...) stub test at branch head",
+   "standing": "run his probes the moment they land; not claimed"
+  },
+  "pin_113309_harness": {
+   "runnable_harness": false,
+   "evidence": "no 113309 reference and no 4x pin-survival test on the branch or in the kits",
+   "standing": "pre-registered; waits its harness"
+  },
+  "uconsole_suite": {
+   "ran": false,
+   "reason": "pytest absent (no uv); no system-wide install for this addendum",
+   "suite_weight_on_pve1": "75 tests / 4.75s",
+   "note": "uConsole phase-1 and WASI legs measured in ../uconsole-20261203/"
+  }
+ }
+}

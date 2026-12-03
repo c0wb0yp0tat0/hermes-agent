@@ -1,0 +1,6 @@
+{
+  "host": "uConsole-R01",
+  "kernel": "Linux-5.4.61+-riscv64-with-glibc2.35",
+  "utc": "2026-12-03T17:51:25Z",
+  "note": "unhashed; host, kernel and UTC live here so the seat receipt carries only deterministic rows"
+}

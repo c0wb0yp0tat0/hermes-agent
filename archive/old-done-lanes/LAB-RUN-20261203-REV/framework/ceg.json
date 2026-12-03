@@ -1,0 +1,289 @@
+{
+  "protocol": "claim-evidence-graph-1.0",
+  "graph_id": "lab-20261203",
+  "graph_digest": "82f1432c6bec877fa78928ae9325cde440ee17775255c6bf979a0b880c9451c5",
+  "claims": [
+    {
+      "id": "claim-gate",
+      "text": "On the fixed aged-literal synthetic grid, K=10 fails the 300+ cycle 4x-8x worst-case floor on pve1; this is a property of the probe schedule, not a field measurement of K-recency.",
+      "normalized_text": "On the fixed aged-literal synthetic grid, K=10 fails the 300+ cycle 4x-8x worst-case floor on pve1; this is a property of the probe schedule, not a field measurement of K-recency.",
+      "claim_type": "empirical_finding",
+      "claim_digest": "cc545d9a883061228f5792b68c2f2396fe58e8fe54a795b88d9ab0243d89341d",
+      "target_work_id": "artifact-gate-20261203",
+      "locator": "work/gate-console.txt"
+    },
+    {
+      "id": "claim-k10-clears-real-trace",
+      "text": "K=10 clears 3oltan's hard gate on the real trace.",
+      "normalized_text": "K=10 clears 3oltan's hard gate on the real trace.",
+      "claim_type": "empirical_finding",
+      "claim_digest": "2052014af0cd51be30d8a7e356c68efbdf814763fde886f1d9e80ce8d92571cf",
+      "target_work_id": "artifact-sealed_rerun-20261203",
+      "locator": "sealed/mining-report.json#K10_corrected"
+    },
+    {
+      "id": "claim-pilot",
+      "text": "The phase-1 pilot kit reproduces GREEN-GREEN-GREEN-RED on pve1; both-removed RED is the expected falsifier arm.",
+      "normalized_text": "The phase-1 pilot kit reproduces GREEN-GREEN-GREEN-RED on pve1; both-removed RED is the expected falsifier arm.",
+      "claim_type": "empirical_finding",
+      "claim_digest": "d93222d68273a33d20caf761f593b4e0df2ba2baef2d23d89011f84da683104a",
+      "target_work_id": "artifact-pilot-20261203",
+      "locator": "work/pilot-console.txt"
+    },
+    {
+      "id": "claim-portable_crosscheck",
+      "text": "The portable-instrument-kit copy of the read instrument returns the same receipts 9e45b168/4fa0d60a on pve1.",
+      "normalized_text": "The portable-instrument-kit copy of the read instrument returns the same receipts 9e45b168/4fa0d60a on pve1.",
+      "claim_type": "empirical_finding",
+      "claim_digest": "cc94113cec7e3dd76cdc426c018b01fe3e858fff350d6c1146669c663e58c312",
+      "target_work_id": "artifact-portable_crosscheck-20261203",
+      "locator": "work/pik-console.txt"
+    },
+    {
+      "id": "claim-read_contour",
+      "text": "The contour read instrument at pinned 6609dac reproduces ALL PASS on pve1: zero misses, cold-detail resolution 1.0, comparator UNCHANGED.",
+      "normalized_text": "The contour read instrument at pinned 6609dac reproduces ALL PASS on pve1: zero misses, cold-detail resolution 1.0, comparator UNCHANGED.",
+      "claim_type": "empirical_finding",
+      "claim_digest": "0477bd24d1d68db2b70405621da2bf578ef86ba137525515f8bdc965261b9907",
+      "target_work_id": "artifact-read_contour-20261203",
+      "locator": "work/contour-console.txt"
+    },
+    {
+      "id": "claim-read_entrypoint",
+      "text": "The corrected 6609dac read entrypoint reproduces ALL PASS with receipt 51b4a711 on pve1.",
+      "normalized_text": "The corrected 6609dac read entrypoint reproduces ALL PASS with receipt 51b4a711 on pve1.",
+      "claim_type": "empirical_finding",
+      "claim_digest": "271a8bfb519e4a0d5e8389a8ea2bc75e1cb5b79a0d77bd6b0371baf8715ddd97",
+      "target_work_id": "artifact-read_entrypoint-20261203",
+      "locator": "work/entrypoint-console.txt"
+    },
+    {
+      "id": "claim-readkit_plain",
+      "text": "The separately filed plain read-restore kit reproduces the same pilot envelope bytes 3ff6aee4 on pve1.",
+      "normalized_text": "The separately filed plain read-restore kit reproduces the same pilot envelope bytes 3ff6aee4 on pve1.",
+      "claim_type": "empirical_finding",
+      "claim_digest": "5602a21585c5d6f6e9b24399d3b4b7b8c5753fb5c2f9d9041a2831e8700e5a95",
+      "target_work_id": "artifact-readkit_plain-20261203",
+      "locator": "work/readkit-console.txt"
+    },
+    {
+      "id": "claim-sealed_rerun",
+      "text": "The sealed real-trace re-run reproduces byte-identical on pve1: one trace, 56 real ages, smallest certifiable K=57, K=60 clears the letter on that trace only.",
+      "normalized_text": "The sealed real-trace re-run reproduces byte-identical on pve1: one trace, 56 real ages, smallest certifiable K=57, K=60 clears the letter on that trace only.",
+      "claim_type": "empirical_finding",
+      "claim_digest": "419978a49a49c18bddbdbe49098c0ff4966b39de2a42f402e4164c4cb04f99d4",
+      "target_work_id": "artifact-sealed_rerun-20261203",
+      "locator": "work/sealed/mine-console.txt"
+    }
+  ],
+  "evidence_anchors": [
+    {
+      "id": "ev-gate",
+      "anchor_type": "lineage_receipt",
+      "source_work_id": "artifact-gate-20261203",
+      "locator": "work/gate/results/sweep.csv",
+      "receipt_ref": {
+        "kind": "lineage",
+        "schema_version": "lineage-receipt-1.0",
+        "receipt_id": "rec-7b66e37b6cc64281b0d59d162e5df2f0",
+        "receipt_digest": "7b66e37b6cc64281b0d59d162e5df2f0437d091caa6bbb959bc3390b894eac13"
+      },
+      "content_sha256": "f4b47c106a75d534ae0d8a4290e42474c4f620ae438dffaa82d4c56b6611c050",
+      "excerpt": "receipt f4b47c106a75d534ae0d8a4290e42474c4f620ae438dffaa82d4c56b6611c050 (pre-registered match)"
+    },
+    {
+      "id": "ev-pilot",
+      "anchor_type": "lineage_receipt",
+      "source_work_id": "artifact-pilot-20261203",
+      "locator": "work/pilot/receipt.json",
+      "receipt_ref": {
+        "kind": "lineage",
+        "schema_version": "lineage-receipt-1.0",
+        "receipt_id": "rec-195bd661d240007439ebbdd0c852467f",
+        "receipt_digest": "195bd661d240007439ebbdd0c852467fd0b6f227f32fa5e055bce4a0fff0a40f"
+      },
+      "content_sha256": "3ff6aee45b16d45b6d8db1084381c6447f549fd01ab72da11c4aedcb5071fba9",
+      "excerpt": "receipt 3ff6aee45b16d45b6d8db1084381c6447f549fd01ab72da11c4aedcb5071fba9 (pre-registered match)"
+    },
+    {
+      "id": "ev-portable_crosscheck",
+      "anchor_type": "lineage_receipt",
+      "source_work_id": "artifact-portable_crosscheck-20261203",
+      "locator": "work/pik-console.txt",
+      "receipt_ref": {
+        "kind": "lineage",
+        "schema_version": "lineage-receipt-1.0",
+        "receipt_id": "rec-e3443016cc43e5abc46101f4ec0b9b83",
+        "receipt_digest": "e3443016cc43e5abc46101f4ec0b9b83f91654a8dec9818df28dc9efd475d9b0"
+      },
+      "content_sha256": "edd6090c142c0838256e23f96e12dddbcf252e4a0161b8689e6673d69d805d94",
+      "excerpt": "receipt 9e45b168282a9b97ccb5797373bff97230200348ebbce0321307c6f62735c462 (pre-registered match)"
+    },
+    {
+      "id": "ev-read_contour",
+      "anchor_type": "lineage_receipt",
+      "source_work_id": "artifact-read_contour-20261203",
+      "locator": "work/contour-console.txt",
+      "receipt_ref": {
+        "kind": "lineage",
+        "schema_version": "lineage-receipt-1.0",
+        "receipt_id": "rec-9144a16c2591ea08dface43fb1971a95",
+        "receipt_digest": "9144a16c2591ea08dface43fb1971a952b527e33f5bd2aa4a2994dc6d0ace7e5"
+      },
+      "content_sha256": "8aa0eda5c80cf5f7a11f10b4745b125ee34208467b222e4efcbc05481ffab8d8",
+      "excerpt": "receipt 9e45b168282a9b97ccb5797373bff97230200348ebbce0321307c6f62735c462 (pre-registered match)"
+    },
+    {
+      "id": "ev-read_entrypoint",
+      "anchor_type": "lineage_receipt",
+      "source_work_id": "artifact-read_entrypoint-20261203",
+      "locator": "work/entrypoint-receipt.json",
+      "receipt_ref": {
+        "kind": "lineage",
+        "schema_version": "lineage-receipt-1.0",
+        "receipt_id": "rec-5bf1846b906fb1961c59d18ee13866a5",
+        "receipt_digest": "5bf1846b906fb1961c59d18ee13866a5903be5df8fe37206bc20b44bd010c9e7"
+      },
+      "content_sha256": "51b4a711cd7e30a35d8fe9024497b6029abd0f8ae2a6f7ae823c5fc0409c6c3c",
+      "excerpt": "receipt 51b4a711cd7e30a35d8fe9024497b6029abd0f8ae2a6f7ae823c5fc0409c6c3c (pre-registered match)"
+    },
+    {
+      "id": "ev-readkit_plain",
+      "anchor_type": "lineage_receipt",
+      "source_work_id": "artifact-readkit_plain-20261203",
+      "locator": "work/readkit/receipt.json",
+      "receipt_ref": {
+        "kind": "lineage",
+        "schema_version": "lineage-receipt-1.0",
+        "receipt_id": "rec-552a6864dcfc30eeaed06e8299d48c2f",
+        "receipt_digest": "552a6864dcfc30eeaed06e8299d48c2f6e0ac635c57f6a2f6475cde900fd59eb"
+      },
+      "content_sha256": "3ff6aee45b16d45b6d8db1084381c6447f549fd01ab72da11c4aedcb5071fba9",
+      "excerpt": "receipt 3ff6aee45b16d45b6d8db1084381c6447f549fd01ab72da11c4aedcb5071fba9 (pre-registered match)"
+    },
+    {
+      "id": "ev-sealed_rerun",
+      "anchor_type": "lineage_receipt",
+      "source_work_id": "artifact-sealed_rerun-20261203",
+      "locator": "sealed/mining-report.json",
+      "receipt_ref": {
+        "kind": "lineage",
+        "schema_version": "lineage-receipt-1.0",
+        "receipt_id": "rec-9741583210421b35f5868d2324e09900",
+        "receipt_digest": "9741583210421b35f5868d2324e099003f99fb02d500c7b610f4ce9194172e20"
+      },
+      "content_sha256": "233b453e33aea5ed354f1999cf71409a4de2c572b26d9012f3b265d4cae65392",
+      "excerpt": "receipt 233b453e33aea5ed354f1999cf71409a4de2c572b26d9012f3b265d4cae65392 (pre-registered match)"
+    }
+  ],
+  "support_edges": [
+    {
+      "evidence_id": "ev-gate",
+      "claim_id": "claim-gate",
+      "support_status": "supported",
+      "receipt_ref": {
+        "kind": "lineage",
+        "schema_version": "lineage-receipt-1.0",
+        "receipt_id": "rec-7b66e37b6cc64281b0d59d162e5df2f0",
+        "receipt_digest": "7b66e37b6cc64281b0d59d162e5df2f0437d091caa6bbb959bc3390b894eac13"
+      }
+    },
+    {
+      "evidence_id": "ev-pilot",
+      "claim_id": "claim-pilot",
+      "support_status": "supported",
+      "receipt_ref": {
+        "kind": "lineage",
+        "schema_version": "lineage-receipt-1.0",
+        "receipt_id": "rec-195bd661d240007439ebbdd0c852467f",
+        "receipt_digest": "195bd661d240007439ebbdd0c852467fd0b6f227f32fa5e055bce4a0fff0a40f"
+      }
+    },
+    {
+      "evidence_id": "ev-portable_crosscheck",
+      "claim_id": "claim-portable_crosscheck",
+      "support_status": "supported",
+      "receipt_ref": {
+        "kind": "lineage",
+        "schema_version": "lineage-receipt-1.0",
+        "receipt_id": "rec-e3443016cc43e5abc46101f4ec0b9b83",
+        "receipt_digest": "e3443016cc43e5abc46101f4ec0b9b83f91654a8dec9818df28dc9efd475d9b0"
+      }
+    },
+    {
+      "evidence_id": "ev-read_contour",
+      "claim_id": "claim-read_contour",
+      "support_status": "supported",
+      "receipt_ref": {
+        "kind": "lineage",
+        "schema_version": "lineage-receipt-1.0",
+        "receipt_id": "rec-9144a16c2591ea08dface43fb1971a95",
+        "receipt_digest": "9144a16c2591ea08dface43fb1971a952b527e33f5bd2aa4a2994dc6d0ace7e5"
+      }
+    },
+    {
+      "evidence_id": "ev-read_entrypoint",
+      "claim_id": "claim-read_entrypoint",
+      "support_status": "supported",
+      "receipt_ref": {
+        "kind": "lineage",
+        "schema_version": "lineage-receipt-1.0",
+        "receipt_id": "rec-5bf1846b906fb1961c59d18ee13866a5",
+        "receipt_digest": "5bf1846b906fb1961c59d18ee13866a5903be5df8fe37206bc20b44bd010c9e7"
+      }
+    },
+    {
+      "evidence_id": "ev-readkit_plain",
+      "claim_id": "claim-readkit_plain",
+      "support_status": "supported",
+      "receipt_ref": {
+        "kind": "lineage",
+        "schema_version": "lineage-receipt-1.0",
+        "receipt_id": "rec-552a6864dcfc30eeaed06e8299d48c2f",
+        "receipt_digest": "552a6864dcfc30eeaed06e8299d48c2f6e0ac635c57f6a2f6475cde900fd59eb"
+      }
+    },
+    {
+      "evidence_id": "ev-sealed_rerun",
+      "claim_id": "claim-k10-clears-real-trace",
+      "support_status": "contradicted",
+      "receipt_ref": {
+        "kind": "lineage",
+        "schema_version": "lineage-receipt-1.0",
+        "receipt_id": "rec-9741583210421b35f5868d2324e09900",
+        "receipt_digest": "9741583210421b35f5868d2324e099003f99fb02d500c7b610f4ce9194172e20"
+      }
+    },
+    {
+      "evidence_id": "ev-sealed_rerun",
+      "claim_id": "claim-sealed_rerun",
+      "support_status": "supported",
+      "receipt_ref": {
+        "kind": "lineage",
+        "schema_version": "lineage-receipt-1.0",
+        "receipt_id": "rec-9741583210421b35f5868d2324e09900",
+        "receipt_digest": "9741583210421b35f5868d2324e099003f99fb02d500c7b610f4ce9194172e20"
+      }
+    }
+  ],
+  "claim_relations": [
+    {
+      "source_claim_id": "claim-sealed_rerun",
+      "target_claim_id": "claim-gate",
+      "relation_type": "refines",
+      "evidence_refs": [
+        "ev-gate",
+        "ev-sealed_rerun"
+      ]
+    }
+  ],
+  "uncertainties": [
+    {
+      "item_id": "unc-6463d8328b5fd3ac",
+      "subject_id": "claim-k10-clears-real-trace",
+      "kind": "unresolved_contradiction",
+      "reason": "Evidence 'ev-sealed_rerun' refutes claim 'claim-k10-clears-real-trace'.",
+      "needs_human": true
+    }
+  ]
+}

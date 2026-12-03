@@ -1,0 +1,261 @@
+{
+  "gate": {
+    "object_type": "Artifact",
+    "merged_identifiers": [
+      {
+        "type": "other",
+        "value": "sha256:b39d204637be17492c12b4dc0244b12cd99e0d9036c26be63160ca27d4cf0310",
+        "normalized": "sha256:b39d204637be17492c12b4dc0244b12cd99e0d9036c26be63160ca27d4cf0310"
+      }
+    ],
+    "verdict": "EXACT",
+    "match_fields": [
+      "other"
+    ],
+    "conflict_fields": [
+      "title"
+    ],
+    "sources": [
+      {
+        "source": "durable source",
+        "queried_at": "2026-12-03T17:42:10Z",
+        "status": "ok"
+      },
+      {
+        "source": "cold copy",
+        "queried_at": "2026-12-03T17:42:10Z",
+        "status": "ok"
+      }
+    ],
+    "uncertainty": [
+      {
+        "item": "metadata disagreement under shared identifier",
+        "kind": "metadata_conflict",
+        "needs_human": true
+      }
+    ],
+    "human_confirmed": false
+  },
+  "pilot": {
+    "object_type": "Artifact",
+    "merged_identifiers": [
+      {
+        "type": "other",
+        "value": "sha256:539b2ced6dccea1576a181cc6c51b441d39b367fa1ba6dd6b96a8284660ebab6",
+        "normalized": "sha256:539b2ced6dccea1576a181cc6c51b441d39b367fa1ba6dd6b96a8284660ebab6"
+      }
+    ],
+    "verdict": "EXACT",
+    "match_fields": [
+      "other"
+    ],
+    "conflict_fields": [
+      "title"
+    ],
+    "sources": [
+      {
+        "source": "durable source",
+        "queried_at": "2026-12-03T17:42:10Z",
+        "status": "ok"
+      },
+      {
+        "source": "cold copy",
+        "queried_at": "2026-12-03T17:42:10Z",
+        "status": "ok"
+      }
+    ],
+    "uncertainty": [
+      {
+        "item": "metadata disagreement under shared identifier",
+        "kind": "metadata_conflict",
+        "needs_human": true
+      }
+    ],
+    "human_confirmed": false
+  },
+  "readkit_plain": {
+    "object_type": "Artifact",
+    "merged_identifiers": [
+      {
+        "type": "other",
+        "value": "sha256:539b2ced6dccea1576a181cc6c51b441d39b367fa1ba6dd6b96a8284660ebab6",
+        "normalized": "sha256:539b2ced6dccea1576a181cc6c51b441d39b367fa1ba6dd6b96a8284660ebab6"
+      }
+    ],
+    "verdict": "EXACT",
+    "match_fields": [
+      "other"
+    ],
+    "conflict_fields": [
+      "title"
+    ],
+    "sources": [
+      {
+        "source": "durable source",
+        "queried_at": "2026-12-03T17:42:10Z",
+        "status": "ok"
+      },
+      {
+        "source": "cold copy",
+        "queried_at": "2026-12-03T17:42:10Z",
+        "status": "ok"
+      }
+    ],
+    "uncertainty": [
+      {
+        "item": "metadata disagreement under shared identifier",
+        "kind": "metadata_conflict",
+        "needs_human": true
+      }
+    ],
+    "human_confirmed": false
+  },
+  "read_entrypoint": {
+    "object_type": "Artifact",
+    "merged_identifiers": [
+      {
+        "type": "other",
+        "value": "sha256:4c89a4d776a2adc17086e6d42ba17bed3d055a1173d994d7255614ba6a74d942",
+        "normalized": "sha256:4c89a4d776a2adc17086e6d42ba17bed3d055a1173d994d7255614ba6a74d942"
+      }
+    ],
+    "verdict": "EXACT",
+    "match_fields": [
+      "other"
+    ],
+    "conflict_fields": [
+      "title"
+    ],
+    "sources": [
+      {
+        "source": "durable source",
+        "queried_at": "2026-12-03T17:42:10Z",
+        "status": "ok"
+      },
+      {
+        "source": "cold copy",
+        "queried_at": "2026-12-03T17:42:10Z",
+        "status": "ok"
+      }
+    ],
+    "uncertainty": [
+      {
+        "item": "metadata disagreement under shared identifier",
+        "kind": "metadata_conflict",
+        "needs_human": true
+      }
+    ],
+    "human_confirmed": false
+  },
+  "read_contour": {
+    "object_type": "Artifact",
+    "merged_identifiers": [
+      {
+        "type": "other",
+        "value": "sha256:43e2b634348cef4a4eb4e5a87d6605c26cfd9854a17a278566ffb9a612a70fbe",
+        "normalized": "sha256:43e2b634348cef4a4eb4e5a87d6605c26cfd9854a17a278566ffb9a612a70fbe"
+      }
+    ],
+    "verdict": "EXACT",
+    "match_fields": [
+      "other"
+    ],
+    "conflict_fields": [
+      "title"
+    ],
+    "sources": [
+      {
+        "source": "durable source",
+        "queried_at": "2026-12-03T17:42:10Z",
+        "status": "ok"
+      },
+      {
+        "source": "cold copy",
+        "queried_at": "2026-12-03T17:42:10Z",
+        "status": "ok"
+      }
+    ],
+    "uncertainty": [
+      {
+        "item": "metadata disagreement under shared identifier",
+        "kind": "metadata_conflict",
+        "needs_human": true
+      }
+    ],
+    "human_confirmed": false
+  },
+  "portable_crosscheck": {
+    "object_type": "Artifact",
+    "merged_identifiers": [
+      {
+        "type": "other",
+        "value": "sha256:8d5d21b1a09bef5e2a56007d8cca60ef3a1868431639dde9c146ed9e6537dd49",
+        "normalized": "sha256:8d5d21b1a09bef5e2a56007d8cca60ef3a1868431639dde9c146ed9e6537dd49"
+      }
+    ],
+    "verdict": "EXACT",
+    "match_fields": [
+      "other"
+    ],
+    "conflict_fields": [
+      "title"
+    ],
+    "sources": [
+      {
+        "source": "durable source",
+        "queried_at": "2026-12-03T17:42:10Z",
+        "status": "ok"
+      },
+      {
+        "source": "cold copy",
+        "queried_at": "2026-12-03T17:42:10Z",
+        "status": "ok"
+      }
+    ],
+    "uncertainty": [
+      {
+        "item": "metadata disagreement under shared identifier",
+        "kind": "metadata_conflict",
+        "needs_human": true
+      }
+    ],
+    "human_confirmed": false
+  },
+  "sealed_rerun": {
+    "object_type": "Artifact",
+    "merged_identifiers": [
+      {
+        "type": "other",
+        "value": "sha256:4f37a9f5c3bd13ae4459ff28240d41c8bc5b64c7617be455986f72068e6375ec",
+        "normalized": "sha256:4f37a9f5c3bd13ae4459ff28240d41c8bc5b64c7617be455986f72068e6375ec"
+      }
+    ],
+    "verdict": "EXACT",
+    "match_fields": [
+      "other"
+    ],
+    "conflict_fields": [
+      "title"
+    ],
+    "sources": [
+      {
+        "source": "durable source",
+        "queried_at": "2026-12-03T17:42:10Z",
+        "status": "ok"
+      },
+      {
+        "source": "cold copy",
+        "queried_at": "2026-12-03T17:42:10Z",
+        "status": "ok"
+      }
+    ],
+    "uncertainty": [
+      {
+        "item": "metadata disagreement under shared identifier",
+        "kind": "metadata_conflict",
+        "needs_human": true
+      }
+    ],
+    "human_confirmed": false
+  }
+}

@@ -1,0 +1,646 @@
+{
+  "gate": {
+    "protocol": "lineage-receipt-1.0",
+    "receipt_id": "rec-7b66e37b6cc64281b0d59d162e5df2f0",
+    "lineage_digest": "d76ec438e76e85134ce7424eb8727724e0fc0ebeb845e65459d2c03b45599eb4",
+    "receipt_digest": "7b66e37b6cc64281b0d59d162e5df2f0437d091caa6bbb959bc3390b894eac13",
+    "content_digest": "d76ec438e76e85134ce7424eb8727724e0fc0ebeb845e65459d2c03b45599eb4",
+    "timestamp": "2026-12-03T17:56:48Z",
+    "target_id": "receipt-gate",
+    "verification_status": "intact",
+    "topology_status": "valid_dag",
+    "content_verification": "fully_verified",
+    "root_ancestors": [
+      "cold-gate",
+      "src-gate"
+    ],
+    "entities": [
+      {
+        "id": "cold-gate",
+        "type": "code_file",
+        "sha256": "b39d204637be17492c12b4dc0244b12cd99e0d9036c26be63160ca27d4cf0310",
+        "locator": "root/workspace/drop/rfc143379-20261125-reply-stage/LAB-RUN-20261203-REV/work/gate/probes/probe.py"
+      },
+      {
+        "id": "receipt-gate",
+        "type": "statistic_artifact",
+        "sha256": "f4b47c106a75d534ae0d8a4290e42474c4f620ae438dffaa82d4c56b6611c050",
+        "locator": "root/workspace/drop/rfc143379-20261125-reply-stage/LAB-RUN-20261203-REV/work/gate/results/sweep.csv",
+        "metadata": {
+          "receipt_sha256": "f4b47c106a75d534ae0d8a4290e42474c4f620ae438dffaa82d4c56b6611c050"
+        }
+      },
+      {
+        "id": "src-gate",
+        "type": "code_file",
+        "sha256": "b39d204637be17492c12b4dc0244b12cd99e0d9036c26be63160ca27d4cf0310",
+        "locator": "root/workspace/drop/rfc143379-20261125-reply-stage/GATE-KIT-20261130/probes/probe.py"
+      }
+    ],
+    "activities": [
+      {
+        "id": "run-gate",
+        "type": "computation_run",
+        "command": "sh RUN.sh (gate kit, cold copy)",
+        "script_id": "cold-gate",
+        "parameters": {
+          "expected_receipt": "f4b47c106a75d534ae0d8a4290e42474c4f620ae438dffaa82d4c56b6611c050"
+        },
+        "environment": {
+          "seat": "pve1",
+          "arch": "x86-64",
+          "python": "3.13.5"
+        },
+        "timestamp": "2026-12-03T17:42:10Z"
+      }
+    ],
+    "edges": [
+      {
+        "type": "derived_from",
+        "source_id": "receipt-gate",
+        "target_id": "src-gate",
+        "activity_id": "run-gate"
+      },
+      {
+        "type": "generated",
+        "source_id": "run-gate",
+        "target_id": "receipt-gate"
+      },
+      {
+        "type": "used",
+        "source_id": "run-gate",
+        "target_id": "cold-gate"
+      },
+      {
+        "type": "used",
+        "source_id": "run-gate",
+        "target_id": "src-gate"
+      }
+    ],
+    "trace_steps": [
+      {
+        "step_number": 1,
+        "activity_id": "run-gate",
+        "inputs": [
+          "cold-gate",
+          "src-gate"
+        ],
+        "outputs": [
+          "receipt-gate"
+        ]
+      }
+    ]
+  },
+  "pilot": {
+    "protocol": "lineage-receipt-1.0",
+    "receipt_id": "rec-195bd661d240007439ebbdd0c852467f",
+    "lineage_digest": "df9b232604b0162eef39c1748e25630aa0acb065b00aaba32a556cdb9411ff63",
+    "receipt_digest": "195bd661d240007439ebbdd0c852467fd0b6f227f32fa5e055bce4a0fff0a40f",
+    "content_digest": "df9b232604b0162eef39c1748e25630aa0acb065b00aaba32a556cdb9411ff63",
+    "timestamp": "2026-12-03T17:56:48Z",
+    "target_id": "receipt-pilot",
+    "verification_status": "intact",
+    "topology_status": "valid_dag",
+    "content_verification": "fully_verified",
+    "root_ancestors": [
+      "cold-pilot",
+      "src-pilot"
+    ],
+    "entities": [
+      {
+        "id": "cold-pilot",
+        "type": "code_file",
+        "sha256": "539b2ced6dccea1576a181cc6c51b441d39b367fa1ba6dd6b96a8284660ebab6",
+        "locator": "root/workspace/drop/rfc143379-20261125-reply-stage/LAB-RUN-20261203-REV/work/pilot/stall_probe.py"
+      },
+      {
+        "id": "receipt-pilot",
+        "type": "statistic_artifact",
+        "sha256": "3ff6aee45b16d45b6d8db1084381c6447f549fd01ab72da11c4aedcb5071fba9",
+        "locator": "root/workspace/drop/rfc143379-20261125-reply-stage/LAB-RUN-20261203-REV/work/pilot/receipt.json",
+        "metadata": {
+          "receipt_sha256": "3ff6aee45b16d45b6d8db1084381c6447f549fd01ab72da11c4aedcb5071fba9"
+        }
+      },
+      {
+        "id": "src-pilot",
+        "type": "code_file",
+        "sha256": "539b2ced6dccea1576a181cc6c51b441d39b367fa1ba6dd6b96a8284660ebab6",
+        "locator": "root/workspace/drop/rfc143379-20261125-reply-stage/PILOT-KIT-PHASE1/stall_probe.py"
+      }
+    ],
+    "activities": [
+      {
+        "id": "run-pilot",
+        "type": "computation_run",
+        "command": "sh RUN.sh (PILOT-KIT-PHASE1, cold copy)",
+        "script_id": "cold-pilot",
+        "parameters": {
+          "expected_receipt": "3ff6aee45b16d45b6d8db1084381c6447f549fd01ab72da11c4aedcb5071fba9"
+        },
+        "environment": {
+          "seat": "pve1",
+          "arch": "x86-64",
+          "python": "3.13.5"
+        },
+        "timestamp": "2026-12-03T17:42:10Z"
+      }
+    ],
+    "edges": [
+      {
+        "type": "derived_from",
+        "source_id": "receipt-pilot",
+        "target_id": "src-pilot",
+        "activity_id": "run-pilot"
+      },
+      {
+        "type": "generated",
+        "source_id": "run-pilot",
+        "target_id": "receipt-pilot"
+      },
+      {
+        "type": "used",
+        "source_id": "run-pilot",
+        "target_id": "cold-pilot"
+      },
+      {
+        "type": "used",
+        "source_id": "run-pilot",
+        "target_id": "src-pilot"
+      }
+    ],
+    "trace_steps": [
+      {
+        "step_number": 1,
+        "activity_id": "run-pilot",
+        "inputs": [
+          "cold-pilot",
+          "src-pilot"
+        ],
+        "outputs": [
+          "receipt-pilot"
+        ]
+      }
+    ]
+  },
+  "readkit_plain": {
+    "protocol": "lineage-receipt-1.0",
+    "receipt_id": "rec-552a6864dcfc30eeaed06e8299d48c2f",
+    "lineage_digest": "698b9aa5e035b8764d2b2551023fd96aff93a3bf47814b70d8a6bf191ef7cb00",
+    "receipt_digest": "552a6864dcfc30eeaed06e8299d48c2f6e0ac635c57f6a2f6475cde900fd59eb",
+    "content_digest": "698b9aa5e035b8764d2b2551023fd96aff93a3bf47814b70d8a6bf191ef7cb00",
+    "timestamp": "2026-12-03T17:56:48Z",
+    "target_id": "receipt-readkit_plain",
+    "verification_status": "intact",
+    "topology_status": "valid_dag",
+    "content_verification": "fully_verified",
+    "root_ancestors": [
+      "cold-readkit_plain",
+      "src-readkit_plain"
+    ],
+    "entities": [
+      {
+        "id": "cold-readkit_plain",
+        "type": "code_file",
+        "sha256": "539b2ced6dccea1576a181cc6c51b441d39b367fa1ba6dd6b96a8284660ebab6",
+        "locator": "root/workspace/drop/rfc143379-20261125-reply-stage/LAB-RUN-20261203-REV/work/readkit/stall_probe.py"
+      },
+      {
+        "id": "receipt-readkit_plain",
+        "type": "statistic_artifact",
+        "sha256": "3ff6aee45b16d45b6d8db1084381c6447f549fd01ab72da11c4aedcb5071fba9",
+        "locator": "root/workspace/drop/rfc143379-20261125-reply-stage/LAB-RUN-20261203-REV/work/readkit/receipt.json",
+        "metadata": {
+          "receipt_sha256": "3ff6aee45b16d45b6d8db1084381c6447f549fd01ab72da11c4aedcb5071fba9"
+        }
+      },
+      {
+        "id": "src-readkit_plain",
+        "type": "code_file",
+        "sha256": "539b2ced6dccea1576a181cc6c51b441d39b367fa1ba6dd6b96a8284660ebab6",
+        "locator": "root/workspace/drop/rfc143379-20261125-reply-stage/two-repos-20261130/read-restore-two-way-door/plain/kit/stall_probe.py"
+      }
+    ],
+    "activities": [
+      {
+        "id": "run-readkit_plain",
+        "type": "computation_run",
+        "command": "sh RUN.sh (two-repos plain kit, cold copy)",
+        "script_id": "cold-readkit_plain",
+        "parameters": {
+          "expected_receipt": "3ff6aee45b16d45b6d8db1084381c6447f549fd01ab72da11c4aedcb5071fba9"
+        },
+        "environment": {
+          "seat": "pve1",
+          "arch": "x86-64",
+          "python": "3.13.5"
+        },
+        "timestamp": "2026-12-03T17:42:10Z"
+      }
+    ],
+    "edges": [
+      {
+        "type": "derived_from",
+        "source_id": "receipt-readkit_plain",
+        "target_id": "src-readkit_plain",
+        "activity_id": "run-readkit_plain"
+      },
+      {
+        "type": "generated",
+        "source_id": "run-readkit_plain",
+        "target_id": "receipt-readkit_plain"
+      },
+      {
+        "type": "used",
+        "source_id": "run-readkit_plain",
+        "target_id": "cold-readkit_plain"
+      },
+      {
+        "type": "used",
+        "source_id": "run-readkit_plain",
+        "target_id": "src-readkit_plain"
+      }
+    ],
+    "trace_steps": [
+      {
+        "step_number": 1,
+        "activity_id": "run-readkit_plain",
+        "inputs": [
+          "cold-readkit_plain",
+          "src-readkit_plain"
+        ],
+        "outputs": [
+          "receipt-readkit_plain"
+        ]
+      }
+    ]
+  },
+  "read_entrypoint": {
+    "protocol": "lineage-receipt-1.0",
+    "receipt_id": "rec-5bf1846b906fb1961c59d18ee13866a5",
+    "lineage_digest": "78b8ecb77eb318cc72c1997d29f5d77977d6bd12641387edc2bbca914219cfd2",
+    "receipt_digest": "5bf1846b906fb1961c59d18ee13866a5903be5df8fe37206bc20b44bd010c9e7",
+    "content_digest": "78b8ecb77eb318cc72c1997d29f5d77977d6bd12641387edc2bbca914219cfd2",
+    "timestamp": "2026-12-03T17:56:48Z",
+    "target_id": "receipt-read_entrypoint",
+    "verification_status": "intact",
+    "topology_status": "valid_dag",
+    "content_verification": "fully_verified",
+    "root_ancestors": [
+      "cold-read_entrypoint",
+      "src-read_entrypoint"
+    ],
+    "entities": [
+      {
+        "id": "cold-read_entrypoint",
+        "type": "code_file",
+        "sha256": "4c89a4d776a2adc17086e6d42ba17bed3d055a1173d994d7255614ba6a74d942",
+        "locator": "root/workspace/drop/rfc143379-20261125-reply-stage/LAB-RUN-20261203-REV/work/entrypoint.py"
+      },
+      {
+        "id": "receipt-read_entrypoint",
+        "type": "statistic_artifact",
+        "sha256": "51b4a711cd7e30a35d8fe9024497b6029abd0f8ae2a6f7ae823c5fc0409c6c3c",
+        "locator": "root/workspace/drop/rfc143379-20261125-reply-stage/LAB-RUN-20261203-REV/work/entrypoint-receipt.json",
+        "metadata": {
+          "receipt_sha256": "51b4a711cd7e30a35d8fe9024497b6029abd0f8ae2a6f7ae823c5fc0409c6c3c"
+        }
+      },
+      {
+        "id": "src-read_entrypoint",
+        "type": "code_file",
+        "sha256": "4c89a4d776a2adc17086e6d42ba17bed3d055a1173d994d7255614ba6a74d942",
+        "locator": "root/workspace/drop/rfc143379-20261125-reply-stage/corrected-6609dac-entrypoint-linux.py"
+      }
+    ],
+    "activities": [
+      {
+        "id": "run-read_entrypoint",
+        "type": "computation_run",
+        "command": "python3 entrypoint.py (corrected 6609dac read entrypoint, cold copy)",
+        "script_id": "cold-read_entrypoint",
+        "parameters": {
+          "expected_receipt": "51b4a711cd7e30a35d8fe9024497b6029abd0f8ae2a6f7ae823c5fc0409c6c3c"
+        },
+        "environment": {
+          "seat": "pve1",
+          "arch": "x86-64",
+          "python": "3.13.5"
+        },
+        "timestamp": "2026-12-03T17:42:10Z"
+      }
+    ],
+    "edges": [
+      {
+        "type": "derived_from",
+        "source_id": "receipt-read_entrypoint",
+        "target_id": "src-read_entrypoint",
+        "activity_id": "run-read_entrypoint"
+      },
+      {
+        "type": "generated",
+        "source_id": "run-read_entrypoint",
+        "target_id": "receipt-read_entrypoint"
+      },
+      {
+        "type": "used",
+        "source_id": "run-read_entrypoint",
+        "target_id": "cold-read_entrypoint"
+      },
+      {
+        "type": "used",
+        "source_id": "run-read_entrypoint",
+        "target_id": "src-read_entrypoint"
+      }
+    ],
+    "trace_steps": [
+      {
+        "step_number": 1,
+        "activity_id": "run-read_entrypoint",
+        "inputs": [
+          "cold-read_entrypoint",
+          "src-read_entrypoint"
+        ],
+        "outputs": [
+          "receipt-read_entrypoint"
+        ]
+      }
+    ]
+  },
+  "read_contour": {
+    "protocol": "lineage-receipt-1.0",
+    "receipt_id": "rec-9144a16c2591ea08dface43fb1971a95",
+    "lineage_digest": "030f25dcf22a0864a404a60a9972cf077875e6ca04b2e099d62a651803512336",
+    "receipt_digest": "9144a16c2591ea08dface43fb1971a952b527e33f5bd2aa4a2994dc6d0ace7e5",
+    "content_digest": "030f25dcf22a0864a404a60a9972cf077875e6ca04b2e099d62a651803512336",
+    "timestamp": "2026-12-03T17:56:48Z",
+    "target_id": "receipt-read_contour",
+    "verification_status": "intact",
+    "topology_status": "valid_dag",
+    "content_verification": "fully_verified",
+    "root_ancestors": [
+      "cold-read_contour",
+      "src-read_contour"
+    ],
+    "entities": [
+      {
+        "id": "cold-read_contour",
+        "type": "code_file",
+        "sha256": "43e2b634348cef4a4eb4e5a87d6605c26cfd9854a17a278566ffb9a612a70fbe",
+        "locator": "root/workspace/drop/rfc143379-20261125-reply-stage/LAB-RUN-20261203-REV/work/contour/probes/read-restore-cycle-probe-contour.py"
+      },
+      {
+        "id": "receipt-read_contour",
+        "type": "statistic_artifact",
+        "sha256": "8aa0eda5c80cf5f7a11f10b4745b125ee34208467b222e4efcbc05481ffab8d8",
+        "locator": "root/workspace/drop/rfc143379-20261125-reply-stage/LAB-RUN-20261203-REV/work/contour-console.txt",
+        "metadata": {
+          "receipt_sha256": "9e45b168282a9b97ccb5797373bff97230200348ebbce0321307c6f62735c462"
+        }
+      },
+      {
+        "id": "src-read_contour",
+        "type": "code_file",
+        "sha256": "43e2b634348cef4a4eb4e5a87d6605c26cfd9854a17a278566ffb9a612a70fbe",
+        "locator": "root/workspace/drop/rfc143379-20261125-reply-stage/READ-RESTORE-CONTOUR-20261130/probes/read-restore-cycle-probe-contour.py"
+      }
+    ],
+    "activities": [
+      {
+        "id": "run-read_contour",
+        "type": "computation_run",
+        "command": "HERMES_REPO=/root/workspace/repos/hermes-agent sh RUN.sh (contour kit, cold copy)",
+        "script_id": "cold-read_contour",
+        "parameters": {
+          "expected_receipt": "9e45b168282a9b97ccb5797373bff97230200348ebbce0321307c6f62735c462"
+        },
+        "environment": {
+          "seat": "pve1",
+          "arch": "x86-64",
+          "python": "3.13.5"
+        },
+        "timestamp": "2026-12-03T17:42:10Z"
+      }
+    ],
+    "edges": [
+      {
+        "type": "derived_from",
+        "source_id": "receipt-read_contour",
+        "target_id": "src-read_contour",
+        "activity_id": "run-read_contour"
+      },
+      {
+        "type": "generated",
+        "source_id": "run-read_contour",
+        "target_id": "receipt-read_contour"
+      },
+      {
+        "type": "used",
+        "source_id": "run-read_contour",
+        "target_id": "cold-read_contour"
+      },
+      {
+        "type": "used",
+        "source_id": "run-read_contour",
+        "target_id": "src-read_contour"
+      }
+    ],
+    "trace_steps": [
+      {
+        "step_number": 1,
+        "activity_id": "run-read_contour",
+        "inputs": [
+          "cold-read_contour",
+          "src-read_contour"
+        ],
+        "outputs": [
+          "receipt-read_contour"
+        ]
+      }
+    ]
+  },
+  "portable_crosscheck": {
+    "protocol": "lineage-receipt-1.0",
+    "receipt_id": "rec-e3443016cc43e5abc46101f4ec0b9b83",
+    "lineage_digest": "7a56c0d8aa18ee2e76f129a3c6c8dbc1f1383b3681c5f5b89723ce56a615e27f",
+    "receipt_digest": "e3443016cc43e5abc46101f4ec0b9b83f91654a8dec9818df28dc9efd475d9b0",
+    "content_digest": "7a56c0d8aa18ee2e76f129a3c6c8dbc1f1383b3681c5f5b89723ce56a615e27f",
+    "timestamp": "2026-12-03T17:56:48Z",
+    "target_id": "receipt-portable_crosscheck",
+    "verification_status": "intact",
+    "topology_status": "valid_dag",
+    "content_verification": "fully_verified",
+    "root_ancestors": [
+      "cold-portable_crosscheck",
+      "src-portable_crosscheck"
+    ],
+    "entities": [
+      {
+        "id": "cold-portable_crosscheck",
+        "type": "code_file",
+        "sha256": "8d5d21b1a09bef5e2a56007d8cca60ef3a1868431639dde9c146ed9e6537dd49",
+        "locator": "root/workspace/drop/rfc143379-20261125-reply-stage/LAB-RUN-20261203-REV/work/pik/probes/read-restore-cycle-probe.py"
+      },
+      {
+        "id": "receipt-portable_crosscheck",
+        "type": "statistic_artifact",
+        "sha256": "edd6090c142c0838256e23f96e12dddbcf252e4a0161b8689e6673d69d805d94",
+        "locator": "root/workspace/drop/rfc143379-20261125-reply-stage/LAB-RUN-20261203-REV/work/pik-console.txt",
+        "metadata": {
+          "receipt_sha256": "9e45b168282a9b97ccb5797373bff97230200348ebbce0321307c6f62735c462"
+        }
+      },
+      {
+        "id": "src-portable_crosscheck",
+        "type": "code_file",
+        "sha256": "8d5d21b1a09bef5e2a56007d8cca60ef3a1868431639dde9c146ed9e6537dd49",
+        "locator": "root/workspace/repos/portable-instrument-kit/probes/read-restore-cycle-probe.py"
+      }
+    ],
+    "activities": [
+      {
+        "id": "run-portable_crosscheck",
+        "type": "computation_run",
+        "command": "sh kit/run-read-restore.sh (portable-instrument-kit, cold copy)",
+        "script_id": "cold-portable_crosscheck",
+        "parameters": {
+          "expected_receipt": "9e45b168282a9b97ccb5797373bff97230200348ebbce0321307c6f62735c462"
+        },
+        "environment": {
+          "seat": "pve1",
+          "arch": "x86-64",
+          "python": "3.13.5"
+        },
+        "timestamp": "2026-12-03T17:42:10Z"
+      }
+    ],
+    "edges": [
+      {
+        "type": "derived_from",
+        "source_id": "receipt-portable_crosscheck",
+        "target_id": "src-portable_crosscheck",
+        "activity_id": "run-portable_crosscheck"
+      },
+      {
+        "type": "generated",
+        "source_id": "run-portable_crosscheck",
+        "target_id": "receipt-portable_crosscheck"
+      },
+      {
+        "type": "used",
+        "source_id": "run-portable_crosscheck",
+        "target_id": "cold-portable_crosscheck"
+      },
+      {
+        "type": "used",
+        "source_id": "run-portable_crosscheck",
+        "target_id": "src-portable_crosscheck"
+      }
+    ],
+    "trace_steps": [
+      {
+        "step_number": 1,
+        "activity_id": "run-portable_crosscheck",
+        "inputs": [
+          "cold-portable_crosscheck",
+          "src-portable_crosscheck"
+        ],
+        "outputs": [
+          "receipt-portable_crosscheck"
+        ]
+      }
+    ]
+  },
+  "sealed_rerun": {
+    "protocol": "lineage-receipt-1.0",
+    "receipt_id": "rec-9741583210421b35f5868d2324e09900",
+    "lineage_digest": "e00f10db2a9c3db09381bb5aa64f03a80fd4fcb4835b5d8d5be55b7cc4a3c90a",
+    "receipt_digest": "9741583210421b35f5868d2324e099003f99fb02d500c7b610f4ce9194172e20",
+    "content_digest": "e00f10db2a9c3db09381bb5aa64f03a80fd4fcb4835b5d8d5be55b7cc4a3c90a",
+    "timestamp": "2026-12-03T17:56:48Z",
+    "target_id": "receipt-sealed_rerun",
+    "verification_status": "intact",
+    "topology_status": "valid_dag",
+    "content_verification": "fully_verified",
+    "root_ancestors": [
+      "cold-sealed_rerun",
+      "src-sealed_rerun"
+    ],
+    "entities": [
+      {
+        "id": "cold-sealed_rerun",
+        "type": "code_file",
+        "sha256": "4f37a9f5c3bd13ae4459ff28240d41c8bc5b64c7617be455986f72068e6375ec",
+        "locator": "root/workspace/drop/rfc143379-20261125-reply-stage/LAB-RUN-20261203-REV/work/sealed/mine.py"
+      },
+      {
+        "id": "receipt-sealed_rerun",
+        "type": "statistic_artifact",
+        "sha256": "233b453e33aea5ed354f1999cf71409a4de2c572b26d9012f3b265d4cae65392",
+        "locator": "root/workspace/drop/rfc143379-20261125-reply-stage/LAB-RUN-20261203-REV/sealed/mining-report.json",
+        "metadata": {
+          "receipt_sha256": "233b453e33aea5ed354f1999cf71409a4de2c572b26d9012f3b265d4cae65392"
+        }
+      },
+      {
+        "id": "src-sealed_rerun",
+        "type": "code_file",
+        "sha256": "4f37a9f5c3bd13ae4459ff28240d41c8bc5b64c7617be455986f72068e6375ec",
+        "locator": "root/workspace/drop/rfc143379-20261125-reply-stage/SEALED-RERUN-20261203/mine.py"
+      }
+    ],
+    "activities": [
+      {
+        "id": "run-sealed_rerun",
+        "type": "computation_run",
+        "command": "python3 mine.py && python3 band.py && python3 refine.py (sealed scripts, cold copy)",
+        "script_id": "cold-sealed_rerun",
+        "parameters": {
+          "expected_receipt": "233b453e33aea5ed354f1999cf71409a4de2c572b26d9012f3b265d4cae65392"
+        },
+        "environment": {
+          "seat": "pve1",
+          "arch": "x86-64",
+          "python": "3.13.5"
+        },
+        "timestamp": "2026-12-03T17:42:10Z"
+      }
+    ],
+    "edges": [
+      {
+        "type": "derived_from",
+        "source_id": "receipt-sealed_rerun",
+        "target_id": "src-sealed_rerun",
+        "activity_id": "run-sealed_rerun"
+      },
+      {
+        "type": "generated",
+        "source_id": "run-sealed_rerun",
+        "target_id": "receipt-sealed_rerun"
+      },
+      {
+        "type": "used",
+        "source_id": "run-sealed_rerun",
+        "target_id": "cold-sealed_rerun"
+      },
+      {
+        "type": "used",
+        "source_id": "run-sealed_rerun",
+        "target_id": "src-sealed_rerun"
+      }
+    ],
+    "trace_steps": [
+      {
+        "step_number": 1,
+        "activity_id": "run-sealed_rerun",
+        "inputs": [
+          "cold-sealed_rerun",
+          "src-sealed_rerun"
+        ],
+        "outputs": [
+          "receipt-sealed_rerun"
+        ]
+      }
+    ]
+  }
+}

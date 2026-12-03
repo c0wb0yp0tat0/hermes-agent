@@ -1,0 +1,136 @@
+{
+  "protocol": "decision-ledger-1.0",
+  "ledger_id": "lab-20261203",
+  "ledger_digest": "30e98237968c4b54ea7e426112a7307fc49eea94562a6e33117d8606fe4cda7e",
+  "verification_digest": "7074d868c800bcc9350b2cdc1155d196e9da10304a2631ccc43f39f78e74fc95",
+  "verification_manifest": {
+    "rec-195bd661d240007439ebbdd0c852467f": "fa6efb87d12f9ce8ba8d7f8e3187eec3c2dcd88e33310dc288ec5fcb5de2d305",
+    "rec-552a6864dcfc30eeaed06e8299d48c2f": "09327f11cffe506e7500ba2ea17685d3c336aaeab4b9d26d4e106ffca74aa00d",
+    "rec-5bf1846b906fb1961c59d18ee13866a5": "ae5acfcfdce34c9c2c0a3ad15e6f96a4c3633e985d5ec9f0c92a6dfe80a25159",
+    "rec-7b66e37b6cc64281b0d59d162e5df2f0": "44c33ee097a1ca1b3022164de9486eba650d448d8b809c94fd62a166086ff2c6",
+    "rec-9144a16c2591ea08dface43fb1971a95": "27696ccea4fb38e3d79fba966b937ea8eac402113ec401c67409b2a171180385",
+    "rec-9741583210421b35f5868d2324e09900": "bee3b55cf4a9f957cd651b890a02bb63de55d5c52d05221cc50b77806f75addb",
+    "rec-e3443016cc43e5abc46101f4ec0b9b83": "d414f61e18089c712c8e7c858b0c0af3ca640ce3d08e734b6c98c41fe2c2b0f2"
+  },
+  "decisions": [
+    {
+      "id": "d-chip-pending",
+      "title": "N1/N3/N4 on PocketCHIP at .203 remain pending; no current-seat ladder advance",
+      "normalized_title": "N1/N3/N4 on PocketCHIP at .203 remain pending; no current-seat ladder advance",
+      "entry_kind": "decision",
+      "decision_digest": "4e0a89fa97eaeac79ed1191d3c1d4d3b825fb7cbc967b3440e4cc72acf10d086",
+      "decision_action": "explore",
+      "decision_type": "explore"
+    },
+    {
+      "id": "d-f2-scope",
+      "title": "F2 synthetic-grid versus real-trace scoping remains open; the sealed one-trace pass is not a field claim",
+      "normalized_title": "F2 synthetic-grid versus real-trace scoping remains open; the sealed one-trace pass is not a field claim",
+      "entry_kind": "decision",
+      "decision_digest": "a5d0a9cf4f56bac5263715103ad5027da68f7fcbb1bf348c8a169fe45d2f7ef6",
+      "decision_action": "explore",
+      "decision_type": "explore"
+    },
+    {
+      "id": "d-gate-fail",
+      "title": "Fixed synthetic gate remains FAIL at K=10 on pve1 (f4b47c10); no gate clearance claimed",
+      "normalized_title": "Fixed synthetic gate remains FAIL at K=10 on pve1 (f4b47c10); no gate clearance claimed",
+      "entry_kind": "negative_result",
+      "decision_digest": "3c3231ebabd65c925accbb6061de8d818c788783dcbed217fddfb623531fc99a",
+      "decision_type": "negative_result",
+      "locator": "work/gate-console.txt"
+    },
+    {
+      "id": "d-lab-run",
+      "title": "Run the pre-registered cold lab plan on pve1, offline, fresh copies only",
+      "normalized_title": "Run the pre-registered cold lab plan on pve1, offline, fresh copies only",
+      "entry_kind": "decision",
+      "decision_digest": "6674ac0fda247f53e1ccfacd6d89e2e18e9e3d4e78245597b6e6b2c898fca83c",
+      "decision_action": "explore",
+      "decision_type": "explore"
+    },
+    {
+      "id": "d-read-adopt",
+      "title": "Adopt today's cold-run receipts as the current pve1 instrument baseline",
+      "normalized_title": "Adopt today's cold-run receipts as the current pve1 instrument baseline",
+      "entry_kind": "decision",
+      "decision_digest": "fb7fda5a3b163fa1ed532594bccfdc9c40ee5f05567c48d7c03dad0595f91886",
+      "decision_action": "commit",
+      "decision_type": "commit",
+      "locator": "work/contour-console.txt"
+    },
+    {
+      "id": "d-room-turn",
+      "title": "Feed the next room turn with these receipts; no public post without the pair's word",
+      "normalized_title": "Feed the next room turn with these receipts; no public post without the pair's word",
+      "entry_kind": "decision",
+      "decision_digest": "ee5bf4668eab3e60393dd80155cad734ce9dfde57cf91ebb3ca15c3d69590d4d",
+      "decision_action": "commit",
+      "decision_type": "commit"
+    },
+    {
+      "id": "d-sealed-scope",
+      "title": "Cite the K=60 letter pass as one real trace only; the protocol bar stays unmet",
+      "normalized_title": "Cite the K=60 letter pass as one real trace only; the protocol bar stays unmet",
+      "entry_kind": "decision",
+      "decision_digest": "05ebee3a758a2474bff35cf9552fdff5815e765b62c3863193d825e5454dbf85",
+      "decision_action": "commit",
+      "decision_type": "commit",
+      "locator": "sealed/mining-report.json"
+    }
+  ],
+  "bases": [
+    {
+      "decision_id": "d-chip-pending",
+      "basis_kind": "decision",
+      "basis_id": "d-lab-run"
+    },
+    {
+      "decision_id": "d-f2-scope",
+      "basis_kind": "decision",
+      "basis_id": "d-sealed-scope"
+    },
+    {
+      "decision_id": "d-gate-fail",
+      "basis_kind": "decision",
+      "basis_id": "d-lab-run",
+      "receipt_ref": {
+        "kind": "lineage",
+        "schema_version": "lineage-receipt-1.0",
+        "receipt_id": "rec-7b66e37b6cc64281b0d59d162e5df2f0",
+        "receipt_digest": "7b66e37b6cc64281b0d59d162e5df2f0437d091caa6bbb959bc3390b894eac13"
+      }
+    },
+    {
+      "decision_id": "d-read-adopt",
+      "basis_kind": "decision",
+      "basis_id": "d-lab-run",
+      "receipt_ref": {
+        "kind": "lineage",
+        "schema_version": "lineage-receipt-1.0",
+        "receipt_id": "rec-9144a16c2591ea08dface43fb1971a95",
+        "receipt_digest": "9144a16c2591ea08dface43fb1971a952b527e33f5bd2aa4a2994dc6d0ace7e5"
+      }
+    },
+    {
+      "decision_id": "d-room-turn",
+      "basis_kind": "decision",
+      "basis_id": "d-read-adopt"
+    },
+    {
+      "decision_id": "d-sealed-scope",
+      "basis_kind": "decision",
+      "basis_id": "d-lab-run",
+      "receipt_ref": {
+        "kind": "lineage",
+        "schema_version": "lineage-receipt-1.0",
+        "receipt_id": "rec-9741583210421b35f5868d2324e09900",
+        "receipt_digest": "9741583210421b35f5868d2324e099003f99fb02d500c7b610f4ce9194172e20"
+      }
+    }
+  ],
+  "forks": [],
+  "state_events": [],
+  "corrections": [],
+  "uncertainties": []
+}

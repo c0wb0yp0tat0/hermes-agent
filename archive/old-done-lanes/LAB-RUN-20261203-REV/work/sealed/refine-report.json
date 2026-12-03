@@ -1,0 +1,388 @@
+{
+  "rho_named": {
+    "label": "named read/session_search/memory",
+    "n_demands": 160,
+    "n_windows": 357,
+    "mean_per_window": 0.4482,
+    "max_per_window": 17,
+    "n_nonzero_windows": 73,
+    "rho_A_burst_vs_quiet": null,
+    "rho_B_topquartile_vs_rest": null,
+    "rho_C_count>=2_vs_count==1": 4.346,
+    "gaps_fano": 979.757,
+    "gaps_cv": 3.306,
+    "gaps_median": 10,
+    "gaps_mean": 89.642,
+    "gaps_max": 3416
+  },
+  "rho_all": {
+    "label": "all retrieval",
+    "n_demands": 226,
+    "n_windows": 357,
+    "mean_per_window": 0.6331,
+    "max_per_window": 15,
+    "n_nonzero_windows": 97,
+    "rho_A_burst_vs_quiet": 3.932,
+    "rho_B_topquartile_vs_rest": 82.056,
+    "rho_C_count>=2_vs_count==1": 3.932,
+    "gaps_fano": 918.178,
+    "gaps_cv": 3.806,
+    "gaps_median": 9,
+    "gaps_mean": 63.378,
+    "gaps_max": 3416
+  },
+  "window_reread_stats": [
+    {
+      "window": 0,
+      "n_messages": 626,
+      "n_retrieval": 74,
+      "retrieval_per_100_messages": 11.821,
+      "reread_cross_compaction": 0,
+      "reread_within_window": 6,
+      "distinct_items": 68
+    },
+    {
+      "window": 1,
+      "n_messages": 616,
+      "n_retrieval": 34,
+      "retrieval_per_100_messages": 5.519,
+      "reread_cross_compaction": 19,
+      "reread_within_window": 5,
+      "distinct_items": 29
+    },
+    {
+      "window": 2,
+      "n_messages": 636,
+      "n_retrieval": 22,
+      "retrieval_per_100_messages": 3.459,
+      "reread_cross_compaction": 9,
+      "reread_within_window": 6,
+      "distinct_items": 16
+    },
+    {
+      "window": 3,
+      "n_messages": 1024,
+      "n_retrieval": 29,
+      "retrieval_per_100_messages": 2.832,
+      "reread_cross_compaction": 9,
+      "reread_within_window": 8,
+      "distinct_items": 21
+    },
+    {
+      "window": 4,
+      "n_messages": 980,
+      "n_retrieval": 18,
+      "retrieval_per_100_messages": 1.837,
+      "reread_cross_compaction": 8,
+      "reread_within_window": 2,
+      "distinct_items": 16
+    },
+    {
+      "window": 5,
+      "n_messages": 1268,
+      "n_retrieval": 18,
+      "retrieval_per_100_messages": 1.42,
+      "reread_cross_compaction": 9,
+      "reread_within_window": 4,
+      "distinct_items": 14
+    },
+    {
+      "window": 6,
+      "n_messages": 2106,
+      "n_retrieval": 31,
+      "retrieval_per_100_messages": 1.472,
+      "reread_cross_compaction": 8,
+      "reread_within_window": 11,
+      "distinct_items": 20
+    }
+  ],
+  "boundary_effect": [
+    {
+      "boundary_id": 426933,
+      "before_calls": 10,
+      "after_calls": 20,
+      "before_msgs": 132,
+      "after_msgs": 200,
+      "before_density_per100": 7.576,
+      "after_density_per100": 10.0,
+      "after_rereads_from_before": 11
+    },
+    {
+      "boundary_id": 428174,
+      "before_calls": 1,
+      "after_calls": 9,
+      "before_msgs": 88,
+      "after_msgs": 182,
+      "before_density_per100": 1.136,
+      "after_density_per100": 4.945,
+      "after_rereads_from_before": 0
+    },
+    {
+      "boundary_id": 432665,
+      "before_calls": 2,
+      "after_calls": 2,
+      "before_msgs": 79,
+      "after_msgs": 111,
+      "before_density_per100": 2.532,
+      "after_density_per100": 1.802,
+      "after_rereads_from_before": 2
+    },
+    {
+      "boundary_id": 434558,
+      "before_calls": 1,
+      "after_calls": 1,
+      "before_msgs": 20,
+      "after_msgs": 109,
+      "before_density_per100": 5.0,
+      "after_density_per100": 0.917,
+      "after_rereads_from_before": 1
+    },
+    {
+      "boundary_id": 436302,
+      "before_calls": 0,
+      "after_calls": 3,
+      "before_msgs": 83,
+      "after_msgs": 157,
+      "before_density_per100": 0.0,
+      "after_density_per100": 1.911,
+      "after_rereads_from_before": 0
+    },
+    {
+      "boundary_id": 438295,
+      "before_calls": 0,
+      "after_calls": 0,
+      "before_msgs": 149,
+      "after_msgs": 192,
+      "before_density_per100": 0.0,
+      "after_density_per100": 0.0,
+      "after_rereads_from_before": 0
+    }
+  ],
+  "memory_op_denominator": {
+    "n_memory_tool_calls": 15,
+    "total_ops_record_builtin_memory_call": 60,
+    "op_action_counts": {
+      "patch": 46,
+      "add": 12,
+      "remove": 2
+    },
+    "per_call": [
+      {
+        "id": 427661,
+        "n_ops": 1,
+        "actions": [
+          "patch"
+        ]
+      },
+      {
+        "id": 433257,
+        "n_ops": 8,
+        "actions": [
+          "patch",
+          "patch",
+          "patch",
+          "patch",
+          "patch",
+          "patch",
+          "add",
+          "add"
+        ]
+      },
+      {
+        "id": 433259,
+        "n_ops": 8,
+        "actions": [
+          "patch",
+          "patch",
+          "patch",
+          "patch",
+          "patch",
+          "patch",
+          "add",
+          "add"
+        ]
+      },
+      {
+        "id": 433261,
+        "n_ops": 8,
+        "actions": [
+          "patch",
+          "patch",
+          "patch",
+          "patch",
+          "patch",
+          "patch",
+          "add",
+          "add"
+        ]
+      },
+      {
+        "id": 433263,
+        "n_ops": 4,
+        "actions": [
+          "patch",
+          "patch",
+          "patch",
+          "add"
+        ]
+      },
+      {
+        "id": 437639,
+        "n_ops": 4,
+        "actions": [
+          "patch",
+          "patch",
+          "patch",
+          "add"
+        ]
+      },
+      {
+        "id": 437643,
+        "n_ops": 6,
+        "actions": [
+          "patch",
+          "patch",
+          "patch",
+          "patch",
+          "remove",
+          "add"
+        ]
+      },
+      {
+        "id": 437645,
+        "n_ops": 7,
+        "actions": [
+          "patch",
+          "patch",
+          "patch",
+          "patch",
+          "patch",
+          "remove",
+          "add"
+        ]
+      },
+      {
+        "id": 438036,
+        "n_ops": 1,
+        "actions": [
+          "patch"
+        ]
+      },
+      {
+        "id": 438041,
+        "n_ops": 2,
+        "actions": [
+          "patch",
+          "patch"
+        ]
+      },
+      {
+        "id": 439004,
+        "n_ops": 1,
+        "actions": [
+          "patch"
+        ]
+      },
+      {
+        "id": 439006,
+        "n_ops": 2,
+        "actions": [
+          "patch",
+          "patch"
+        ]
+      },
+      {
+        "id": 439008,
+        "n_ops": 2,
+        "actions": [
+          "patch",
+          "patch"
+        ]
+      },
+      {
+        "id": 440472,
+        "n_ops": 2,
+        "actions": [
+          "patch",
+          "add"
+        ]
+      },
+      {
+        "id": 440474,
+        "n_ops": 4,
+        "actions": [
+          "patch",
+          "patch",
+          "patch",
+          "add"
+        ]
+      }
+    ]
+  },
+  "alt_session_evidence": [
+    {
+      "id": "20261020_153038_5b8a5f48",
+      "message_rows": 7987,
+      "message_count": 783,
+      "tool_call_count": 160,
+      "api_call_count": 3282,
+      "input_tokens": 44953553,
+      "cache_read_tokens": 1013856799,
+      "compression_failure_error": null,
+      "compaction_handoff_rows": 27,
+      "compaction_handoff_bytes": 885802,
+      "read_file": 66,
+      "session_search": 18,
+      "memory": 46,
+      "context_loss_marker_rows": 0
+    },
+    {
+      "id": "20261130_100532_bac197d6",
+      "message_rows": 3425,
+      "message_count": 1481,
+      "tool_call_count": 564,
+      "api_call_count": 1467,
+      "input_tokens": 12891931,
+      "cache_read_tokens": 803821568,
+      "compression_failure_error": "Context compression summary was truncated (finish_reason=length): generation hit the output token cap and the summary is incomplete (provider=nous model=deepseek/deepseek-v4-flash-0731)",
+      "compaction_handoff_rows": 2,
+      "compaction_handoff_bytes": 111306,
+      "read_file": 78,
+      "session_search": 14,
+      "memory": 5,
+      "context_loss_marker_rows": 2
+    },
+    {
+      "id": "20261025_000143_0921db62",
+      "message_rows": 4862,
+      "message_count": 3127,
+      "tool_call_count": 775,
+      "api_call_count": 2068,
+      "input_tokens": 38540493,
+      "cache_read_tokens": 1022817655,
+      "compression_failure_error": "Context compression summary was truncated (finish_reason=length): generation hit the output token cap and the summary is incomplete (provider=nous model=deepseek/deepseek-v4-flash-0731)",
+      "compaction_handoff_rows": 5,
+      "compaction_handoff_bytes": 259140,
+      "read_file": 103,
+      "session_search": 0,
+      "memory": 47,
+      "context_loss_marker_rows": 0
+    },
+    {
+      "id": "20261111_071203_9355b452",
+      "message_rows": 4136,
+      "message_count": 2433,
+      "tool_call_count": 723,
+      "api_call_count": 1656,
+      "input_tokens": 15380301,
+      "cache_read_tokens": 799022408,
+      "compression_failure_error": "Context compression summary was truncated (finish_reason=length): generation hit the output token cap and the summary is incomplete (provider=nous model=deepseek/deepseek-v4-flash-0731)",
+      "compaction_handoff_rows": 2,
+      "compaction_handoff_bytes": 114841,
+      "read_file": 51,
+      "session_search": 3,
+      "memory": 12,
+      "context_loss_marker_rows": 1
+    }
+  ]
+}

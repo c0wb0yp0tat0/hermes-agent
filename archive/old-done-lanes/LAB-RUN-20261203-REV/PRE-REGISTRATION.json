@@ -1,0 +1,296 @@
+{
+  "run": "LAB-RUN-20261203-REV",
+  "plan": "LAB-TEST-PLAN-20261203-REV.md",
+  "revision": "Rev 2026-12-03 \u2014 amended from the original plan per the operator; the original's nuance is preserved.",
+  "sealed_utc": "2026-12-03T17:40:07Z",
+  "day_frame": "ONE bench day, TWO seats (pve1 and uConsole R01). No first/second sequencing in the reply.",
+  "offline_note": "offline from fresh copies; no remote probe; no public write",
+  "operator_feedback": "WASI legs added per xngg1021 issuecomment-7381137630 (Axiomatic Design reply, verified via gh api 2026-12-03): the zero-runtime-import core (DP1-DP3 pure stdlib, plain dicts/strings across the line) is why cold-run and WASI/handheld checks exercise the exact production bytes standalone.",
+  "seats": {
+    "pve1": {
+      "status": "MEASURED TODAY",
+      "host": "pve",
+      "os": "Linux 7.0.14-16-pve",
+      "arch": "x86_64",
+      "python": "3.13.5",
+      "runs_today": true,
+      "wasi_runtimes": [
+        "wasmedge 0.14.1",
+        "node v22.23.2 built-in WASI",
+        "wasm3 static x86-64-v2 b366f9c0\u2026"
+      ]
+    },
+    "uConsole R01": {
+      "status": "MEASURED TODAY",
+      "address": "cpi@192.168.1.202",
+      "host": "uConsole-R01",
+      "os": "Linux 5.4.61+; Ubuntu 22.04.5 LTS",
+      "arch": "riscv64",
+      "python": "3.10.12",
+      "runs_today": true,
+      "reachability": "ping 3/3, SSH OK before any run; pinned store from seat ~/h-rig; byobu; UTC stamps",
+      "wasi_runtimes": [
+        "wasm3 static riscv64 cb66b88e\u2026"
+      ],
+      "wasi_unavailable": [
+        "WasmEdge: no riscv64 build",
+        "Node: absent"
+      ]
+    },
+    "PocketCHIP": {
+      "status": "PENDING",
+      "address": "192.168.1.203 (moved from .243)",
+      "pending": [
+        "N1 battery",
+        "N3 gate third contour",
+        "N4 pilot envelope"
+      ],
+      "note": "no command issued; prior .243 receipts stay historical"
+    },
+    "fleet": {
+      "status": "DOCUMENTED \u2014 NOT RE-RUN TODAY",
+      "seats": 9,
+      "runtimes": [
+        "WasmEdge",
+        "wasm3",
+        "Node built-in WASI"
+      ],
+      "seat_runs": 27,
+      "failures": 0,
+      "runs": [
+        "46254741793",
+        "46254791765",
+        "46254797965"
+      ],
+      "evidence": "portable-instrument-kit/EVIDENCE.md"
+    }
+  },
+  "kit_manifest": {
+    "path": "LAB-RUN-20261203-REV/KIT-MANIFEST.sha256",
+    "sha256": "866953dbe6a220857b8fc6b7bff6d8b17700f12c66a2992ac5b65754a8fe7c21",
+    "files": 364,
+    "note": "paths are relative to the reply-stage dir; the two /root/workspace/repos entries are absolute"
+  },
+  "expected": {
+    "gate": {
+      "sweep_sha256": "f4b47c106a75d534ae0d8a4290e42474c4f620ae438dffaa82d4c56b6611c050",
+      "verdict": "FAIL",
+      "rows": 13200,
+      "min_margins_pp": {
+        "4x": -25.0,
+        "5x": -20.0,
+        "6x": -16.6667,
+        "7x": -14.2857,
+        "8x": -12.5
+      },
+      "seats": [
+        "pve1",
+        "uConsole R01"
+      ]
+    },
+    "pilot": {
+      "receipt_sha256": "3ff6aee45b16d45b6d8db1084381c6447f549fd01ab72da11c4aedcb5071fba9",
+      "envelope": "GREEN-GREEN-GREEN-RED",
+      "seats": [
+        "pve1",
+        "uConsole R01"
+      ]
+    },
+    "readkit": {
+      "receipt_sha256": "3ff6aee45b16d45b6d8db1084381c6447f549fd01ab72da11c4aedcb5071fba9",
+      "note": "separate filing; same expected bytes as pilot",
+      "seats": [
+        "pve1",
+        "uConsole R01"
+      ]
+    },
+    "entrypoint": {
+      "receipt_sha256": "51b4a711cd7e30a35d8fe9024497b6029abd0f8ae2a6f7ae823c5fc0409c6c3c",
+      "result": "ALL PASS",
+      "store_sha256": "a43818a689e3f48e2b42ae784e309aa5ce324e662a5a93f5a894c8ac7f43d9f5",
+      "seats": [
+        "pve1",
+        "uConsole R01"
+      ]
+    },
+    "contour": {
+      "instrument_sha256": "9e45b168282a9b97ccb5797373bff97230200348ebbce0321307c6f62735c462",
+      "comparator_sha256": "4fa0d60ad81ef84e46cde5e121437f2ddfe0339c42a3df9ef884d82490057131",
+      "result": "ALL PASS",
+      "misses": 0,
+      "cold_detail_resolution": 1.0,
+      "seats": [
+        "pve1",
+        "uConsole R01"
+      ]
+    },
+    "portable_kit": {
+      "instrument_sha256": "9e45b168282a9b97ccb5797373bff97230200348ebbce0321307c6f62735c462",
+      "comparator_sha256": "4fa0d60ad81ef84e46cde5e121437f2ddfe0339c42a3df9ef884d82490057131",
+      "result": "ALL PASS",
+      "seats": [
+        "pve1",
+        "uConsole R01"
+      ]
+    },
+    "falsifier": {
+      "mutant_sha256": "f4ddc1b24111971f0693b6b2cc633baf36c4c5847f9c358bdb8435c8c2d5a66f",
+      "probe_sha256": "954f07d3acc263e1ff3445714bb983bae828904d850fd2b83d1da8cb7a79fb04",
+      "result": "FINDING",
+      "stale_reads": 50,
+      "phantom_reads": 0,
+      "exit": 1,
+      "note": "stale-read mutant of load_from_disk; the instrument must fail",
+      "seats": [
+        "pve1",
+        "uConsole R01"
+      ]
+    },
+    "sealed_rerun": {
+      "mining-report.json": "233b453e33aea5ed354f1999cf71409a4de2c572b26d9012f3b265d4cae65392",
+      "band-report.json": "2e243de42d1b7ab8057f77c00cd432f1d270ce6e900ce98f674ba45353c5ea41",
+      "refine-report.json": "7bbf9eae2029767e2411cc215500be8b9e0a3b576311d631b65ebf17ce70fdb7",
+      "compare": "byte-identical to SEALED-RERUN-20261203",
+      "seat": "pve1"
+    }
+  },
+  "wasi": {
+    "principle": "zero-runtime-import core: DP1-DP3 pure stdlib, plain dicts/strings across the line; cold-run and WASI/handheld checks exercise the exact production bytes standalone (xngg issuecomment-7381137630)",
+    "transport_order": [
+      "WasmEdge bundle",
+      "Node built-in WASI",
+      "static wasm3 build",
+      "compile-from-source"
+    ],
+    "modules": {
+      "scorer.wasm": "6788b9f5d7bcebd160ddd701a9285147f2b1bd1c0f33e315f486d9ab21ed3887",
+      "hello.wasm": "da6de275a217dee7efb769471a04c69a08953113220349f8b0c50094ee221170"
+    },
+    "runtime_sha256": {
+      "wasm3-x86-64-v2": "b366f9c0b8837c11acb0377405683a2632fdf9aea2024759aec3c15329cc98ca",
+      "wasm3-riscv64": "cb66b88e29c6ed33da43f11f9d180d3fa76a62a8449799128afc0a1230a9677e",
+      "wasmedge": "11a3cb8014bb6a7850b9ccb83d37317ac95e432dca5093dee728a78284b4a12d",
+      "wasirun-node": "fcc1d44ade6915550ad321c4020d0a4448ebd1c63208f97fad30f3bf19260c81"
+    },
+    "positive_control": {
+      "module": "hello.wasm",
+      "expected_stdout": "wasi-ok"
+    },
+    "case_table": {
+      "cases": 7,
+      "failures": 0,
+      "result": "RESULT: CASE-TABLE-PASS"
+    },
+    "transcript_xcheck": {
+      "files": [
+        "ice-llama-relabelled.jsonl",
+        "ice-meta-llama_llama-3.3-70b-instruct.jsonl",
+        "ice-solar-relabelled.jsonl",
+        "ice-upstage_solar-mini-4-5.jsonl"
+      ],
+      "rows_per_file": 126,
+      "agree": 126,
+      "disagree": 0,
+      "unscored": 0,
+      "agreement": 1.0,
+      "result": "RESULT: RUNTIME-INVARIANT"
+    },
+    "artifacts_absent": {
+      "kits": [
+        "GATE-KIT-20261130",
+        "PILOT-KIT-PHASE1",
+        "READ-RESTORE-CONTOUR-20261130",
+        "plain read kit"
+      ],
+      "finding": "no .wasm module and no WASI runner; not run under WASI; CPython receipts are filed instead",
+      "note": "the read-restore-two-way-door/wasi module is the enforcement scorer; the read-restore probe itself is pure-stdlib Python and runs cold on the seat"
+    },
+    "receipt_fields": [
+      "seat",
+      "module",
+      "module_sha256",
+      "runtime",
+      "runtime_sha256/version",
+      "case_table",
+      "transcripts",
+      "result",
+      "UTC"
+    ]
+  },
+  "seats_pending": {
+    "PocketCHIP": {
+      "address": "192.168.1.203 (moved from .243)",
+      "pending": [
+        "N1 battery",
+        "N3 gate third contour",
+        "N4 pilot envelope"
+      ],
+      "note": "no command issued; prior .243 receipts stay historical"
+    },
+    "k_recency_gate_kit": {
+      "path": "/root/workspace/repos/k-recency-gate-kit",
+      "status": "ABSENT on this host",
+      "note": "staged GATE-KIT-20261130 is the instrument; no claim about a repo that is not present"
+    }
+  },
+  "seat_truth": "A cell moves only on bytes measured on that seat today. The fleet row is a documented record, not a seat measurement. Reproductions are integrity checks, not independent measurements.",
+  "law_rungs_expected": {
+    "privacy_and_non_surveillance": 3,
+    "notice_and_lawful_basis": 2,
+    "data_minimisation": 3,
+    "consent_and_accountability": 2,
+    "human_oversight_and_right_to_explanation": 3,
+    "security_and_retention": 2,
+    "transparency_and_provenance": 3,
+    "purpose_limitation": 2,
+    "fairness_non_discrimination_redress": 2
+  },
+  "law_legs_expected": {
+    "E1 sealed I2b / F2 mechanics": 3,
+    "gate/pilot/read instruments on both measured seats": 3,
+    "WASI transport legs": 3,
+    "N1/N3/N4 current PocketCHIP seat": "UNASSESSED (prior 3 at .243 only)",
+    "N5/N8 uConsole phase-1 + WASI": "3 today; battery prior 3 only, not re-run",
+    "fleet": "on its own record, not assessed today",
+    "Reply batch": 2,
+    "Child RFC": 1
+  },
+  "law_posture": "COMPLETE NEUTRALITY in every public-facing text: the checker is never named, linked, or presented as a public framework; law rungs are INTERNAL ONLY (framework/law-rungs.md and law-rungs-console.txt), never in the room reply.",
+  "kernel_expected": {
+    "identity": "EXACT for every leg",
+    "lineage": "intact / valid_dag / fully_verified",
+    "ceg": "valid (8 claims)",
+    "decision_ledger": "valid (7 decisions)",
+    "contradiction": "K=10 real-trace claim carried as a first-class contradicted CEG row with needs_human:true"
+  },
+  "honesty": {
+    "no_new_claims": "these are reproductions on two seats, not independent measurements",
+    "gate_verdict": "the FAIL is the honest standing; it is not relabelled",
+    "no_field_claim": "the gate kit is a fixed aged-literal synthetic schedule; the only real trace is one session",
+    "pending_seats": "PENDING is a standing, not a defect",
+    "fleet": "nine seats / three runtimes incl. WASI / 27 seat-runs / zero failures is the fleet's own record in EVIDENCE.md, not re-run today",
+    "divergence": "a divergence is a finding; never edit the expectation to match the result",
+    "process_language": "the word 'failure' is not used about our own process; the gate's FAIL verdict is the measurement"
+  },
+  "room_turn_rule": {
+    "frame": "one bench day, two seats (pve1 + uConsole); no first/second sequencing",
+    "fleet": "nine machines, three runtimes including WASI, 27 seat-runs zero failures, EVIDENCE.md, not re-run today",
+    "wasi": "name the WASI legs plainly as the verification path the room suggested: same module bytes under WasmEdge, Node built-in WASI and static wasm3 on pve1, static wasm3 on the uConsole; case table + 126-row cross-check; the zero-runtime-import core stated once as the shape we adopted",
+    "standing": "FAIL brought as the honest standing; the one real trace kept at its actual size; the gaps visible",
+    "posture": "complete neutrality; law-and-ethics never named or linked; internal rungs never in public text",
+    "format": "collapsible details sections; no staging markers; includes 'we are owners of this work, not owners of the room'; ends with 'Prepared with Hermes; reviewed by c0wb0yp0tat0.'",
+    "gate": "the pair's word is the only gate; staged is staged"
+  },
+  "composition": {
+    "offline": "offline; no public writes",
+    "stations": [
+      "offline kits + neg control",
+      "uConsole + fleet row",
+      "sealed rerun",
+      "law rungs internal-only",
+      "kernel CEG contradiction",
+      "WASI legs module+runtime+result"
+    ],
+    "verdict": "ALL RECEIPTS MATCH PRE-REGISTRATION"
+  }
+}

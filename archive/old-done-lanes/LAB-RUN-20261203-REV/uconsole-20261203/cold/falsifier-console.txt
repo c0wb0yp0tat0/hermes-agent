@@ -1,0 +1,50 @@
+UTC_START 2026-12-03T17:51:15Z
+LEG falsifier
+CMD STORE_FILE=mutant-stale.py ALLOW_UNVERIFIED_STORE=1 CYCLES=50 contour probe
+STORE_SHA256: f4ddc1b24111971f0693b6b2cc633baf36c4c5847f9c358bdb8435c8c2d5a66f
+STORE_BINDING: unverified (ALLOW_UNVERIFIED_STORE=1)
+{
+  "bucket": 50,
+  "buckets": [
+    {
+      "from": 1,
+      "misses": 50,
+      "to": 50
+    }
+  ],
+  "cold_detail_resolution": 0.0,
+  "cold_details_survived": 0,
+  "cold_details_total": 20,
+  "concurrent": {
+    "final_converged": false,
+    "rollbacks": 0,
+    "writer_patches": 200
+  },
+  "cycles": 50,
+  "miss_rate": 1.0,
+  "miss_total": 50,
+  "null_arm": {
+    "reads": 20,
+    "stable": true
+  },
+  "oracle": {
+    "phantom_reads": 0,
+    "stale_reads": 50
+  },
+  "pressure": {
+    "add_refused": true,
+    "entries": 80,
+    "survivors": 0
+  },
+  "proper_time": {
+    "bits_rewritten": 1920,
+    "cycles": 50
+  },
+  "store": "6609dac"
+}
+RECEIPT_SHA256: 954f07d3acc263e1ff3445714bb983bae828904d850fd2b83d1da8cb7a79fb04
+SIDE-ENV-DATE (unhashed): /tmp/rr_fixture_i5jvliwu/SIDE-ENV-DATE.json
+CLOCK external_s=8.660179 bits_rewritten=1920 bits_per_s=221.704
+RESULT: FINDING
+UTC_END 2026-12-03T17:51:24Z
+EXIT 1

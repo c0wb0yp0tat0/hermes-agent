@@ -1,0 +1,8 @@
+Gist: https://gist.github.com/c0wb0yp0tat0/4bbaceb6164e9f621e4b4e653ca44151
+File: ROOM-TURN-REPLY-20261203.md
+Latest history version: 36baa8ff05e89e7ba87186ce3f18508ccbcc4d22
+Raw: https://gist.githubusercontent.com/c0wb0yp0tat0/4bbaceb6164e9f621e4b4e653ca44151/raw/ba6ad3dbf3d6cc53ab9c8b65bfa1d114051c46c8/ROOM-TURN-REPLY-20261203.md
+Fetched raw sha256: b634903c5581e75d19d63ff4deb0a8dba55195772617a61f8259483d43e87369
+Local sha256:        b634903c5581e75d19d63ff4deb0a8dba55195772617a61f8259483d43e87369
+Byte compare: IDENTICAL (14234 bytes)
+Previous history version fetched before rewrite: aec36fa0b050ba934c66c4538bf3e7707a534d8b (sha256 70321f30764bc0084a1153438aa9dee4e95c6ac7d1e638837e6b2528c405a52e)

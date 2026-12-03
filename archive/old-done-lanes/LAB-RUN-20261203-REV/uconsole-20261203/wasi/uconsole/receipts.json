@@ -1,0 +1,94 @@
+{
+  "seat": "uconsole",
+  "module_sha256": "6788b9f5d7bcebd160ddd701a9285147f2b1bd1c0f33e315f486d9ab21ed3887",
+  "hello_sha256": "da6de275a217dee7efb769471a04c69a08953113220349f8b0c50094ee221170",
+  "transport_order": "WasmEdge bundle -> Node built-in WASI -> static wasm3 -> source",
+  "receipts": [
+    {
+      "seat": "uconsole",
+      "module": "scorer.wasm",
+      "module_sha256": "6788b9f5d7bcebd160ddd701a9285147f2b1bd1c0f33e315f486d9ab21ed3887",
+      "positive_control": {
+        "module": "hello.wasm",
+        "module_sha256": "da6de275a217dee7efb769471a04c69a08953113220349f8b0c50094ee221170",
+        "stdout": "wasi-ok",
+        "ok": true
+      },
+      "runtime": "wasm3",
+      "runtime_path": "/home/cpi/lab-20261203-rev/LAB-RUN/wasm3-riscv64",
+      "runtime_sha256": "cb66b88e29c6ed33da43f11f9d180d3fa76a62a8449799128afc0a1230a9677e",
+      "runtime_version": "Wasm3 v0.9.2 on rv64imafdc",
+      "case_table": {
+        "report": {
+          "cases": 7,
+          "failures": 0,
+          "runtime": "wasm3-riscv64"
+        },
+        "result": true,
+        "ok": true
+      },
+      "transcript_xchecks": [
+        {
+          "file": "ice-llama-relabelled.jsonl",
+          "report": {
+            "items": 126,
+            "agree": 126,
+            "disagree": 0,
+            "unscored": 0,
+            "agreement": 1.0,
+            "wasm": "scorer.wasm",
+            "runtime": "wasm3-riscv64"
+          },
+          "result": true,
+          "ok": true
+        },
+        {
+          "file": "ice-meta-llama_llama-3.3-70b-instruct.jsonl",
+          "report": {
+            "items": 126,
+            "agree": 126,
+            "disagree": 0,
+            "unscored": 0,
+            "agreement": 1.0,
+            "wasm": "scorer.wasm",
+            "runtime": "wasm3-riscv64"
+          },
+          "result": true,
+          "ok": true
+        },
+        {
+          "file": "ice-solar-relabelled.jsonl",
+          "report": {
+            "items": 126,
+            "agree": 126,
+            "disagree": 0,
+            "unscored": 0,
+            "agreement": 1.0,
+            "wasm": "scorer.wasm",
+            "runtime": "wasm3-riscv64"
+          },
+          "result": true,
+          "ok": true
+        },
+        {
+          "file": "ice-upstage_solar-mini-4-5.jsonl",
+          "report": {
+            "items": 126,
+            "agree": 126,
+            "disagree": 0,
+            "unscored": 0,
+            "agreement": 1.0,
+            "wasm": "scorer.wasm",
+            "runtime": "wasm3-riscv64"
+          },
+          "result": true,
+          "ok": true
+        }
+      ],
+      "result": "WASI-LEG-PASS",
+      "utc": "2026-12-03T17:51:45Z"
+    }
+  ],
+  "all_ok": true,
+  "utc": "2026-12-03T17:51:45Z"
+}
