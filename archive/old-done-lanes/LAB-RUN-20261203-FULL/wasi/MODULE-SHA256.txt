@@ -1,0 +1,2 @@
+da6de275a217dee7efb769471a04c69a08953113220349f8b0c50094ee221170  /root/workspace/drop/rfc143379-20261125-reply-stage/LAB-RUN-20261203-FULL/work/wasi-kit/kit/wasm/hello.wasm
+6788b9f5d7bcebd160ddd701a9285147f2b1bd1c0f33e315f486d9ab21ed3887  /root/workspace/drop/rfc143379-20261125-reply-stage/LAB-RUN-20261203-FULL/work/wasi-kit/kit/wasm/scorer.wasm

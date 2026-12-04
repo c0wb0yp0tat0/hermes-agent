@@ -1,0 +1,292 @@
+﻿2026-12-03T19:12:42.8532360Z Current runner version: '2.338.2'
+2026-12-03T19:12:42.8535720Z Runner name: 'avrea-exe-01a23d5270fb7335bce9bbfa6ca45553'
+2026-12-03T19:12:42.8536180Z Runner group name: 'Default'
+2026-12-03T19:12:42.8536680Z Machine name: 'vrm-01a23d5274637d51ad5478ee992a5ad3'
+2026-12-03T19:12:42.8537990Z ##[group]GITHUB_TOKEN Permissions
+2026-12-03T19:12:42.8538990Z Contents: read
+2026-12-03T19:12:42.8539270Z Metadata: read
+2026-12-03T19:12:42.8539520Z ##[endgroup]
+2026-12-03T19:12:42.8540560Z Secret source: Actions
+2026-12-03T19:12:42.8541030Z Cache mode: write
+2026-12-03T19:12:42.8541380Z Prepare workflow directory
+2026-12-03T19:12:42.8695670Z Prepare all required actions
+2026-12-03T19:12:42.8717820Z Getting action download info
+2026-12-03T19:12:43.4748300Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-03T19:12:43.6226980Z Complete job name: seat (avrea-macos-26-8-vcpu, avrea-macos)
+2026-12-03T19:12:43.6438180Z A job started hook has been configured by the self-hosted runner administrator
+2026-12-03T19:12:43.6510990Z ##[group]Run '/Users/runner/.avrea-github-job-started.sh'
+2026-12-03T19:12:43.6537130Z shell: /bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-03T19:12:43.6537600Z ##[endgroup]
+2026-12-03T19:12:43.7688500Z ##[group]Run actions/checkout@v4
+2026-12-03T19:12:43.7688800Z with:
+2026-12-03T19:12:43.7689030Z   sparse-checkout: kit
+probes
+tools
+
+2026-12-03T19:12:43.7689320Z   repository: c0wb0yp0tat0/hermes-agent
+2026-12-03T19:12:43.7691180Z   token: ***
+2026-12-03T19:12:43.7691410Z   ssh-strict: true
+2026-12-03T19:12:43.7691640Z   ssh-user: git
+2026-12-03T19:12:43.7691870Z   persist-credentials: true
+2026-12-03T19:12:43.7692110Z   clean: true
+2026-12-03T19:12:43.7692340Z   sparse-checkout-cone-mode: true
+2026-12-03T19:12:43.7692610Z   fetch-depth: 1
+2026-12-03T19:12:43.7692830Z   fetch-tags: false
+2026-12-03T19:12:43.7693050Z   show-progress: true
+2026-12-03T19:12:43.7693280Z   lfs: false
+2026-12-03T19:12:43.7693500Z   submodules: false
+2026-12-03T19:12:43.7693730Z   set-safe-directory: true
+2026-12-03T19:12:43.7693980Z   allow-unsafe-pr-checkout: false
+2026-12-03T19:12:43.7694240Z ##[endgroup]
+2026-12-03T19:12:43.9634080Z Syncing repository: c0wb0yp0tat0/hermes-agent
+2026-12-03T19:12:43.9635180Z ##[group]Getting Git version info
+2026-12-03T19:12:43.9635570Z Working directory is '/Users/runner/_work/hermes-agent/hermes-agent'
+2026-12-03T19:12:43.9636130Z [command]/opt/homebrew/bin/git version
+2026-12-03T19:12:43.9776130Z git version 2.56.1
+2026-12-03T19:12:43.9783080Z ##[endgroup]
+2026-12-03T19:12:43.9787100Z Copying '/Users/runner/.gitconfig' to '/Users/runner/_work/_temp/091bcac9-6615-4596-8b00-048b972f52b6/.gitconfig'
+2026-12-03T19:12:43.9792040Z Temporarily overriding HOME='/Users/runner/_work/_temp/091bcac9-6615-4596-8b00-048b972f52b6' before making global git config changes
+2026-12-03T19:12:43.9792710Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T19:12:43.9794590Z [command]/opt/homebrew/bin/git config --global --add safe.directory /Users/runner/_work/hermes-agent/hermes-agent
+2026-12-03T19:12:43.9848620Z Deleting the contents of '/Users/runner/_work/hermes-agent/hermes-agent'
+2026-12-03T19:12:43.9850510Z ##[group]Initializing the repository
+2026-12-03T19:12:43.9852440Z [command]/opt/homebrew/bin/git init /Users/runner/_work/hermes-agent/hermes-agent
+2026-12-03T19:12:43.9956560Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-03T19:12:43.9957110Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-03T19:12:43.9957650Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-03T19:12:43.9958060Z hint: call:
+2026-12-03T19:12:43.9958290Z hint:
+2026-12-03T19:12:43.9958590Z hint: 	git config --global init.defaultBranch <name>
+2026-12-03T19:12:43.9958940Z hint:
+2026-12-03T19:12:43.9959260Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-03T19:12:43.9959740Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-03T19:12:43.9960480Z hint:
+2026-12-03T19:12:43.9960710Z hint: 	git branch -m <name>
+2026-12-03T19:12:43.9961060Z hint:
+2026-12-03T19:12:43.9961440Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-03T19:12:43.9962050Z Initialized empty Git repository in /Users/runner/_work/hermes-agent/hermes-agent/.git/
+2026-12-03T19:12:43.9965830Z [command]/opt/homebrew/bin/git remote add origin https://github.com/c0wb0yp0tat0/hermes-agent
+2026-12-03T19:12:44.0005760Z ##[endgroup]
+2026-12-03T19:12:44.0006260Z ##[group]Disabling automatic garbage collection
+2026-12-03T19:12:44.0007390Z [command]/opt/homebrew/bin/git config --local gc.auto 0
+2026-12-03T19:12:44.0039300Z ##[endgroup]
+2026-12-03T19:12:44.0039780Z ##[group]Setting up auth
+2026-12-03T19:12:44.0041920Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T19:12:44.0077590Z [command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T19:12:44.0552270Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T19:12:44.0586060Z [command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T19:12:44.0990360Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T19:12:44.1034850Z [command]/opt/homebrew/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T19:12:44.1458110Z [command]/opt/homebrew/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-03T19:12:44.1493910Z ##[endgroup]
+2026-12-03T19:12:44.1494370Z ##[group]Fetching the repository
+2026-12-03T19:12:44.1497930Z [command]/opt/homebrew/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --filter=blob:none --depth=1 origin +311cba99e327eac11c1f4efa000306bad147ba4c:refs/remotes/origin/main
+2026-12-03T19:12:44.8817850Z From https://github.com/c0wb0yp0tat0/hermes-agent
+2026-12-03T19:12:44.8818490Z  * [new ref]         311cba99e327eac11c1f4efa000306bad147ba4c -> origin/main
+2026-12-03T19:12:44.8820570Z ##[endgroup]
+2026-12-03T19:12:44.8821110Z ##[group]Determining the checkout info
+2026-12-03T19:12:44.8821660Z ##[endgroup]
+2026-12-03T19:12:44.8822100Z ##[group]Setting up sparse checkout
+2026-12-03T19:12:44.8827270Z [command]/opt/homebrew/bin/git sparse-checkout set kit probes tools
+2026-12-03T19:12:44.8869610Z ##[endgroup]
+2026-12-03T19:12:44.8870310Z ##[group]Checking out the ref
+2026-12-03T19:12:44.8871810Z [command]/opt/homebrew/bin/git checkout --progress --force -B main refs/remotes/origin/main
+2026-12-03T19:12:45.9268930Z Updating files:   0% (1/568)
+2026-12-03T19:12:45.9271350Z Updating files:   1% (6/568)
+2026-12-03T19:12:45.9276930Z Updating files:   2% (12/568)
+2026-12-03T19:12:45.9279740Z Updating files:   3% (18/568)
+2026-12-03T19:12:45.9282850Z Updating files:   4% (23/568)
+2026-12-03T19:12:45.9287990Z Updating files:   5% (29/568)
+2026-12-03T19:12:45.9296380Z Updating files:   6% (35/568)
+2026-12-03T19:12:45.9298820Z Updating files:   7% (40/568)
+2026-12-03T19:12:45.9308030Z Updating files:   8% (46/568)
+2026-12-03T19:12:45.9315660Z Updating files:   9% (52/568)
+2026-12-03T19:12:45.9326050Z Updating files:  10% (57/568)
+2026-12-03T19:12:45.9329270Z Updating files:  11% (63/568)
+2026-12-03T19:12:45.9334420Z Updating files:  12% (69/568)
+2026-12-03T19:12:45.9336910Z Updating files:  13% (74/568)
+2026-12-03T19:12:45.9340670Z Updating files:  14% (80/568)
+2026-12-03T19:12:45.9345770Z Updating files:  15% (86/568)
+2026-12-03T19:12:45.9352090Z Updating files:  16% (91/568)
+2026-12-03T19:12:45.9355550Z Updating files:  17% (97/568)
+2026-12-03T19:12:45.9359070Z Updating files:  18% (103/568)
+2026-12-03T19:12:45.9363170Z Updating files:  19% (108/568)
+2026-12-03T19:12:45.9365830Z Updating files:  20% (114/568)
+2026-12-03T19:12:45.9368740Z Updating files:  21% (120/568)
+2026-12-03T19:12:45.9372580Z Updating files:  22% (125/568)
+2026-12-03T19:12:45.9376410Z Updating files:  23% (131/568)
+2026-12-03T19:12:45.9381250Z Updating files:  24% (137/568)
+2026-12-03T19:12:45.9385700Z Updating files:  25% (142/568)
+2026-12-03T19:12:45.9387940Z Updating files:  26% (148/568)
+2026-12-03T19:12:45.9392630Z Updating files:  27% (154/568)
+2026-12-03T19:12:45.9394710Z Updating files:  28% (160/568)
+2026-12-03T19:12:45.9400050Z Updating files:  29% (165/568)
+2026-12-03T19:12:45.9407140Z Updating files:  30% (171/568)
+2026-12-03T19:12:45.9419040Z Updating files:  31% (177/568)
+2026-12-03T19:12:45.9424420Z Updating files:  32% (182/568)
+2026-12-03T19:12:45.9427270Z Updating files:  33% (188/568)
+2026-12-03T19:12:45.9431990Z Updating files:  34% (194/568)
+2026-12-03T19:12:45.9437130Z Updating files:  35% (199/568)
+2026-12-03T19:12:45.9442280Z Updating files:  36% (205/568)
+2026-12-03T19:12:45.9450330Z Updating files:  37% (211/568)
+2026-12-03T19:12:45.9456950Z Updating files:  38% (216/568)
+2026-12-03T19:12:45.9462250Z Updating files:  39% (222/568)
+2026-12-03T19:12:45.9465280Z Updating files:  40% (228/568)
+2026-12-03T19:12:45.9470410Z Updating files:  41% (233/568)
+2026-12-03T19:12:45.9475400Z Updating files:  42% (239/568)
+2026-12-03T19:12:45.9479010Z Updating files:  43% (245/568)
+2026-12-03T19:12:45.9483500Z Updating files:  44% (250/568)
+2026-12-03T19:12:45.9487410Z Updating files:  45% (256/568)
+2026-12-03T19:12:45.9492180Z Updating files:  46% (262/568)
+2026-12-03T19:12:45.9496020Z Updating files:  47% (267/568)
+2026-12-03T19:12:45.9501330Z Updating files:  48% (273/568)
+2026-12-03T19:12:45.9504520Z Updating files:  49% (279/568)
+2026-12-03T19:12:45.9509410Z Updating files:  50% (284/568)
+2026-12-03T19:12:45.9514920Z Updating files:  51% (290/568)
+2026-12-03T19:12:45.9519070Z Updating files:  52% (296/568)
+2026-12-03T19:12:45.9524070Z Updating files:  53% (302/568)
+2026-12-03T19:12:45.9527520Z Updating files:  54% (307/568)
+2026-12-03T19:12:45.9532900Z Updating files:  55% (313/568)
+2026-12-03T19:12:45.9535100Z Updating files:  56% (319/568)
+2026-12-03T19:12:45.9539930Z Updating files:  57% (324/568)
+2026-12-03T19:12:45.9546480Z Updating files:  58% (330/568)
+2026-12-03T19:12:45.9549570Z Updating files:  59% (336/568)
+2026-12-03T19:12:45.9553220Z Updating files:  60% (341/568)
+2026-12-03T19:12:45.9558480Z Updating files:  61% (347/568)
+2026-12-03T19:12:45.9564960Z Updating files:  62% (353/568)
+2026-12-03T19:12:45.9567790Z Updating files:  63% (358/568)
+2026-12-03T19:12:45.9575300Z Updating files:  64% (364/568)
+2026-12-03T19:12:45.9581050Z Updating files:  65% (370/568)
+2026-12-03T19:12:45.9585850Z Updating files:  66% (375/568)
+2026-12-03T19:12:45.9590240Z Updating files:  67% (381/568)
+2026-12-03T19:12:45.9593740Z Updating files:  68% (387/568)
+2026-12-03T19:12:45.9596360Z Updating files:  69% (392/568)
+2026-12-03T19:12:45.9601090Z Updating files:  70% (398/568)
+2026-12-03T19:12:45.9604770Z Updating files:  71% (404/568)
+2026-12-03T19:12:45.9611020Z Updating files:  72% (409/568)
+2026-12-03T19:12:45.9614840Z Updating files:  73% (415/568)
+2026-12-03T19:12:45.9620000Z Updating files:  74% (421/568)
+2026-12-03T19:12:45.9635870Z Updating files:  75% (426/568)
+2026-12-03T19:12:45.9639790Z Updating files:  76% (432/568)
+2026-12-03T19:12:45.9645350Z Updating files:  77% (438/568)
+2026-12-03T19:12:45.9647680Z Updating files:  78% (444/568)
+2026-12-03T19:12:45.9653930Z Updating files:  79% (449/568)
+2026-12-03T19:12:45.9658710Z Updating files:  80% (455/568)
+2026-12-03T19:12:45.9664050Z Updating files:  81% (461/568)
+2026-12-03T19:12:45.9667870Z Updating files:  82% (466/568)
+2026-12-03T19:12:45.9675330Z Updating files:  83% (472/568)
+2026-12-03T19:12:45.9679790Z Updating files:  84% (478/568)
+2026-12-03T19:12:45.9685450Z Updating files:  85% (483/568)
+2026-12-03T19:12:45.9688950Z Updating files:  86% (489/568)
+2026-12-03T19:12:45.9698200Z Updating files:  87% (495/568)
+2026-12-03T19:12:45.9698500Z Updating files:  88% (500/568)
+2026-12-03T19:12:45.9700370Z Updating files:  89% (506/568)
+2026-12-03T19:12:45.9704570Z Updating files:  90% (512/568)
+2026-12-03T19:12:45.9708540Z Updating files:  91% (517/568)
+2026-12-03T19:12:45.9713150Z Updating files:  92% (523/568)
+2026-12-03T19:12:45.9717360Z Updating files:  93% (529/568)
+2026-12-03T19:12:45.9721990Z Updating files:  94% (534/568)
+2026-12-03T19:12:45.9729080Z Updating files:  95% (540/568)
+2026-12-03T19:12:45.9738220Z Updating files:  96% (546/568)
+2026-12-03T19:12:45.9741800Z Updating files:  97% (551/568)
+2026-12-03T19:12:45.9746140Z Updating files:  98% (557/568)
+2026-12-03T19:12:45.9767630Z Updating files:  99% (563/568)
+2026-12-03T19:12:45.9767790Z Updating files: 100% (568/568)
+2026-12-03T19:12:45.9767920Z Updating files: 100% (568/568), done.
+2026-12-03T19:12:45.9892120Z Switched to a new branch 'main'
+2026-12-03T19:12:45.9896110Z branch 'main' set up to track 'origin/main'.
+2026-12-03T19:12:45.9900730Z ##[endgroup]
+2026-12-03T19:12:45.9959010Z [command]/opt/homebrew/bin/git log -1 --format=%H
+2026-12-03T19:12:45.9997890Z 311cba99e327eac11c1f4efa000306bad147ba4c
+2026-12-03T19:12:46.0051520Z ##[group]Run git fetch --depth=1 https://github.com/NousResearch/hermes-agent.git refs/pull/141876/head
+2026-12-03T19:12:46.0051900Z [36;1mgit fetch --depth=1 https://github.com/NousResearch/hermes-agent.git refs/pull/141876/head[0m
+2026-12-03T19:12:46.0078030Z shell: /bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-03T19:12:46.0078210Z ##[endgroup]
+2026-12-03T19:14:29.8701880Z From https://github.com/NousResearch/hermes-agent
+2026-12-03T19:14:29.8702850Z  * branch            refs/pull/141876/head -> FETCH_HEAD
+2026-12-03T19:14:29.8733310Z ##[group]Run export HOME="$PWD/.home"
+2026-12-03T19:14:29.8733460Z [36;1mexport HOME="$PWD/.home"[0m
+2026-12-03T19:14:29.8733580Z [36;1mmkdir -p "$HOME"[0m
+2026-12-03T19:14:29.8733780Z [36;1mcurl -LsSf https://astral.sh/uv/install.sh | env UV_INSTALL_DIR="$HOME/.local/bin" sh[0m
+2026-12-03T19:14:29.8734010Z [36;1m"$HOME/.local/bin/uv" python install 3.15.2[0m
+2026-12-03T19:14:29.8734150Z [36;1mecho "$HOME/.local/bin" >> "$GITHUB_PATH"[0m
+2026-12-03T19:14:29.8754620Z shell: /bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-03T19:14:29.8754800Z ##[endgroup]
+2026-12-03T19:14:29.9783830Z downloading uv 0.13.12 aarch64-apple-darwin
+2026-12-03T19:14:30.1519880Z installing to /Users/runner/_work/hermes-agent/hermes-agent/.home/.local/bin
+2026-12-03T19:14:30.1595380Z   uv
+2026-12-03T19:14:30.1619620Z   uvx
+2026-12-03T19:14:30.1667140Z everything's installed!
+2026-12-03T19:14:30.2003630Z 
+2026-12-03T19:14:30.2004260Z To add $HOME/.local/bin to your PATH, either restart your shell or run:
+2026-12-03T19:14:30.2004480Z 
+2026-12-03T19:14:30.2007490Z     source $HOME/.local/bin/env (sh, bash, zsh)
+2026-12-03T19:14:30.2007780Z     source $HOME/.local/bin/env.fish (fish)
+2026-12-03T19:14:30.2780680Z Downloading cpython-3.15.2-macos-aarch64-none (download) (26.6MiB)
+2026-12-03T19:14:30.5266200Z  Downloaded cpython-3.15.2-macos-aarch64-none (download)
+2026-12-03T19:14:31.1039550Z Installed Python 3.15.2 in 878ms
+2026-12-03T19:14:31.1039790Z  + cpython-3.15.2-macos-aarch64-none (python3.15)
+2026-12-03T19:14:31.1044640Z warning: `/Users/runner/_work/hermes-agent/hermes-agent/.home/.local/bin` is not on your PATH. To use installed Python executables, run `export PATH="/Users/runner/_work/hermes-agent/hermes-agent/.home/.local/bin:$PATH"` or `uv python update-shell`.
+2026-12-03T19:14:31.1076710Z ##[group]Run set -o pipefail
+2026-12-03T19:14:31.1076890Z [36;1mset -o pipefail[0m
+2026-12-03T19:14:31.1077030Z [36;1mPY="uv run --no-project --python 3.15.2 -- python"[0m
+2026-12-03T19:14:31.1077190Z [36;1mexport HERMES_REPO="$PWD"[0m
+2026-12-03T19:14:31.1077310Z [36;1mecho "=== seat: avrea-macos ==="[0m
+2026-12-03T19:14:31.1077450Z [36;1muname -srm 2>/dev/null || echo windows[0m
+2026-12-03T19:14:31.1077800Z [36;1mecho "--- instrument"[0m
+2026-12-03T19:14:31.1078020Z [36;1mCYCLES=320 $PY probes/read-restore-cycle-probe.py 2>&1 | grep -aE "STORE_SHA|RECEIPT_SHA256|RESULT" || true[0m
+2026-12-03T19:14:31.1078260Z [36;1mecho "--- roundtrip (both directions)"[0m
+2026-12-03T19:14:31.1078550Z [36;1mOPS=20 READS=5 WRITE_VIEW="$PWD/view.txt" $PY probes/roundtrip-probe.py 2>&1 | tee rt.log | grep -aE "RECEIPT_SHA256|RESULT|MEMORY_FILE" || true[0m
+2026-12-03T19:14:31.1078850Z [36;1mMEM=$(grep -a '^MEMORY_FILE:' rt.log | cut -d' ' -f2)[0m
+2026-12-03T19:14:31.1079060Z [36;1mecho "--- independent reader (diversity axis)"[0m
+2026-12-03T19:14:31.1079370Z [36;1mif [ -n "$MEM" ]; then $PY kit/independent-reader.py --file "$MEM" --compare "$PWD/view.txt" 2>&1 | grep -aE "AGREE|entries" || true; else echo "no MEMORY_FILE"; fi[0m
+2026-12-03T19:14:31.1079680Z [36;1mecho "--- read-api (read-invoked counter)"[0m
+2026-12-03T19:14:31.1079890Z [36;1m$PY probes/read-api-probe.py 2>&1 | grep -aE "state|RECEIPT_SHA256|RESULT" || true[0m
+2026-12-03T19:14:31.1080090Z [36;1mecho "--- uncertainty (3 repeats)"[0m
+2026-12-03T19:14:31.1080320Z [36;1m$PY kit/uncertainty.py --repeats 3 --cycles 60 2>&1 | grep -aE "repeats|BUDGET_DIGEST|proper_time.bits" || true[0m
+2026-12-03T19:14:31.1080570Z [36;1mecho "--- concurrency (locked vs lock-removed)"[0m
+2026-12-03T19:14:31.1080750Z [36;1m$PY probes/concurrency-probe-20261129.py 2>&1 | tail -2 || true[0m
+2026-12-03T19:14:31.1101840Z shell: /bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-03T19:14:31.1101980Z ##[endgroup]
+2026-12-03T19:14:31.1298370Z === seat: avrea-macos ===
+2026-12-03T19:14:31.1311080Z Darwin 25.5.0 arm64
+2026-12-03T19:14:31.1311850Z --- instrument
+2026-12-03T19:14:31.5005510Z STORE_SHA256: a43818a69ce7dad506f680e8701d7e4e665c73d853b0b4bd2776fa0747a1586a
+2026-12-03T19:14:31.5005870Z RECEIPT_SHA256: 9e45b168282a9b97ccb5797373bff97230200348ebbce0321307c6f62735c462
+2026-12-03T19:14:31.5006090Z RESULT: ALL PASS
+2026-12-03T19:14:31.5006260Z --- roundtrip (both directions)
+2026-12-03T19:14:31.5595700Z MEMORY_FILE: /tmp/rt_data_mf2srpnm/MEMORY.md
+2026-12-03T19:14:31.5595980Z RECEIPT_SHA256: e28b990f80b57eae50802f6afadc49470264a0d811938d851790627bc3f969b6
+2026-12-03T19:14:31.5596220Z RESULT: ALL PASS
+2026-12-03T19:14:31.5619380Z --- independent reader (diversity axis)
+2026-12-03T19:14:31.5909870Z entries (mine)  : 21  digest 87d407bb0cae1970…
+2026-12-03T19:14:31.5910140Z entries (store) : 21  digest 87d407bb0cae1970…
+2026-12-03T19:14:31.5910300Z AGREE           : True
+2026-12-03T19:14:31.5910450Z --- read-api (read-invoked counter)
+2026-12-03T19:14:31.6404550Z   "state": "CALLED-OK",
+2026-12-03T19:14:31.6404850Z RECEIPT_SHA256: 97c8372609912e78beb113e4922d93acef1d7e630ecaeb5a3a4cb425d39294e2
+2026-12-03T19:14:31.6405120Z RESULT: ALL PASS
+2026-12-03T19:14:31.6406990Z --- uncertainty (3 repeats)
+2026-12-03T19:14:32.1037180Z repeats 3  cycles 60  receipts stable
+2026-12-03T19:14:32.1037420Z proper_time.bits_rewritten              3    2320.0000     0.0000    0.00%
+2026-12-03T19:14:32.1037730Z BUDGET_DIGEST: 8cb72ab6e99d64ac19847e4a2e956d4fafe77e46f69b783c796a041055386684
+2026-12-03T19:14:32.1038010Z --- concurrency (locked vs lock-removed)
+2026-12-03T19:14:33.3252080Z {"adds_per_trial": 25, "arm": "locked", "committed_total": 1280, "disk_of_committed": "1280/1280", "lost_total": 0, "read_entries_range": [0, 64], "trials": 20, "trials_with_loss": 0, "writers": 4}
+2026-12-03T19:14:33.3253100Z {"adds_per_trial": 25, "arm": "lock-removed", "committed_total": 2000, "disk_of_committed": "117/2000", "lost_total": 1883, "read_entries_range": [0, 21], "trials": 20, "trials_with_loss": 20, "writers": 4}
+2026-12-03T19:14:33.3304090Z Post job cleanup.
+2026-12-03T19:14:33.3812200Z [command]/opt/homebrew/bin/git version
+2026-12-03T19:14:33.3848440Z git version 2.56.1
+2026-12-03T19:14:33.3860100Z Copying '/Users/runner/.gitconfig' to '/Users/runner/_work/_temp/1cf559a2-9a71-42ac-a9a9-3382cd6961b9/.gitconfig'
+2026-12-03T19:14:33.3864660Z Temporarily overriding HOME='/Users/runner/_work/_temp/1cf559a2-9a71-42ac-a9a9-3382cd6961b9' before making global git config changes
+2026-12-03T19:14:33.3865260Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T19:14:33.3866960Z [command]/opt/homebrew/bin/git config --global --add safe.directory /Users/runner/_work/hermes-agent/hermes-agent
+2026-12-03T19:14:33.3901450Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T19:14:33.3934500Z [command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T19:14:33.4318940Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T19:14:33.4345020Z http.https://github.com/.extraheader
+2026-12-03T19:14:33.4349740Z [command]/opt/homebrew/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-03T19:14:33.4379880Z [command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T19:14:33.4759080Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T19:14:33.4791390Z [command]/opt/homebrew/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T19:14:33.5214930Z Cleaning up orphan processes
+2026-12-03T19:14:38.9842920Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

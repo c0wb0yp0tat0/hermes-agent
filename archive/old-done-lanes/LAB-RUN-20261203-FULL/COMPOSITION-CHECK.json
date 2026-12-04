@@ -1,0 +1,1425 @@
+{
+  "summary": {
+    "checks": 236,
+    "mismatches": [],
+    "verdict": "ALL RECEIPTS MATCH PRE-REGISTRATION"
+  },
+  "checks": [
+    {
+      "group": "phase0",
+      "check": "manifest",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "phase0",
+      "check": "seal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "pve1",
+      "check": "gate sweep sha",
+      "ok": true,
+      "detail": "f4b47c106a75d534ae0d8a4290e42474c4f620ae438dffaa82d4c56b6611c050"
+    },
+    {
+      "group": "pve1",
+      "check": "gate receipt confirmed",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "pve1",
+      "check": "gate verdict FAIL",
+      "ok": true,
+      "detail": "FAIL"
+    },
+    {
+      "group": "pve1",
+      "check": "gate rows",
+      "ok": true,
+      "detail": "13200"
+    },
+    {
+      "group": "pve1",
+      "check": "gate margin 4x",
+      "ok": true,
+      "detail": "-25.0"
+    },
+    {
+      "group": "pve1",
+      "check": "gate margin 5x",
+      "ok": true,
+      "detail": "-20.0"
+    },
+    {
+      "group": "pve1",
+      "check": "gate margin 6x",
+      "ok": true,
+      "detail": "-16.6667"
+    },
+    {
+      "group": "pve1",
+      "check": "gate margin 7x",
+      "ok": true,
+      "detail": "-14.2857"
+    },
+    {
+      "group": "pve1",
+      "check": "gate margin 8x",
+      "ok": true,
+      "detail": "-12.5"
+    },
+    {
+      "group": "pve1",
+      "check": "gate receipt line",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "pve1",
+      "check": "pilot receipt",
+      "ok": true,
+      "detail": "3ff6aee45b16d45b6d8db1084381c6447f549fd01ab72da11c4aedcb5071fba9"
+    },
+    {
+      "group": "pve1",
+      "check": "pilot envelope",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "pve1",
+      "check": "pilot exit",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "pve1",
+      "check": "readkit receipt",
+      "ok": true,
+      "detail": "3ff6aee45b16d45b6d8db1084381c6447f549fd01ab72da11c4aedcb5071fba9"
+    },
+    {
+      "group": "pve1",
+      "check": "readkit envelope",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "pve1",
+      "check": "readkit exit",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "pve1",
+      "check": "entrypoint receipt",
+      "ok": true,
+      "detail": "51b4a711cd7e30a35d8fe9024497b6029abd0f8ae2a6f7ae823c5fc0409c6c3c"
+    },
+    {
+      "group": "pve1",
+      "check": "entrypoint result",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "pve1",
+      "check": "entrypoint store",
+      "ok": true,
+      "detail": "a43818a69ce7dad506f680e8701d7e4e665c73d853b0b4bd2776fa0747a1586a (PRE-REGISTRATION-ERRATUM.md corrects the one transcription typo)"
+    },
+    {
+      "group": "pve1",
+      "check": "contour instrument",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "pve1",
+      "check": "contour comparator",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "pve1",
+      "check": "contour result",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "pve1",
+      "check": "contour store",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "pve1",
+      "check": "contour misses",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "group": "pve1",
+      "check": "contour cold detail",
+      "ok": true,
+      "detail": "1.0"
+    },
+    {
+      "group": "pve1",
+      "check": "contour comparator result",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "pve1",
+      "check": "portable kit instrument",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "pve1",
+      "check": "portable kit comparator",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "pve1",
+      "check": "portable kit result",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "pve1",
+      "check": "portable kit control",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "pve1",
+      "check": "mutant sha",
+      "ok": true,
+      "detail": "f4ddc1b24111971f0693b6b2cc633baf36c4c5847f9c358bdb8435c8c2d5a66f"
+    },
+    {
+      "group": "pve1",
+      "check": "falsifier receipt",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "pve1",
+      "check": "falsifier result",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "pve1",
+      "check": "falsifier stale",
+      "ok": true,
+      "detail": "50"
+    },
+    {
+      "group": "pve1",
+      "check": "falsifier phantom",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "group": "pve1",
+      "check": "falsifier exit",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "uconsole",
+      "check": "gate sweep sha",
+      "ok": true,
+      "detail": "f4b47c106a75d534ae0d8a4290e42474c4f620ae438dffaa82d4c56b6611c050"
+    },
+    {
+      "group": "uconsole",
+      "check": "gate receipt confirmed",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "uconsole",
+      "check": "gate verdict FAIL",
+      "ok": true,
+      "detail": "FAIL"
+    },
+    {
+      "group": "uconsole",
+      "check": "gate rows",
+      "ok": true,
+      "detail": "13200"
+    },
+    {
+      "group": "uconsole",
+      "check": "gate margin 4x",
+      "ok": true,
+      "detail": "-25.0"
+    },
+    {
+      "group": "uconsole",
+      "check": "gate margin 5x",
+      "ok": true,
+      "detail": "-20.0"
+    },
+    {
+      "group": "uconsole",
+      "check": "gate margin 6x",
+      "ok": true,
+      "detail": "-16.6667"
+    },
+    {
+      "group": "uconsole",
+      "check": "gate margin 7x",
+      "ok": true,
+      "detail": "-14.2857"
+    },
+    {
+      "group": "uconsole",
+      "check": "gate margin 8x",
+      "ok": true,
+      "detail": "-12.5"
+    },
+    {
+      "group": "uconsole",
+      "check": "gate receipt line",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "uconsole",
+      "check": "pilot receipt",
+      "ok": true,
+      "detail": "3ff6aee45b16d45b6d8db1084381c6447f549fd01ab72da11c4aedcb5071fba9"
+    },
+    {
+      "group": "uconsole",
+      "check": "pilot envelope",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "uconsole",
+      "check": "pilot exit",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "uconsole",
+      "check": "readkit receipt",
+      "ok": true,
+      "detail": "3ff6aee45b16d45b6d8db1084381c6447f549fd01ab72da11c4aedcb5071fba9"
+    },
+    {
+      "group": "uconsole",
+      "check": "readkit envelope",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "uconsole",
+      "check": "readkit exit",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "uconsole",
+      "check": "entrypoint receipt",
+      "ok": true,
+      "detail": "51b4a711cd7e30a35d8fe9024497b6029abd0f8ae2a6f7ae823c5fc0409c6c3c"
+    },
+    {
+      "group": "uconsole",
+      "check": "entrypoint result",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "uconsole",
+      "check": "entrypoint store",
+      "ok": true,
+      "detail": "a43818a69ce7dad506f680e8701d7e4e665c73d853b0b4bd2776fa0747a1586a (PRE-REGISTRATION-ERRATUM.md corrects the one transcription typo)"
+    },
+    {
+      "group": "uconsole",
+      "check": "contour instrument",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "uconsole",
+      "check": "contour comparator",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "uconsole",
+      "check": "contour result",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "uconsole",
+      "check": "contour store",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "uconsole",
+      "check": "contour misses",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "group": "uconsole",
+      "check": "contour cold detail",
+      "ok": true,
+      "detail": "1.0"
+    },
+    {
+      "group": "uconsole",
+      "check": "contour comparator result",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "uconsole",
+      "check": "portable kit instrument",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "uconsole",
+      "check": "portable kit comparator",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "uconsole",
+      "check": "portable kit result",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "uconsole",
+      "check": "portable kit control",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "uconsole",
+      "check": "mutant sha",
+      "ok": true,
+      "detail": "f4ddc1b24111971f0693b6b2cc633baf36c4c5847f9c358bdb8435c8c2d5a66f"
+    },
+    {
+      "group": "uconsole",
+      "check": "falsifier receipt",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "uconsole",
+      "check": "falsifier result",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "uconsole",
+      "check": "falsifier stale",
+      "ok": true,
+      "detail": "50"
+    },
+    {
+      "group": "uconsole",
+      "check": "falsifier phantom",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "group": "uconsole",
+      "check": "falsifier exit",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "uconsole",
+      "check": "seat receipt",
+      "ok": true,
+      "detail": "d20e648f72ab95fdb5e833357fd3820012de4a7755cbbc883c34e5bd1febdc00"
+    },
+    {
+      "group": "uconsole",
+      "check": "reachability",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "wasi",
+      "check": "pve1 module sha",
+      "ok": true,
+      "detail": "6788b9f5d7bcebd160ddd701a9285147f2b1bd1c0f33e315f486d9ab21ed3887"
+    },
+    {
+      "group": "wasi",
+      "check": "pve1 hello sha",
+      "ok": true,
+      "detail": "da6de275a217dee7efb769471a04c69a08953113220349f8b0c50094ee221170"
+    },
+    {
+      "group": "wasi",
+      "check": "pve1 all ok",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "wasi",
+      "check": "pve1 runtimes",
+      "ok": true,
+      "detail": "['node-wasi', 'wasm3', 'wasmedge']"
+    },
+    {
+      "group": "wasi",
+      "check": "pve1/wasmedge result",
+      "ok": true,
+      "detail": "WASI-LEG-PASS"
+    },
+    {
+      "group": "wasi",
+      "check": "pve1/wasmedge positive control",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "wasi",
+      "check": "pve1/wasmedge case table",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "wasi",
+      "check": "pve1/wasmedge four transcripts",
+      "ok": true,
+      "detail": "4"
+    },
+    {
+      "group": "wasi",
+      "check": "pve1/wasmedge/ice-llama-relabelled.jsonl",
+      "ok": true,
+      "detail": "{'items': 126, 'agree': 126, 'disagree': 0, 'unscored': 0, 'agreement': 1.0}"
+    },
+    {
+      "group": "wasi",
+      "check": "pve1/wasmedge/ice-meta-llama_llama-3.3-70b-instruct.jsonl",
+      "ok": true,
+      "detail": "{'items': 126, 'agree': 126, 'disagree': 0, 'unscored': 0, 'agreement': 1.0}"
+    },
+    {
+      "group": "wasi",
+      "check": "pve1/wasmedge/ice-solar-relabelled.jsonl",
+      "ok": true,
+      "detail": "{'items': 126, 'agree': 126, 'disagree': 0, 'unscored': 0, 'agreement': 1.0}"
+    },
+    {
+      "group": "wasi",
+      "check": "pve1/wasmedge/ice-upstage_solar-mini-4-5.jsonl",
+      "ok": true,
+      "detail": "{'items': 126, 'agree': 126, 'disagree': 0, 'unscored': 0, 'agreement': 1.0}"
+    },
+    {
+      "group": "wasi",
+      "check": "pve1/node-wasi result",
+      "ok": true,
+      "detail": "WASI-LEG-PASS"
+    },
+    {
+      "group": "wasi",
+      "check": "pve1/node-wasi positive control",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "wasi",
+      "check": "pve1/node-wasi case table",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "wasi",
+      "check": "pve1/node-wasi four transcripts",
+      "ok": true,
+      "detail": "4"
+    },
+    {
+      "group": "wasi",
+      "check": "pve1/node-wasi/ice-llama-relabelled.jsonl",
+      "ok": true,
+      "detail": "{'items': 126, 'agree': 126, 'disagree': 0, 'unscored': 0, 'agreement': 1.0}"
+    },
+    {
+      "group": "wasi",
+      "check": "pve1/node-wasi/ice-meta-llama_llama-3.3-70b-instruct.jsonl",
+      "ok": true,
+      "detail": "{'items': 126, 'agree': 126, 'disagree': 0, 'unscored': 0, 'agreement': 1.0}"
+    },
+    {
+      "group": "wasi",
+      "check": "pve1/node-wasi/ice-solar-relabelled.jsonl",
+      "ok": true,
+      "detail": "{'items': 126, 'agree': 126, 'disagree': 0, 'unscored': 0, 'agreement': 1.0}"
+    },
+    {
+      "group": "wasi",
+      "check": "pve1/node-wasi/ice-upstage_solar-mini-4-5.jsonl",
+      "ok": true,
+      "detail": "{'items': 126, 'agree': 126, 'disagree': 0, 'unscored': 0, 'agreement': 1.0}"
+    },
+    {
+      "group": "wasi",
+      "check": "pve1/wasm3 result",
+      "ok": true,
+      "detail": "WASI-LEG-PASS"
+    },
+    {
+      "group": "wasi",
+      "check": "pve1/wasm3 positive control",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "wasi",
+      "check": "pve1/wasm3 case table",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "wasi",
+      "check": "pve1/wasm3 four transcripts",
+      "ok": true,
+      "detail": "4"
+    },
+    {
+      "group": "wasi",
+      "check": "pve1/wasm3/ice-llama-relabelled.jsonl",
+      "ok": true,
+      "detail": "{'items': 126, 'agree': 126, 'disagree': 0, 'unscored': 0, 'agreement': 1.0}"
+    },
+    {
+      "group": "wasi",
+      "check": "pve1/wasm3/ice-meta-llama_llama-3.3-70b-instruct.jsonl",
+      "ok": true,
+      "detail": "{'items': 126, 'agree': 126, 'disagree': 0, 'unscored': 0, 'agreement': 1.0}"
+    },
+    {
+      "group": "wasi",
+      "check": "pve1/wasm3/ice-solar-relabelled.jsonl",
+      "ok": true,
+      "detail": "{'items': 126, 'agree': 126, 'disagree': 0, 'unscored': 0, 'agreement': 1.0}"
+    },
+    {
+      "group": "wasi",
+      "check": "pve1/wasm3/ice-upstage_solar-mini-4-5.jsonl",
+      "ok": true,
+      "detail": "{'items': 126, 'agree': 126, 'disagree': 0, 'unscored': 0, 'agreement': 1.0}"
+    },
+    {
+      "group": "wasi",
+      "check": "uconsole module sha",
+      "ok": true,
+      "detail": "6788b9f5d7bcebd160ddd701a9285147f2b1bd1c0f33e315f486d9ab21ed3887"
+    },
+    {
+      "group": "wasi",
+      "check": "uconsole hello sha",
+      "ok": true,
+      "detail": "da6de275a217dee7efb769471a04c69a08953113220349f8b0c50094ee221170"
+    },
+    {
+      "group": "wasi",
+      "check": "uconsole all ok",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "wasi",
+      "check": "uconsole runtimes",
+      "ok": true,
+      "detail": "['wasm3']"
+    },
+    {
+      "group": "wasi",
+      "check": "uconsole/wasm3 result",
+      "ok": true,
+      "detail": "WASI-LEG-PASS"
+    },
+    {
+      "group": "wasi",
+      "check": "uconsole/wasm3 positive control",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "wasi",
+      "check": "uconsole/wasm3 case table",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "wasi",
+      "check": "uconsole/wasm3 four transcripts",
+      "ok": true,
+      "detail": "4"
+    },
+    {
+      "group": "wasi",
+      "check": "uconsole/wasm3/ice-llama-relabelled.jsonl",
+      "ok": true,
+      "detail": "{'items': 126, 'agree': 126, 'disagree': 0, 'unscored': 0, 'agreement': 1.0}"
+    },
+    {
+      "group": "wasi",
+      "check": "uconsole/wasm3/ice-meta-llama_llama-3.3-70b-instruct.jsonl",
+      "ok": true,
+      "detail": "{'items': 126, 'agree': 126, 'disagree': 0, 'unscored': 0, 'agreement': 1.0}"
+    },
+    {
+      "group": "wasi",
+      "check": "uconsole/wasm3/ice-solar-relabelled.jsonl",
+      "ok": true,
+      "detail": "{'items': 126, 'agree': 126, 'disagree': 0, 'unscored': 0, 'agreement': 1.0}"
+    },
+    {
+      "group": "wasi",
+      "check": "uconsole/wasm3/ice-upstage_solar-mini-4-5.jsonl",
+      "ok": true,
+      "detail": "{'items': 126, 'agree': 126, 'disagree': 0, 'unscored': 0, 'agreement': 1.0}"
+    },
+    {
+      "group": "wasi",
+      "check": "gate no WASI artifacts",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "wasi",
+      "check": "pilot no WASI artifacts",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "wasi",
+      "check": "contour no WASI artifacts",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "wasi",
+      "check": "readkit no WASI artifacts",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "wasi",
+      "check": "module sha file",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "fleet",
+      "check": "run id",
+      "ok": true,
+      "detail": "47182381640"
+    },
+    {
+      "group": "fleet",
+      "check": "workflow",
+      "ok": true,
+      "detail": "full-seat-battery"
+    },
+    {
+      "group": "fleet",
+      "check": "head",
+      "ok": true,
+      "detail": "311cba99e327eac11c1f4efa000306bad147ba4c"
+    },
+    {
+      "group": "fleet",
+      "check": "matrix eight",
+      "ok": true,
+      "detail": "8"
+    },
+    {
+      "group": "fleet",
+      "check": "matrix names",
+      "ok": true,
+      "detail": "['avrea-linux-arm64', 'avrea-linux-x64', 'avrea-macos', 'avrea-windows', 'github-ubuntu-x64', 'github-windows', 'p0tat0-loom', 'pve1-rig']"
+    },
+    {
+      "group": "fleet",
+      "check": "seven green",
+      "ok": true,
+      "detail": "['p0tat0-loom', 'avrea-linux-arm64', 'pve1-rig', 'github-windows', 'avrea-linux-x64', 'avrea-macos', 'github-ubuntu-x64']"
+    },
+    {
+      "group": "fleet",
+      "check": "one red",
+      "ok": true,
+      "detail": "['avrea-windows']"
+    },
+    {
+      "group": "fleet",
+      "check": "p0tat0-loom instrument",
+      "ok": true,
+      "detail": "['9e45b168282a9b97ccb5797373bff97230200348ebbce0321307c6f62735c462']"
+    },
+    {
+      "group": "fleet",
+      "check": "p0tat0-loom roundtrip",
+      "ok": true,
+      "detail": "['e28b990f80b57eae50802f6afadc49470264a0d811938d851790627bc3f969b6']"
+    },
+    {
+      "group": "fleet",
+      "check": "p0tat0-loom read-api",
+      "ok": true,
+      "detail": "['97c8372609912e78beb113e4922d93acef1d7e630ecaeb5a3a4cb425d39294e2']"
+    },
+    {
+      "group": "fleet",
+      "check": "p0tat0-loom budget",
+      "ok": true,
+      "detail": "8cb72ab6e99d64ac19847e4a2e956d4fafe77e46f69b783c796a041055386684"
+    },
+    {
+      "group": "fleet",
+      "check": "p0tat0-loom independent reader",
+      "ok": true,
+      "detail": "AGREE           : True"
+    },
+    {
+      "group": "fleet",
+      "check": "p0tat0-loom all checks",
+      "ok": true,
+      "detail": "{'instrument': True, 'roundtrip': True, 'read_api': True, 'budget': True, 'independent_agree': True, 'result_all_pass': True, 'locked_zero_loss': True, 'lock_removed_finds_loss': True}"
+    },
+    {
+      "group": "fleet",
+      "check": "p0tat0-loom log filed",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "fleet",
+      "check": "avrea-linux-arm64 instrument",
+      "ok": true,
+      "detail": "['9e45b168282a9b97ccb5797373bff97230200348ebbce0321307c6f62735c462']"
+    },
+    {
+      "group": "fleet",
+      "check": "avrea-linux-arm64 roundtrip",
+      "ok": true,
+      "detail": "['e28b990f80b57eae50802f6afadc49470264a0d811938d851790627bc3f969b6']"
+    },
+    {
+      "group": "fleet",
+      "check": "avrea-linux-arm64 read-api",
+      "ok": true,
+      "detail": "['97c8372609912e78beb113e4922d93acef1d7e630ecaeb5a3a4cb425d39294e2']"
+    },
+    {
+      "group": "fleet",
+      "check": "avrea-linux-arm64 budget",
+      "ok": true,
+      "detail": "8cb72ab6e99d64ac19847e4a2e956d4fafe77e46f69b783c796a041055386684"
+    },
+    {
+      "group": "fleet",
+      "check": "avrea-linux-arm64 independent reader",
+      "ok": true,
+      "detail": "AGREE           : True"
+    },
+    {
+      "group": "fleet",
+      "check": "avrea-linux-arm64 all checks",
+      "ok": true,
+      "detail": "{'instrument': True, 'roundtrip': True, 'read_api': True, 'budget': True, 'independent_agree': True, 'result_all_pass': True, 'locked_zero_loss': True, 'lock_removed_finds_loss': True}"
+    },
+    {
+      "group": "fleet",
+      "check": "avrea-linux-arm64 log filed",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "fleet",
+      "check": "pve1-rig instrument",
+      "ok": true,
+      "detail": "['9e45b168282a9b97ccb5797373bff97230200348ebbce0321307c6f62735c462']"
+    },
+    {
+      "group": "fleet",
+      "check": "pve1-rig roundtrip",
+      "ok": true,
+      "detail": "['e28b990f80b57eae50802f6afadc49470264a0d811938d851790627bc3f969b6']"
+    },
+    {
+      "group": "fleet",
+      "check": "pve1-rig read-api",
+      "ok": true,
+      "detail": "['97c8372609912e78beb113e4922d93acef1d7e630ecaeb5a3a4cb425d39294e2']"
+    },
+    {
+      "group": "fleet",
+      "check": "pve1-rig budget",
+      "ok": true,
+      "detail": "8cb72ab6e99d64ac19847e4a2e956d4fafe77e46f69b783c796a041055386684"
+    },
+    {
+      "group": "fleet",
+      "check": "pve1-rig independent reader",
+      "ok": true,
+      "detail": "AGREE           : True"
+    },
+    {
+      "group": "fleet",
+      "check": "pve1-rig all checks",
+      "ok": true,
+      "detail": "{'instrument': True, 'roundtrip': True, 'read_api': True, 'budget': True, 'independent_agree': True, 'result_all_pass': True, 'locked_zero_loss': True, 'lock_removed_finds_loss': True}"
+    },
+    {
+      "group": "fleet",
+      "check": "pve1-rig log filed",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "fleet",
+      "check": "avrea-windows red pre-kit",
+      "ok": true,
+      "detail": "['Python 3.15.2']"
+    },
+    {
+      "group": "fleet",
+      "check": "avrea-windows no kit receipts",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "group": "fleet",
+      "check": "avrea-windows blocker filed",
+      "ok": true,
+      "detail": "['Python 3.15.2']"
+    },
+    {
+      "group": "fleet",
+      "check": "github-windows instrument",
+      "ok": true,
+      "detail": "['9e45b168282a9b97ccb5797373bff97230200348ebbce0321307c6f62735c462']"
+    },
+    {
+      "group": "fleet",
+      "check": "github-windows roundtrip",
+      "ok": true,
+      "detail": "['e28b990f80b57eae50802f6afadc49470264a0d811938d851790627bc3f969b6']"
+    },
+    {
+      "group": "fleet",
+      "check": "github-windows read-api",
+      "ok": true,
+      "detail": "['97c8372609912e78beb113e4922d93acef1d7e630ecaeb5a3a4cb425d39294e2']"
+    },
+    {
+      "group": "fleet",
+      "check": "github-windows budget",
+      "ok": true,
+      "detail": "8cb72ab6e99d64ac19847e4a2e956d4fafe77e46f69b783c796a041055386684"
+    },
+    {
+      "group": "fleet",
+      "check": "github-windows independent reader",
+      "ok": true,
+      "detail": "AGREE           : True"
+    },
+    {
+      "group": "fleet",
+      "check": "github-windows all checks",
+      "ok": true,
+      "detail": "{'instrument': True, 'roundtrip': True, 'read_api': True, 'budget': True, 'independent_agree': True, 'result_all_pass': True, 'locked_zero_loss': True, 'lock_removed_finds_loss': True}"
+    },
+    {
+      "group": "fleet",
+      "check": "github-windows log filed",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "fleet",
+      "check": "avrea-linux-x64 instrument",
+      "ok": true,
+      "detail": "['9e45b168282a9b97ccb5797373bff97230200348ebbce0321307c6f62735c462']"
+    },
+    {
+      "group": "fleet",
+      "check": "avrea-linux-x64 roundtrip",
+      "ok": true,
+      "detail": "['e28b990f80b57eae50802f6afadc49470264a0d811938d851790627bc3f969b6']"
+    },
+    {
+      "group": "fleet",
+      "check": "avrea-linux-x64 read-api",
+      "ok": true,
+      "detail": "['97c8372609912e78beb113e4922d93acef1d7e630ecaeb5a3a4cb425d39294e2']"
+    },
+    {
+      "group": "fleet",
+      "check": "avrea-linux-x64 budget",
+      "ok": true,
+      "detail": "8cb72ab6e99d64ac19847e4a2e956d4fafe77e46f69b783c796a041055386684"
+    },
+    {
+      "group": "fleet",
+      "check": "avrea-linux-x64 independent reader",
+      "ok": true,
+      "detail": "AGREE           : True"
+    },
+    {
+      "group": "fleet",
+      "check": "avrea-linux-x64 all checks",
+      "ok": true,
+      "detail": "{'instrument': True, 'roundtrip': True, 'read_api': True, 'budget': True, 'independent_agree': True, 'result_all_pass': True, 'locked_zero_loss': True, 'lock_removed_finds_loss': True}"
+    },
+    {
+      "group": "fleet",
+      "check": "avrea-linux-x64 log filed",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "fleet",
+      "check": "avrea-macos instrument",
+      "ok": true,
+      "detail": "['9e45b168282a9b97ccb5797373bff97230200348ebbce0321307c6f62735c462']"
+    },
+    {
+      "group": "fleet",
+      "check": "avrea-macos roundtrip",
+      "ok": true,
+      "detail": "['e28b990f80b57eae50802f6afadc49470264a0d811938d851790627bc3f969b6']"
+    },
+    {
+      "group": "fleet",
+      "check": "avrea-macos read-api",
+      "ok": true,
+      "detail": "['97c8372609912e78beb113e4922d93acef1d7e630ecaeb5a3a4cb425d39294e2']"
+    },
+    {
+      "group": "fleet",
+      "check": "avrea-macos budget",
+      "ok": true,
+      "detail": "8cb72ab6e99d64ac19847e4a2e956d4fafe77e46f69b783c796a041055386684"
+    },
+    {
+      "group": "fleet",
+      "check": "avrea-macos independent reader",
+      "ok": true,
+      "detail": "AGREE           : True"
+    },
+    {
+      "group": "fleet",
+      "check": "avrea-macos all checks",
+      "ok": true,
+      "detail": "{'instrument': True, 'roundtrip': True, 'read_api': True, 'budget': True, 'independent_agree': True, 'result_all_pass': True, 'locked_zero_loss': True, 'lock_removed_finds_loss': True}"
+    },
+    {
+      "group": "fleet",
+      "check": "avrea-macos log filed",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "fleet",
+      "check": "github-ubuntu-x64 instrument",
+      "ok": true,
+      "detail": "['9e45b168282a9b97ccb5797373bff97230200348ebbce0321307c6f62735c462']"
+    },
+    {
+      "group": "fleet",
+      "check": "github-ubuntu-x64 roundtrip",
+      "ok": true,
+      "detail": "['e28b990f80b57eae50802f6afadc49470264a0d811938d851790627bc3f969b6']"
+    },
+    {
+      "group": "fleet",
+      "check": "github-ubuntu-x64 read-api",
+      "ok": true,
+      "detail": "['97c8372609912e78beb113e4922d93acef1d7e630ecaeb5a3a4cb425d39294e2']"
+    },
+    {
+      "group": "fleet",
+      "check": "github-ubuntu-x64 budget",
+      "ok": true,
+      "detail": "8cb72ab6e99d64ac19847e4a2e956d4fafe77e46f69b783c796a041055386684"
+    },
+    {
+      "group": "fleet",
+      "check": "github-ubuntu-x64 independent reader",
+      "ok": true,
+      "detail": "AGREE           : True"
+    },
+    {
+      "group": "fleet",
+      "check": "github-ubuntu-x64 all checks",
+      "ok": true,
+      "detail": "{'instrument': True, 'roundtrip': True, 'read_api': True, 'budget': True, 'independent_agree': True, 'result_all_pass': True, 'locked_zero_loss': True, 'lock_removed_finds_loss': True}"
+    },
+    {
+      "group": "fleet",
+      "check": "github-ubuntu-x64 log filed",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "fleet",
+      "check": "all green match",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "sealed",
+      "check": "mining-report.json",
+      "ok": true,
+      "detail": "233b453e33aea5ed354f1999cf71409a4de2c572b26d9012f3b265d4cae65392"
+    },
+    {
+      "group": "sealed",
+      "check": "band-report.json",
+      "ok": true,
+      "detail": "2e243de42d1b7ab8057f77c00cd432f1d270ce6e900ce98f674ba45353c5ea41"
+    },
+    {
+      "group": "sealed",
+      "check": "refine-report.json",
+      "ok": true,
+      "detail": "7bbf9eae2029767e2411cc215500be8b9e0a3b576311d631b65ebf17ce70fdb7"
+    },
+    {
+      "group": "sealed",
+      "check": "mining-report.json compare",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "sealed",
+      "check": "band-report.json compare",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "sealed",
+      "check": "refine-report.json compare",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "kernel",
+      "check": "identity EXACT",
+      "ok": true,
+      "detail": "{'gate': 'EXACT', 'pilot': 'EXACT', 'readkit_plain': 'EXACT', 'read_entrypoint': 'EXACT', 'read_contour': 'EXACT', 'portable_crosscheck': 'EXACT', 'sealed_rerun': 'EXACT'}"
+    },
+    {
+      "group": "kernel",
+      "check": "lineage intact/valid/verified",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "kernel",
+      "check": "CEG valid",
+      "ok": true,
+      "detail": "True"
+    },
+    {
+      "group": "kernel",
+      "check": "CEG 8 claims",
+      "ok": true,
+      "detail": "8"
+    },
+    {
+      "group": "kernel",
+      "check": "contradiction needs_human",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "kernel",
+      "check": "ledger valid",
+      "ok": true,
+      "detail": "True"
+    },
+    {
+      "group": "kernel",
+      "check": "ledger 7 decisions",
+      "ok": true,
+      "detail": "7"
+    },
+    {
+      "group": "kernel",
+      "check": "schemas",
+      "ok": true,
+      "detail": "research-object, evidence-receipt, claim-evidence-graph, decision-ledger-receipt: VALID"
+    },
+    {
+      "group": "law",
+      "check": "section rungs",
+      "ok": true,
+      "detail": "[3, 2, 3, 2, 3, 2, 3, 2, 2]"
+    },
+    {
+      "group": "law",
+      "check": "no discrepancies",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "group": "law",
+      "check": "leg E1 sealed I2b / F2 mechanics",
+      "ok": true,
+      "detail": "3"
+    },
+    {
+      "group": "law",
+      "check": "leg gate/pilot/read instruments on both measured seats",
+      "ok": true,
+      "detail": "3"
+    },
+    {
+      "group": "law",
+      "check": "leg WASI transport legs",
+      "ok": true,
+      "detail": "3"
+    },
+    {
+      "group": "law",
+      "check": "leg N1/N3/N4 current PocketCHIP seat",
+      "ok": true,
+      "detail": "UNASSESSED (prior 3 at .243 only)"
+    },
+    {
+      "group": "law",
+      "check": "leg N5/N8 uConsole phase-1 + WASI",
+      "ok": true,
+      "detail": "3 today; battery prior 3 only, not re-run"
+    },
+    {
+      "group": "law",
+      "check": "leg fleet",
+      "ok": true,
+      "detail": "assessed today from the dispatched run's own job logs; a red provisioning seat is not a kit measurement"
+    },
+    {
+      "group": "law",
+      "check": "leg Reply batch",
+      "ok": true,
+      "detail": "2"
+    },
+    {
+      "group": "law",
+      "check": "leg Child RFC",
+      "ok": true,
+      "detail": "1"
+    },
+    {
+      "group": "seat",
+      "check": "marker pve1",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "seat",
+      "check": "marker MEASURED",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "seat",
+      "check": "marker PocketCHIP @ 192.168.1.203",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "seat",
+      "check": "marker PENDING",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "seat",
+      "check": "marker uConsole R01",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "seat",
+      "check": "marker fleet",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "seat",
+      "check": "marker nine seats",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "seat",
+      "check": "marker three runtimes",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "seat",
+      "check": "marker 27 seat-runs",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "seat",
+      "check": "marker zero failures",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "seat",
+      "check": "marker not re-run today",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "seat",
+      "check": "marker ABSENT",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "seat",
+      "check": "marker no public writes",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "kvnloo",
+      "check": "branch head verified",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "kvnloo",
+      "check": "branch tests",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "kvnloo",
+      "check": "branch read head store",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "kvnloo",
+      "check": "branch read-restore blocker",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "kvnloo",
+      "check": "read cut tests",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "kvnloo",
+      "check": "read cut store",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "kvnloo",
+      "check": "read cut instrument",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "kvnloo",
+      "check": "read cut comparator",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "kvnloo",
+      "check": "read cut results",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "kvnloo",
+      "check": "compaction probes pending",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "kvnloo",
+      "check": "pin harness pending",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "kvnloo",
+      "check": "uconsole not claimed",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "kvnloo",
+      "check": "addendum hashes",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "kvnloo",
+      "check": "add-on head",
+      "ok": true,
+      "detail": "0cd180ea9a98893236a54f968a4f8b2bf7c41d8c"
+    },
+    {
+      "group": "kvnloo",
+      "check": "add-on probe 10/10",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "kvnloo",
+      "check": "add-on mutant 0/10",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "kvnloo",
+      "check": "add-on suites 91",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "kvnloo",
+      "check": "add-on head commit",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

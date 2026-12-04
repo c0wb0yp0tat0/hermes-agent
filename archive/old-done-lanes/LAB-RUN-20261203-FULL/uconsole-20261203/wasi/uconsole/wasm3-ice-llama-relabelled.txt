@@ -1,0 +1,15 @@
+UTC 2026-12-03T19:20:37Z
+cmd: xcheck.py --file /home/cpi/lab-20261203-full/LAB-RUN/work/wasi-record/ice-llama-relabelled.jsonl
+runtime: /home/cpi/lab-20261203-full/LAB-RUN/wasm3-riscv64
+rc=0
+{
+  "items": 126,
+  "agree": 126,
+  "disagree": 0,
+  "unscored": 0,
+  "agreement": 1.0,
+  "wasm": "scorer.wasm",
+  "runtime": "wasm3-riscv64"
+}
+RESULT: RUNTIME-INVARIANT
+

@@ -1,0 +1,118 @@
+{
+ "addendum": "kvnloo lean-substrate test \u2014 FULL campaign Phase 4",
+ "utc": "2026-12-03T19:22:35Z",
+ "order": "test kvnloo's lean-memory-substrate branch cold; its own suite; the read-restore kit against branch head and read cut; /pin acknowledgement; check for new probes",
+ "branch": {
+  "repo": "github.com/kvnloo/hermes-agent",
+  "ref": "refs/heads/feat/lean-memory-substrate",
+  "head_ls_remote": "30d8f534f1f02eed9fb116fcb11ae7b9cc9165d8",
+  "head_gh_api": "30d8f534f1f02eed9fb116fcb11ae7b9cc9165d8",
+  "head_local": "30d8f534f1f02eed9fb116fcb11ae7b9cc9165d8",
+  "read_cut": "ec649ad9d0907e7a3d4c98d82f7e3ba6a75f410a",
+  "read_head_store_sha256": "34a3bb1943911c87fdb7371cb6376928e0f9888663e3e623eaa0f2ad35a00386",
+  "read_cut_store_sha256": "a43818a69ce7dad506f680e8701d7e4e665c73d853b0b4bd2776fa0747a1586a",
+  "read_action_present_at_head": false
+ },
+ "expectations_from_order": {
+  "read_restore_cycles": 320,
+  "instrument_sha256": "9e45b168282a9b97ccb5797373bff97230200348ebbce0321307c6f62735c462",
+  "comparator_sha256": "4fa0d60ad81ef84e46cde5e121437f2ddfe0339c42a3df9ef884d82490057131",
+  "branch_tests": "75 passed",
+  "read_cut_tests": "88 passed",
+  "note": "expectations operator's, not chosen after a result"
+ },
+ "results": {
+  "branch_head_pytest": {
+   "tests": 75,
+   "passed": 75,
+   "seconds": 4.74,
+   "receipt": "receipts/branch-head-pytest.txt",
+   "sha256": "25a86da8fe95ef4d7adc4d2b674438fb09ffc936156ccf4c162802f4fbbb4957"
+  },
+  "branch_head_read_restore": {
+   "store_sha256": "34a3bb1943911c87fdb7371cb6376928e0f9888663e3e623eaa0f2ad35a00386",
+   "binding": "unverified (ALLOW_UNVERIFIED_STORE=1)",
+   "cycles": 320,
+   "result": "BLOCKED AT IMPORT: ModuleNotFoundError: No module named 'approval'",
+   "exit": 1,
+   "receipt": "receipts/branch-head-read-restore.txt",
+   "sha256": "bdf71f023a4e79d027b66046c8960b51e1326e622239ae55064ef3d50db8b60d"
+  },
+  "read_cut_ec649ad9_pytest": {
+   "tests": 88,
+   "passed": 88,
+   "seconds": 4.29,
+   "receipt": "receipts/read-cut-pytest.txt",
+   "sha256": "36e45433024afd1e1d9384cd48dafb5a73b901a94365d52436065b2ca85798fb"
+  },
+  "read_cut_ec649ad9_read_restore": {
+   "store_sha256": "a43818a69ce7dad506f680e8701d7e4e665c73d853b0b4bd2776fa0747a1586a",
+   "binding": "pinned",
+   "cycles": 320,
+   "instrument_sha256": "9e45b168282a9b97ccb5797373bff97230200348ebbce0321307c6f62735c462",
+   "instrument_result": "ALL PASS",
+   "comparator_sha256": "4fa0d60ad81ef84e46cde5e121437f2ddfe0339c42a3df9ef884d82490057131",
+   "comparator_result": "UNCHANGED",
+   "exit": 0,
+   "receipt": "receipts/read-cut-read-restore.txt",
+   "sha256": "7d5ea012591ece1cf3fd925f69ed9bc8d7009a8174c0418b31abd11fd5097fa6"
+  },
+  "two_compaction_time_fixes": {
+   "present_at_lean_head": false,
+   "anchor_snapshot_fix": "landed on the #116673 add-on branch at 0cd180ea and measured 10/10 with the fix, 0/10 with the fix reversed",
+   "compacted_stub_fix": "not present at the lean head or on the #116673 add-on branch; waits its cut",
+   "evidence": "lean head unchanged at 30d8f534; add-on branch 0cd180ea changes tools/memory_tool_store.py anchor read and test_memory_chain_docs.py only; grep finds no compacted memory(action=read, doc=...) stub naming the doc",
+   "standing": "anchor fix measured on its own branch; the lean-substrate cut still waits its two named probes"
+  },
+  "pin_113309_harness": {
+   "suite": "34/34 ACKNOWLEDGED from prior first-hand verification: 12 acceptance + 5 frame + 2 cross-session + 15 matrix at 1d3048d82d (VETTING-LEDGER-20261125.md, PIN-REPLICATION-GUIDE 5a490b5e)",
+   "runnable_harness_on_branch": false,
+   "evidence": "no 113309 reference and no 4x pin-survival test on the branch or in the kits",
+   "standing": "branch-side add-on harness pending; pre-registered; waits its harness",
+   "runnable_harness": false
+  },
+  "new_probes_check": {
+   "checked_utc": "2026-12-03T19:32:49Z",
+   "result": "FOUND and RUN on #116673 add-on branch memory-chain-doc-addons-116673 at 0cd180ea; lean branch unchanged",
+   "lean_branch_probes": "none landed",
+   "addon_branch_probes": "anchor-snapshot probe run 10/10, mutant control 0/10; selected memory suites 91 passed"
+  },
+  "uconsole_suite": {
+   "ran": false,
+   "reason": "pytest absent (no uv); no system-wide install for this run",
+   "suite_weight_on_pve1": "75 tests / 4.74 s",
+   "note": "uConsole phase-1 and WASI legs measured in ../uconsole-20261203/"
+  },
+  "addons_116673": {
+   "branch": "memory-chain-doc-addons-116673",
+   "head": "0cd180ea9a98893236a54f968a4f8b2bf7c41d8c",
+   "base": "on Finn763's #116673 head 60a2e15638 with b6ff7dae98 (chain-doc read/write race fix)",
+   "commits": [
+    "0de4f05e style/ruff",
+    "0cd180ea anchor chain_docs+orphan_docs from one snapshot under the anchor lock"
+   ],
+   "new_probe": {
+    "name": "test_anchor_read_never_lists_a_doc_as_both_chained_and_orphaned",
+    "with_fix": "10/10 pass",
+    "without_fix_mutant_control": "0/10 pass (10/10 fail)",
+    "receipts": [
+     "receipts/addons-116673-pytest.txt",
+     "receipts/addons-116673-mutant-control.txt"
+    ]
+   },
+   "selected_memory_suites": {
+    "tests": 91,
+    "passed": 91,
+    "seconds": 7.96,
+    "files": [
+     "tests/tools/test_memory_chain_docs.py",
+     "tests/tools/test_memory_tool.py",
+     "tests/tools/test_memory_tool_schema.py",
+     "tests/tools/test_memory_tool_import_fallback.py"
+    ],
+    "receipt": "receipts/addons-116673-pytest.txt"
+   },
+   "note": "this is the #116673 add-on branch, not the lean-substrate head; kvnloo's comment reports 174 passed for his fuller memory-suite selection, while this run's selected four files are 91 passed"
+  }
+ }
+}

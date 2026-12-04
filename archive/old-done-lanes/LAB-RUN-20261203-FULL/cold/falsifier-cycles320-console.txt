@@ -1,0 +1,78 @@
+UTC_START 2026-12-03T19:10:06Z
+STORE_SHA256: f4ddc1b24111971f0693b6b2cc633baf36c4c5847f9c358bdb8435c8c2d5a66f
+STORE_BINDING: unverified (ALLOW_UNVERIFIED_STORE=1)
+{
+  "bucket": 50,
+  "buckets": [
+    {
+      "from": 1,
+      "misses": 50,
+      "to": 50
+    },
+    {
+      "from": 51,
+      "misses": 50,
+      "to": 100
+    },
+    {
+      "from": 101,
+      "misses": 50,
+      "to": 150
+    },
+    {
+      "from": 151,
+      "misses": 50,
+      "to": 200
+    },
+    {
+      "from": 201,
+      "misses": 50,
+      "to": 250
+    },
+    {
+      "from": 251,
+      "misses": 50,
+      "to": 300
+    },
+    {
+      "from": 301,
+      "misses": 20,
+      "to": 320
+    }
+  ],
+  "cold_detail_resolution": 0.0,
+  "cold_details_survived": 0,
+  "cold_details_total": 20,
+  "concurrent": {
+    "final_converged": false,
+    "rollbacks": 0,
+    "writer_patches": 200
+  },
+  "cycles": 320,
+  "miss_rate": 1.0,
+  "miss_total": 320,
+  "null_arm": {
+    "reads": 20,
+    "stable": true
+  },
+  "oracle": {
+    "phantom_reads": 0,
+    "stale_reads": 320
+  },
+  "pressure": {
+    "add_refused": true,
+    "entries": 80,
+    "survivors": 0
+  },
+  "proper_time": {
+    "bits_rewritten": 14480,
+    "cycles": 320
+  },
+  "store": "6609dac"
+}
+RECEIPT_SHA256: d80dd725c79facafaf23414438ff9f4547ed6d67924f33e15853788631e06087
+SIDE-ENV-DATE (unhashed): /root/.hermes/cache/scratch/rr_fixture_cc2lx326/SIDE-ENV-DATE.json
+CLOCK external_s=0.315371 bits_rewritten=14480 bits_per_s=45914.177
+RESULT: FINDING
+EXIT 1
+UTC_END 2026-12-03T19:10:06Z

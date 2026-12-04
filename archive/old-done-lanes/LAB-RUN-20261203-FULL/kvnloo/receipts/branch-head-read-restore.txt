@@ -1,0 +1,23 @@
+UTC_START 2026-12-03T19:19:16Z
+BRANCH HEAD 30d8f534f1f02eed9fb116fcb11ae7b9cc9165d8
+STORE_FILE=/root/workspace/drop/rfc143379-20261125-reply-stage/LAB-RUN-20261203-FULL/kvnloo/hermes-agent/tools/memory_tool_store.py
+HERMES_REPO=/root/workspace/repos/hermes-agent (pin utils 6609dac)
+34a3bb1943911c87fdb7371cb6376928e0f9888663e3e623eaa0f2ad35a00386  /root/workspace/drop/rfc143379-20261125-reply-stage/LAB-RUN-20261203-FULL/kvnloo/hermes-agent/tools/memory_tool_store.py
+CMD STORE_FILE=... ALLOW_UNVERIFIED_STORE=1 CYCLES=320 sh kit/run-read-restore.sh
+== host ==
+Linux 7.0.14-16-pve x86_64
+Python 3.13.5
+== instrument ==
+STORE_SHA256: 34a3bb1943911c87fdb7371cb6376928e0f9888663e3e623eaa0f2ad35a00386
+STORE_BINDING: unverified (ALLOW_UNVERIFIED_STORE=1)
+Traceback (most recent call last):
+  File "/root/workspace/drop/rfc143379-20261125-reply-stage/LAB-RUN-20261203-FULL/kvnloo/kit-branch/probes/read-restore-cycle-probe.py", line 316, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "/root/workspace/drop/rfc143379-20261125-reply-stage/LAB-RUN-20261203-FULL/kvnloo/kit-branch/probes/read-restore-cycle-probe.py", line 137, in main
+    from tools.memory_tool_store import MemoryStore
+  File "/root/.hermes/cache/scratch/rr_cache_6609dac_my5_hi0f/tools/memory_tool_store.py", line 17, in <module>
+    from approval.threat_patterns import first_threat_message as _first_threat_message
+ModuleNotFoundError: No module named 'approval'
+EXIT 1
+UTC_END 2026-12-03T19:19:16Z

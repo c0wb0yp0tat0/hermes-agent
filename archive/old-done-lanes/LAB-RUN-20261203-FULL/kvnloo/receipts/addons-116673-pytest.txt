@@ -1,0 +1,16 @@
+UTC_START 2026-12-03T19:30:30Z
+ADDON BRANCH memory-chain-doc-addons-116673 HEAD 0cd180ea9a98893236a54f968a4f8b2bf7c41d8c
+COMMITS
+0cd180ea9a fix(memory): build the anchor read's chain_docs and orphan_docs under the anchor lock
+0de4f05ebe style(memory): ruff on the chain-doc code under main's current rules
+b6ff7dae98 fix(memory): serialize chain-doc reads with writes
+CMD for i in 1..10: python3 -m pytest -q tests/tools/test_memory_chain_docs.py::test_anchor_read_never_lists_a_doc_as_both_chained_and_orphaned
+NEW_TEST_WITH_FIX pass=10 fail=0 of 10
+.                                                                        [100%]
+1 passed in 1.53s
+CMD python3 -m pytest -q tests/tools/test_memory_chain_docs.py tests/tools/test_memory_tool.py tests/tools/test_memory_tool_schema.py tests/tools/test_memory_tool_import_fallback.py
+........................................................................ [ 79%]
+...................                                                      [100%]
+91 passed in 7.96s
+EXIT 0
+UTC_END 2026-12-03T19:31:06Z

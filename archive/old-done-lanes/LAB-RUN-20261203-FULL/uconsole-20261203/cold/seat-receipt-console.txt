@@ -1,0 +1,3 @@
+SEAT_RECEIPT d20e648f72ab95fdb5e833357fd3820012de4a7755cbbc883c34e5bd1febdc00
+CHECKS {"contour_pass": true, "contour_unchanged": true, "entrypoint_pass": true, "falsifier_caught": true, "gate_receipt_match": true, "mutant_sha_check": true, "pik_pass": true, "pik_unchanged": true, "pilot_envelope": true, "readkit_envelope": true}
+WROTE /home/cpi/lab-20261203-full/LAB-RUN/seat-receipt.json

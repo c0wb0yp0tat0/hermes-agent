@@ -1,0 +1,2 @@
+f4ddc1b24111971f0693b6b2cc633baf36c4c5847f9c358bdb8435c8c2d5a66f  /root/workspace/drop/rfc143379-20261125-reply-stage/LAB-RUN-20261203-FULL/work/mutant-stale.py
+expected EXIT 1
