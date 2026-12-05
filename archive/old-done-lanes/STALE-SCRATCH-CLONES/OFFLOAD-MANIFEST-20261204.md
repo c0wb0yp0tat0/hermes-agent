@@ -48,4 +48,9 @@ The full content is on the remote at the pinned commit; no bundle or copy is kep
 
 ## Addendum (post-removal)
 
-*To be appended after the clone is removed, with the measured `df -B1 /` figure.*
+Recorded 2026-12-05 ~02:1x UTC. The clone is removed and the path no longer exists.
+`df -B1 /` before removal: 4,675,452,928 B free; after: 6,473,846,784 B free —
++1,798,393,856 B freed (the removed clone measured 1,683,745,454 B with `du -sb`;
+the difference is filesystem block overhead). `df -h /`: 6.1G avail, 91% used.
+No replacement clone was created. Re-clone command is above; the pinned commit
+`01bb14a90b9d48c7589a66f5c245149882a2023e` remains on the remote study branch.
