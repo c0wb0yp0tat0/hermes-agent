@@ -244,9 +244,9 @@ if [ -f kit/wasm/bg_review_coverage.wasm ]; then
         [ -n "$rt" ] || continue
         [ -x "$rt" ] || continue
         COVOUT=$("$rt" kit/wasm/bg_review_coverage.wasm 2>&1)
-        P=$(printf '%s' "$COVOUT" | grep -aE '^prefix RECEIPT_SHA256' | cut -d' ' -f3)
-        F=$(printf '%s' "$COVOUT" | grep -aE '^fix RECEIPT_SHA256' | cut -d' ' -f3)
-        M=$(printf '%s' "$COVOUT" | grep -aE '^main RECEIPT_SHA256' | cut -d' ' -f3)
+        P=$(printf '%s' "$COVOUT" | grep -aE '^prefix RECEIPT_SHA256' | cut -d' ' -f3 | tr -d '\r')
+        F=$(printf '%s' "$COVOUT" | grep -aE '^fix RECEIPT_SHA256' | cut -d' ' -f3 | tr -d '\r')
+        M=$(printf '%s' "$COVOUT" | grep -aE '^main RECEIPT_SHA256' | cut -d' ' -f3 | tr -d '\r')
         if [ "$P" = "729ccfede59adf1784f7d57de731077b43f689819f21e4d0afc17563eaf31729" ] \
            && [ "$F" = "be1a15bf9c4122af2961f2d035dd1f06a17f958800727667a717856439dd3fb6" ] \
            && [ "$M" = "be1a15bf9c4122af2961f2d035dd1f06a17f958800727667a717856439dd3fb6" ]; then
