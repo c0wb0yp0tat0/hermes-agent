@@ -871,3 +871,110 @@ class TestBackslashDoublingDrift:
         result, count, _strategy, err = self.replace(content, old, new)
         assert count == 1 and err is None
         assert result == "print('hello there')\nrest = 1\n"
+
+
+class TestWrongRegionGuard:
+    """The #54572 class: a similarity-strategy match whose region is not
+    substantially the same text as old_string must be refused, not applied.
+    Regression for the 0.90 normalized-similarity floor (PR #54575's shape,
+    re-verified on current main by the rig's patch-fuzzy-54572-20261205 run)."""
+
+    def test_block_anchor_wrong_region_refused(self):
+        """old_string absent; only first/last lines shared — the region must
+        not be replaced (the issue's C1 reproduction)."""
+        content = (
+            "def handler(request):\n"
+            "    audit_log(request.user_id)\n"
+            "    return process(request)\n"
+        )
+        old_string = (
+            "def handler(request):\n"
+            "    validate(request.token)\n"
+            "    return process(request)"
+        )
+        new_string = (
+            "def handler(request):\n"
+            "    rate_limit(request)\n"
+            "    return process(request)"
+        )
+        new_content, count, strategy, err = fuzzy_find_and_replace(
+            content, old_string, new_string)
+        assert count == 0, (
+            f"wrong region replaced via {strategy}: {new_content!r}")
+        assert err is not None
+        assert new_content == content  # untouched
+
+    def test_context_aware_wrong_region_refused(self):
+        """The four-line variant: only first/last lines line up."""
+        content = (
+            "def transfer(amount, dst):\n"
+            "    check_balance(amount)\n"
+            "    ledger.debit(amount, dst)\n"
+            "    return receipt(dst)\n"
+        )
+        old_string = (
+            "def transfer(amount, dst):\n"
+            "    # TODO add logging here\n"
+            "    pass\n"
+            "    return receipt(dst)"
+        )
+        new_content, count, strategy, err = fuzzy_find_and_replace(
+            content, old_string,
+            "def transfer(amount, dst):\n    audit(amount, dst)\n    return receipt(dst)")
+        assert count == 0, (
+            f"wrong region replaced via {strategy}: {new_content!r}")
+        assert new_content == content
+
+    def test_exact_match_still_applies(self):
+        """Control: the exact path is untouched by the guard."""
+        content = (
+            "def handler(request):\n"
+            "    audit_log(request.user_id)\n"
+            "    return process(request)\n"
+        )
+        old_string = (
+            "def handler(request):\n"
+            "    audit_log(request.user_id)\n"
+            "    return process(request)"
+        )
+        new_content, count, strategy, err = fuzzy_find_and_replace(
+            content, old_string,
+            "def handler(request):\n    rate_limit(request)\n    return process(request)")
+        assert count == 1
+        assert err is None
+        assert "rate_limit" in new_content
+
+    def test_no_match_still_refused(self):
+        """Control: the no-anchor path is untouched by the guard."""
+        content = (
+            "def handler(request):\n"
+            "    audit_log(request.user_id)\n"
+            "    return process(request)\n"
+        )
+        old_string = "def totally_unrelated():\n    nothing_here()\n    return 0"
+        new_content, count, _, err = fuzzy_find_and_replace(
+            content, old_string, "x")
+        assert count == 0
+        assert err is not None
+        assert new_content == content
+
+    def test_legitimate_drift_still_applies(self):
+        """A one-line drift (comment appended) is the same text modulo
+        whitespace — the 0.90 floor must not break the legitimate rescue."""
+        content = (
+            "def handler(request):\n"
+            "    audit_log(request.user_id)  # keep\n"
+            "    return process(request)\n"
+        )
+        old_string = (
+            "def handler(request):\n"
+            "    audit_log(request.user_id)\n"
+            "    return process(request)"
+        )
+        new_content, count, strategy, err = fuzzy_find_and_replace(
+            content, old_string,
+            "def handler(request):\n    rate_limit(request)\n    return process(request)")
+        assert count == 1, (
+            f"legitimate drift refused via {strategy}: {err}")
+        assert err is None
+        assert "rate_limit" in new_content

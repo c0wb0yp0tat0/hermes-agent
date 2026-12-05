@@ -342,3 +342,33 @@ class TestExpandPath:
             assert "~" not in result
 
 # ── Terminal output cleanliness ──────────────────────────────────────────
+
+
+class TestPatchReplaceWrongRegion:
+    """The #54572 class at the live patch_replace surface: a non-exact
+    old_string whose region is not substantially the same text must be
+    refused, not applied (the coverage gap the triage noted)."""
+
+    def test_wrong_region_refused_live(self, ops, tmp_path):
+        from tools.fuzzy_match import fuzzy_find_and_replace
+        content = (
+            "def handler(request):\n"
+            "    audit_log(request.user_id)\n"
+            "    return process(request)\n"
+        )
+        old = (
+            "def handler(request):\n"
+            "    validate(request.token)\n"
+            "    return process(request)"
+        )
+        # pin the refusal at the module level: the guard drops the match
+        _new, count, _strategy, err = fuzzy_find_and_replace(content, old, "pass", False)
+        assert count == 0 and err is not None
+        path = tmp_path / "wrong-region.txt"
+        path.write_text(content)
+        result = ops.patch_replace(
+            str(path), old,
+            "def handler(request):\n    rate_limit(request)\n    return process(request)")
+        assert result.error is not None, (
+            f"wrong region was replaced live: {path.read_text()!r}")
+        assert path.read_text() == content  # untouched

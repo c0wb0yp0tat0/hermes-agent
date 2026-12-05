@@ -307,6 +307,23 @@ def _strategy_context_aware(content: str, pattern: str) -> list[Span]:
 
     return _window_spans(content, content_lines, n, accept)
 
+# These same two strategies are also the only ones that can accept a region whose
+# *content* differs from old_string by more than formatting. They are reached only after
+# every formatting-tolerant strategy has already failed, so when they fire, old_string is
+# not present except as an approximate shape. A match that is the same block with a line
+# or two drifted is a useful rescue; a block that merely shares its first/last line with
+# old_string (block_anchor accepts a middle only 0.50 similar), or a short line that is
+# only 0.80 similar (context_aware's per-line floor), means we would overwrite text the
+# caller never named. Require the matched region to be substantially the same text.
+_FUZZY_CONTENT_FLOOR = 0.90
+
+
+def _normalized_similarity(region: str, pattern: str) -> float:
+    """Similarity of two strings ignoring unicode form and whitespace runs."""
+    def _norm(s: str) -> str:
+        return re.sub(r"\s+", " ", _unicode_normalize(s)).strip()
+    return SequenceMatcher(None, _norm(region), _norm(pattern)).ratio()
+
 
 # Ordered chain: precise strategies first, similarity-based last.
 STRATEGIES: list[tuple[str, Callable[[str, str], list[Span]]]] = [
@@ -466,6 +483,18 @@ def _run_strategy_chain(content: str, old_string: str, new_string: str, replace_
             drift_err = _detect_escape_drift(content, matches, old_string, new_string)
             if drift_err:
                 return content, 0, None, drift_err
+
+        # Content-divergence guard (PR #54575's 0.90 floor, applied to current
+        # main): drop any similarity-strategy match that is not substantially
+        # the same text as old_string; if nothing survives, fall through to the
+        # no-match path instead of editing the wrong place.
+        if strategy_name in SIMILARITY_STRATEGIES:
+            matches = [
+                (start, end) for (start, end) in matches
+                if _normalized_similarity(content[start:end], old_string) >= _FUZZY_CONTENT_FLOOR
+            ]
+            if not matches:
+                continue
 
         effective_new = _maybe_unescape_new_string(new_string, content, matches, old_string)
         new_content = _apply_replacements(
