@@ -12,11 +12,9 @@ jobs:
           - ubuntu-latest
           - loom
           - blacksmith-4vcpu-ubuntu-2404
-          - [self-hosted, Windows]
           - avrea-ubuntu-latest-2-vcpu
           - avrea-ubuntu-latest-arm-2-vcpu
           - avrea-macos-26-8-vcpu
-          - avrea-windows-2025-2-vcpu
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 30
     steps:
@@ -34,5 +32,38 @@ jobs:
         shell: bash
         run: |
           export PATH="$HOME/.wasmedge/bin:$PATH"
-          uname -srm 2>/dev/null || ver
+          export LD_LIBRARY_PATH="$HOME/.wasmedge/lib:${LD_LIBRARY_PATH:-}"
+          uname -srm
           sh bench/crosscheck.sh
+  windows-bench:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner:
+          - avrea-windows-2025-2-vcpu
+          - [self-hosted, Windows]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            bench
+      - name: wasmedge (windows zip)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $home = Join-Path $PWD ".home"; New-Item -ItemType Directory -Force -Path $home | Out-Null
+          $zip = Join-Path $home "wasmedge.zip"
+          Invoke-WebRequest -Uri "https://github.com/WasmEdge/WasmEdge/releases/download/0.14.1/WasmEdge-0.14.1-windows.zip" -OutFile $zip
+          Expand-Archive -Path $zip -DestinationPath $home -Force
+          $bin = Get-ChildItem -Path $home -Recurse -Filter "wasmedge.exe" | Select-Object -First 1 -ExpandProperty DirectoryName
+          Write-Host "wasmedge at: $bin"
+          Add-Content -Path $env:GITHUB_PATH -Value $bin
+      - name: the bench (pwsh door)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          python3 --version
+          wasmedge --version
+          powershell -ExecutionPolicy Bypass -File bench/run-bench.ps1
