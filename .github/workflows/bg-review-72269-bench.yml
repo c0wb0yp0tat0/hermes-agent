@@ -32,7 +32,8 @@ jobs:
         shell: bash
         run: |
           export PATH="$HOME/.wasmedge/bin:$PATH"
-          export LD_LIBRARY_PATH="$HOME/.wasmedge/lib:${LD_LIBRARY_PATH:-}"
+          [ -f "$HOME/.wasmedge/env" ] && . "$HOME/.wasmedge/env"
+          export LD_LIBRARY_PATH="$(dirname "$(find "$HOME/.wasmedge" -name 'libwasmedge.so*' 2>/dev/null | head -1)"):${LD_LIBRARY_PATH:-}"
           uname -srm
           sh bench/crosscheck.sh
   windows-bench:
@@ -53,11 +54,12 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = "Stop"
-          $home = Join-Path $PWD ".home"; New-Item -ItemType Directory -Force -Path $home | Out-Null
-          $zip = Join-Path $home "wasmedge.zip"
+          $benchhome = Join-Path $PWD ".home"
+          New-Item -ItemType Directory -Force -Path $benchhome | Out-Null
+          $zip = Join-Path $benchhome "wasmedge.zip"
           Invoke-WebRequest -Uri "https://github.com/WasmEdge/WasmEdge/releases/download/0.14.1/WasmEdge-0.14.1-windows.zip" -OutFile $zip
-          Expand-Archive -Path $zip -DestinationPath $home -Force
-          $bin = Get-ChildItem -Path $home -Recurse -Filter "wasmedge.exe" | Select-Object -First 1 -ExpandProperty DirectoryName
+          Expand-Archive -Path $zip -DestinationPath $benchhome -Force
+          $bin = Get-ChildItem -Path $benchhome -Recurse -Filter "wasmedge.exe" | Select-Object -First 1 -ExpandProperty DirectoryName
           Write-Host "wasmedge at: $bin"
           Add-Content -Path $env:GITHUB_PATH -Value $bin
       - name: the bench (pwsh door)
