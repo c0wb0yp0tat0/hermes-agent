@@ -1,0 +1,38 @@
+name: bg-review-72269-bench
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  bench:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner:
+          - ubuntu-latest
+          - loom
+          - blacksmith-4vcpu-ubuntu-2404
+          - [self-hosted, Windows]
+          - avrea-ubuntu-latest-2-vcpu
+          - avrea-ubuntu-latest-arm-2-vcpu
+          - avrea-macos-26-8-vcpu
+          - avrea-windows-2025-2-vcpu
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            bench
+      - name: wasmedge
+        shell: bash
+        run: |
+          export HOME="$PWD/.home"; mkdir -p "$HOME"
+          curl -sSf https://raw.githubusercontent.com/WasmEdge/WasmEdge/master/utils/install.sh | bash
+          echo "$HOME/.wasmedge/bin" >> "$GITHUB_PATH"
+      - name: the bench
+        shell: bash
+        run: |
+          export PATH="$HOME/.wasmedge/bin:$PATH"
+          uname -srm 2>/dev/null || ver
+          sh bench/crosscheck.sh
