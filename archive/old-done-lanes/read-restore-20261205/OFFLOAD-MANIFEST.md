@@ -49,6 +49,24 @@ git -C /tmp/kvnloo-memv3-check worktree add /tmp/e8-d9c10e d9c10eac65e775fd99d71
 - `/root/workspace/drop/` and the MISSION-MAP are untouched by this fold.
 - The clones are removed only after this manifest is committed and pushed and the containment/clean-worktree/no-open-handle checks above are recorded; the addendum records the post-removal disk figure.
 
-## Status
+## Addendum (post-removal)
 
-Staged: archive + ledger recorded; clones verified clean and contained. Removal follows the push; the addendum below carries the post-removal figures.
+*Recorded 2026-12-05 ~08:3x UTC, after the commit/push above. Remote tip verified: `e27a54cb6e8` on `study/rfc-143379-rig-20261105` (ls-remote).*
+
+The five paths are gone: `kvnloo-memv3-check`, `head-a12b5846`, `pr-final`, `prhead-57fcfc22`, `judge-battery` (each re-checked for open fds/cwds immediately before `rm -rf`; 0 at removal). `df -B1 /`:
+
+| | free |
+|---|---:|
+| before removal | 3,184,840,704 B |
+| after removal | 5,613,535,232 B |
+| freed | **2,428,694,528 B (+2.26 GiB)** |
+
+The lane's apparent size was 2,046,680,661 B; the difference is filesystem block overhead. `df -h /`: 2.9G → 5.3G avail, 96% → 93% used.
+
+Left deliberately:
+
+- `/root/.hermes/cache/scratch/addons-mutant` (1.5G): a live `memory-chain-doc-addons-116673` clone at `0cd180ea9a` carrying an uncommitted 37-line memory-tool mutant diff (the anchor-lock/snapshot removal). Not a documented DONE lane and the diff is not recorded anywhere — export/commit it before any removal; that is the precondition, not this fold.
+- `/root/.hermes/cache/scratch/study-pr1` (784M): the live wire clone; not a lane.
+- The remaining large consumers are active study state or protected model homes (`/root/.hermes/tools`, `/root/.hermes/state.db`, `/root/.lmstudio`), not old DONE lanes.
+
+**Result:** 5.3G free (93% used), above the 5G disk-alert threshold; the 6G soft threshold is not cleared — the next lane candidate is `addons-mutant` only after its uncommitted diff is exported.
