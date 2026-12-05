@@ -35,4 +35,4 @@
 
 ## Addendum (post-removal)
 
-*Recorded 2026-12-05 ~14:5x UTC.* `df -B1 /` before → after: 2,126,815,232 → <after> B (+<freed>). `df -h /`: <before%> → <after%> used. The 6G soft line: <met/not met>.
+*Recorded 2026-12-05 ~14:5x UTC.* `df -B1 /` before → after: 2,126,815,232 → 7,061,954,560 B (+4,935,139,328 B = +4.60 GiB). `df -h /`: 2.0G avail, 98% used → 6.6G avail, 91% used. The 6G soft line: **met** (7G per `df -BG`).
