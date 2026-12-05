@@ -33,7 +33,7 @@ jobs:
         run: |
           export PATH="$HOME/.wasmedge/bin:$PATH"
           [ -f "$HOME/.wasmedge/env" ] && . "$HOME/.wasmedge/env"
-          export LD_LIBRARY_PATH="$(dirname "$(find "$HOME/.wasmedge" -name 'libwasmedge.so*' 2>/dev/null | head -1)"):${LD_LIBRARY_PATH:-}"
+          export LD_LIBRARY_PATH="$(dirname "$(find "$HOME" -name 'libwasmedge.so*' 2>/dev/null | head -1)"):${LD_LIBRARY_PATH:-}"
           uname -srm
           sh bench/crosscheck.sh
   windows-bench:
