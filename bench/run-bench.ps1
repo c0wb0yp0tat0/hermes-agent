@@ -11,12 +11,12 @@ foreach ($state in @("prefix", "fix", "main")) {
     $src = "bench/state-$state.py"
     $r1 = (python3 bench/receipt.py $src | Select-String "RECEIPT_SHA256").ToString().Split(" ")[1]
     $r2 = (Get-Content -Raw $src | wasmedge $wasm | Select-String "RECEIPT_SHA256").ToString().Split(" ")[1]
-    if (-not $r1) { Write-Error "$state: plain door printed no RECEIPT_SHA256 — harness fault"; exit 1 }
-    if (-not $r2) { Write-Error "$state: wasi door printed no RECEIPT_SHA256 — harness fault"; exit 1 }
+    if (-not $r1) { Write-Error "${state}: plain door printed no RECEIPT_SHA256 — harness fault"; exit 1 }
+    if (-not $r2) { Write-Error "${state}: wasi door printed no RECEIPT_SHA256 — harness fault"; exit 1 }
     Write-Host "$state plain: $r1"
     Write-Host "$state wasi : $r2"
-    if ($r1 -ne $r2) { Write-Error "$state: DIVERGED — a byte moved between the two"; exit 1 }
-    Write-Host "$state: IDENTICAL"
+    if ($r1 -ne $r2) { Write-Error "${state}: DIVERGED — a byte moved between the two"; exit 1 }
+    Write-Host "${state}: IDENTICAL"
 }
 Write-Host "CROSS-IMPLEMENTATION: IDENTICAL (3/3 states)"
 
