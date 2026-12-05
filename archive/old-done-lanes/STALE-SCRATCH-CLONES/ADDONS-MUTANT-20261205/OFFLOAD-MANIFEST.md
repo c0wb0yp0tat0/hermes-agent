@@ -44,3 +44,17 @@ git -C /tmp/addons-mutant apply raw-receipts/mutant.diff
 - The archived patch is a mutant record, not a fix: no live or PR branch is modified by this fold.
 - `/root/workspace/drop/` and the MISSION-MAP are untouched.
 - The clone is removed only after this manifest is committed and pushed and the checks above are recorded; the addendum carries the post-removal disk figure.
+
+## Addendum (post-removal)
+
+*Recorded 2026-12-05 ~08:5x UTC, after the commit/push above (manifest commit `d2742d55e0e`). The clone is gone: `rm -rf /root/.hermes/cache/scratch/addons-mutant`, re-checked for open fds/cwds immediately before removal (0 at removal). `df -B1 /`:*
+
+| | free |
+|---|---:|
+| before removal | 5,611,462,656 B |
+| after removal | 7,115,112,448 B |
+| freed | **1,503,649,792 B (+1.40 GiB)** |
+
+The clone's apparent size was 1,446,860,850 B; the difference is filesystem block overhead. `df -h /`: 5.3G → 6.7G avail, 93% → 90% used.
+
+**Cumulative result:** after the read-restore lane (2,428,694,528 B) and this stale clone (1,503,649,792 B), the host is at **6.7G free (90% used)** — above the 6G soft threshold, so the headroom-sweep alert should be clear. The remaining large consumers are the live wire clone (`study-pr1`, 784M), the active cron worktree (`repos/hermes-agent`, 3.3G), the private repo clone (1.1G), and the protected model home (`/root/.lmstudio`, excluded by rule) — not old DONE lanes.
