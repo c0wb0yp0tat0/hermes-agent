@@ -413,6 +413,13 @@ class MemoryStore:
                     return _drift_error(path, self._drift_backup(target, raw))
                 return result
             extra_fields = dict(result[2]) if len(result) > 2 else {}
+            # E8 chokepoint B: every success echo field goes through the same filter as read —
+            # a blocked entry's raw text never rides the confirmation fields back to the model.
+            # Safe entries pass through untouched (identity preserved).
+            filename = self._path_for(target).name
+            for _k in ("removed_entry", "replaced_entry", "patched_entry_before", "patched_entry_after"):
+                if _k in extra_fields and isinstance(extra_fields[_k], str):
+                    extra_fields[_k] = _sanitize_entry(extra_fields[_k], filename)
             # An oversized entry is either free text appended without a delimiter or an entry written before the limit was lowered. Pruning is the way
             # back under a lowered limit, so a write that only deletes entries proceeds; one that
             # drops an oversized entry keeps the snapshot first, as it may hold appended text.
@@ -503,7 +510,7 @@ class MemoryStore:
                matched_entry: Optional[str] = None) -> dict[str, Any]:
         """Locked find-and-splice inside the matched entry (#124582)."""
         def _apply(entries, limit):
-            idx = self._locate(entries, old_text, "patch", matched_entry)
+            idx = self._locate(entries, old_text, "patch", matched_entry, target)
             if isinstance(idx, dict):
                 return idx
             before = entries[idx]
@@ -527,30 +534,41 @@ class MemoryStore:
             return _error("old_text cannot be empty.", "missing_old_text")
         return self._edit(target, old_text.strip(), None, matched_entry)
 
-    def _locate(self, entries: list[str], old_text: str, verb: str, matched_entry: Optional[str] = None):
+    def _locate(self, entries: list[str], old_text: str, verb: str, matched_entry: Optional[str] = None,
+                target: Optional[str] = None):
         """Index of the entry *old_text* selects, or the error dict the edit returns. A write
         staged for approval carries the FULL entry it was reviewed against (*matched_entry*):
         only that exact entry qualifies, so replay never hits a newer entry that still
-        contains old_text."""
+        contains old_text. E8 chokepoint A: every model-facing error field (matches,
+        closest_entries) passes the sanitize filter here, at the source, so no caller can
+        opt out."""
         if matched_entry is not None:
             idx = _pinned_index(entries, matched_entry)
             return idx if idx is not None else _error(_stale_entry_message(matched_entry), "stale_entry")
         idx, ambiguous = _find_unique_match(entries, old_text)
         if ambiguous:
+            matches = [entries[i][:80] + ("..." if len(entries[i]) > 80 else "")
+                       for i in _substring_matches(entries, old_text)]
+            if target:
+                matches = self._sanitize_hints(target, matches)
             return _error(f"Multiple entries matched '{old_text}'. Be more specific.", "ambiguous",
-                          matches=[entries[i][:80] + ("..." if len(entries[i]) > 80 else "")
-                                   for i in _substring_matches(entries, old_text)])
+                          matches=matches)
         if idx is None:
             # No inventory echo: `read` is the accessor (same reasoning as _failure_with_entries).
             # closest_entries (S1) stays — it is the word-similarity hint, not the store.
-            return self._consolidation_failure(_no_match_error(entries, old_text, verb))
+            err = self._consolidation_failure(_no_match_error(entries, old_text, verb))
+            if target and err.get("closest_entries"):
+                err["closest_entries"] = self._sanitize_hints(target, err["closest_entries"])
+            if target and err.get("matches") and isinstance(err.get("matches"), list):
+                err["matches"] = self._sanitize_hints(target, err["matches"])
+            return err
         return idx
 
     def resolve_entry(self, target: str, old_text: str, verb: str) -> dict[str, Any]:
         """``{"success": True, "matched_entry": <full entry>}`` for the entry *old_text* selects
         now, read under the lock, or the error the direct edit would return."""
         def _resolve(entries, limit):
-            idx = self._locate(entries, old_text.strip(), verb)
+            idx = self._locate(entries, old_text.strip(), verb, None, target)
             return idx if isinstance(idx, dict) else {"success": True, "matched_entry": entries[idx]}
         return self._mutate(target, _resolve, skip_drift=True)
 
@@ -558,7 +576,7 @@ class MemoryStore:
               matched_entry: Optional[str] = None) -> dict[str, Any]:
         """Locked replace (``new_content`` set) or remove (None) of the entry matching *old_text*."""
         def _apply(entries, limit):
-            idx = self._locate(entries, old_text, "replace" if new_content else "remove", matched_entry)
+            idx = self._locate(entries, old_text, "replace" if new_content else "remove", matched_entry, target)
             if isinstance(idx, dict):
                 if idx.get("closest_entries"):
                     idx["closest_entries"] = self._sanitize_hints(target, idx["closest_entries"])
