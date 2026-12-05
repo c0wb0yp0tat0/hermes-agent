@@ -14,24 +14,18 @@ jobs:
             kit
             probes
             tools
-      - name: Use the existing WSL seat (no fresh install)
+      - name: Full kit on the existing WSL seat (no fresh OS install)
         shell: cmd
         run: |
           chcp 65001 >nul
           set WSL_UTF8=1
-          wsl.exe -l -v
           wsl.exe -l -q | findstr /C:"UbuntuProbe" >nul 2>&1
           if errorlevel 1 (
             echo UbuntuProbe_MISSING_DO_NOT_AUTO_IMPORT
             exit /b 1
           )
           for /f %%i in ('wsl.exe -d UbuntuProbe -- wslpath -u "%CD%"') do set WSLDIR=%%i
-          wsl.exe -d UbuntuProbe -- bash -lc "cd '%WSLDIR%' && bash kit/SEAT-KIT.sh --verify 2>&1 | tee wsl-kit.log"
-          findstr /C:"SEAT-KIT: KITTED" wsl-kit.log >nul 2>&1
-          if errorlevel 1 (
-            echo NOT_KITTED_KITTING_IN_EXISTING_DISTRO
-            wsl.exe -d UbuntuProbe -- bash -lc "cd '%WSLDIR%' && bash kit/SEAT-KIT.sh 2>&1 | tee -a wsl-kit.log"
-          )
+          wsl.exe -d UbuntuProbe -- bash -lc "cd '%WSLDIR%' && bash kit/SEAT-KIT.sh 2>&1 | tee wsl-kit.log"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
