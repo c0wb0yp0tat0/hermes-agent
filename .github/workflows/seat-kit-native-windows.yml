@@ -1,0 +1,40 @@
+name: seat-kit-native-windows
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  kit:
+    runs-on: [self-hosted, Windows]
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            kit
+            probes
+            tools
+      - name: Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Seat kit on native Windows (c0wb0y)
+        shell: bash
+        run: |
+          export PYTHON=python
+          bash kit/SEAT-KIT.sh --verify 2>&1 | tee kit-native-windows.log
+          grep -aq '^SEAT-KIT: KITTED' kit-native-windows.log || { echo "seat not kitted"; exit 1; }
+          grep -aE 'SEAT_RECEIPT|kit_sha256|^  (present|MISSING)' kit-native-windows.log | tail -6
+      - name: Attack battery, uncaptured
+        if: always()
+        shell: bash
+        run: |
+          export PYTHON=python
+          set -o pipefail
+          CYCLES=20 bash kit/run-attack-battery.sh 2>&1 | tail -30
+          echo "battery exit: ${PIPESTATUS[0]}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: seat-kit-native-windows
+          path: kit-native-windows.log
