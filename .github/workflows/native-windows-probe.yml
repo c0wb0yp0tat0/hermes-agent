@@ -9,7 +9,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Discover shells, git, python, node, WSL
-        shell: pwsh
+        shell: powershell
         run: |
           Write-Output "PATH=$env:PATH"
           Get-Command git,bash,python,py,node,wsl -ErrorAction SilentlyContinue | Format-Table Name,Source -AutoSize
