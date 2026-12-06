@@ -14,14 +14,23 @@ jobs:
             kit
             probes
             tools
-      - name: Python 3.13
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.13'
+      - name: Resolve Python (no setup-python; runner policy blocks ps1)
+        shell: bash
+        run: |
+          if command -v python >/dev/null 2>&1; then
+            echo "PYTHON=python" >> "$GITHUB_ENV"
+          elif command -v py >/dev/null 2>&1; then
+            echo "PYTHON=py" >> "$GITHUB_ENV"
+          else
+            curl -LsSf https://astral.sh/uv/install.sh | sh
+            export PATH="$HOME/.local/bin:$PATH"
+            uv python install 3.13
+            echo "PYTHON=$HOME/.local/bin/uv run --no-project --python 3.13 -- python" >> "$GITHUB_ENV"
+          fi
+          python --version 2>&1 || py --version 2>&1 || true
       - name: Seat kit on native Windows (c0wb0y)
         shell: bash
         run: |
-          export PYTHON=python
           bash kit/SEAT-KIT.sh --verify 2>&1 | tee kit-native-windows.log
           grep -aq '^SEAT-KIT: KITTED' kit-native-windows.log || { echo "seat not kitted"; exit 1; }
           grep -aE 'SEAT_RECEIPT|kit_sha256|^  (present|MISSING)' kit-native-windows.log | tail -6
@@ -29,7 +38,6 @@ jobs:
         if: always()
         shell: bash
         run: |
-          export PYTHON=python
           set -o pipefail
           CYCLES=20 bash kit/run-attack-battery.sh 2>&1 | tail -30
           echo "battery exit: ${PIPESTATUS[0]}"
