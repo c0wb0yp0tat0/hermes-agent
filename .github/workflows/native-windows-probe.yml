@@ -8,12 +8,17 @@ jobs:
     runs-on: [self-hosted, Windows]
     timeout-minutes: 10
     steps:
-      - name: Discover shells, git, python, node, WSL
-        shell: powershell
+      - name: Discover shells, git, python, node, WSL (cmd)
+        shell: cmd
         run: |
-          Write-Output "PATH=$env:PATH"
-          Get-Command git,bash,python,py,node,wsl -ErrorAction SilentlyContinue | Format-Table Name,Source -AutoSize
-          foreach ($p in @('C:\Program Files\Git\bin\bash.exe','C:\Program Files (x86)\Git\bin\bash.exe','C:\Program Files\Git\cmd\git.exe','C:\Windows\System32\bash.exe')) {
-            Write-Output "$p exists=$(Test-Path $p)"
-          }
+          echo PATH=%PATH%
+          where git 2>nul || echo NO_GIT
+          where bash 2>nul || echo NO_BASH
+          where python 2>nul || echo NO_PYTHON
+          where py 2>nul || echo NO_PY
+          where node 2>nul || echo NO_NODE
+          if exist "C:\Program Files\Git\bin\bash.exe" (echo GITBASH=yes) else (echo GITBASH=no)
+          if exist "C:\Program Files\Git\cmd\git.exe" (echo GITCMD=yes) else (echo GITCMD=no)
+          if exist "C:\Windows\System32\bash.exe" (echo WSLBASH=yes) else (echo WSLBASH=no)
           wsl.exe -l -v
+          exit /b 0
