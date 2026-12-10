@@ -1,3 +1,0 @@
-mining-report.json BYTE-IDENTICAL
-band-report.json BYTE-IDENTICAL
-refine-report.json BYTE-IDENTICAL
