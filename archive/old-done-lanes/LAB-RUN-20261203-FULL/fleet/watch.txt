@@ -1,0 +1,2288 @@
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* main full-seat-battery · 47182381640
+Triggered via workflow_dispatch less than a minute ago
+
+JOBS
+* seat (loom, p0tat0-loom) (ID 144524917079)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  * Full battery on p0tat0-loom
+  * Post Run actions/checkout@v4
+* seat (avrea-ubuntu-latest-arm-2-vcpu, avrea-linux-arm64) (ID 144524917495)
+  ✓ Set up job
+  ✓ Set up runner
+  * Run actions/checkout@v4
+  * The pin
+  * Python 3.15.2
+  * Full battery on avrea-linux-arm64
+  * Post Run actions/checkout@v4
+* seat (rig, pve1-rig) (ID 144524917575)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  * The pin
+  * Python 3.15.2
+  * Full battery on pve1-rig
+  * Post Run actions/checkout@v4
+* seat (avrea-windows-2025-2-vcpu, avrea-windows) (ID 144524917672)
+* seat (windows-latest, github-windows) (ID 144524917780)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  * The pin
+  * Python 3.15.2
+  * Full battery on github-windows
+  * Post Run actions/checkout@v4
+* seat (avrea-ubuntu-latest-2-vcpu, avrea-linux-x64) (ID 144524917804)
+  ✓ Set up job
+  ✓ Set up runner
+  * Run actions/checkout@v4
+  * The pin
+  * Python 3.15.2
+  * Full battery on avrea-linux-x64
+  * Post Run actions/checkout@v4
+* seat (avrea-macos-26-8-vcpu, avrea-macos) (ID 144524917805)
+* seat (ubuntu-latest, github-ubuntu-x64) (ID 144524917811)
+  ✓ Set up job
+  * Run actions/checkout@v4
+  * The pin
+  * Python 3.15.2
+  * Full battery on github-ubuntu-x64
+  * Post Run actions/checkout@v4
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* main full-seat-battery · 47182381640
+Triggered via workflow_dispatch less than a minute ago
+
+JOBS
+* seat (loom, p0tat0-loom) (ID 144524917079)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  * Full battery on p0tat0-loom
+  * Post Run actions/checkout@v4
+* seat (avrea-ubuntu-latest-arm-2-vcpu, avrea-linux-arm64) (ID 144524917495)
+  ✓ Set up job
+  ✓ Set up runner
+  * Run actions/checkout@v4
+  * The pin
+  * Python 3.15.2
+  * Full battery on avrea-linux-arm64
+  * Post Run actions/checkout@v4
+* seat (rig, pve1-rig) (ID 144524917575)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  * Python 3.15.2
+  * Full battery on pve1-rig
+  * Post Run actions/checkout@v4
+* seat (avrea-windows-2025-2-vcpu, avrea-windows) (ID 144524917672)
+* seat (windows-latest, github-windows) (ID 144524917780)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  * The pin
+  * Python 3.15.2
+  * Full battery on github-windows
+  * Post Run actions/checkout@v4
+* seat (avrea-ubuntu-latest-2-vcpu, avrea-linux-x64) (ID 144524917804)
+  ✓ Set up job
+  ✓ Set up runner
+  * Run actions/checkout@v4
+  * The pin
+  * Python 3.15.2
+  * Full battery on avrea-linux-x64
+  * Post Run actions/checkout@v4
+* seat (avrea-macos-26-8-vcpu, avrea-macos) (ID 144524917805)
+* seat (ubuntu-latest, github-ubuntu-x64) (ID 144524917811)
+  ✓ Set up job
+  * Run actions/checkout@v4
+  * The pin
+  * Python 3.15.2
+  * Full battery on github-ubuntu-x64
+  * Post Run actions/checkout@v4
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* main full-seat-battery · 47182381640
+Triggered via workflow_dispatch less than a minute ago
+
+JOBS
+✓ seat (loom, p0tat0-loom) in 21s (ID 144524917079)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  ✓ Full battery on p0tat0-loom
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* seat (avrea-ubuntu-latest-arm-2-vcpu, avrea-linux-arm64) (ID 144524917495)
+  ✓ Set up job
+  ✓ Set up runner
+  * Run actions/checkout@v4
+  * The pin
+  * Python 3.15.2
+  * Full battery on avrea-linux-arm64
+  * Post Run actions/checkout@v4
+* seat (rig, pve1-rig) (ID 144524917575)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  ✓ Full battery on pve1-rig
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* seat (avrea-windows-2025-2-vcpu, avrea-windows) (ID 144524917672)
+* seat (windows-latest, github-windows) (ID 144524917780)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  * Python 3.15.2
+  * Full battery on github-windows
+  * Post Run actions/checkout@v4
+* seat (avrea-ubuntu-latest-2-vcpu, avrea-linux-x64) (ID 144524917804)
+  ✓ Set up job
+  ✓ Set up runner
+  * Run actions/checkout@v4
+  * The pin
+  * Python 3.15.2
+  * Full battery on avrea-linux-x64
+  * Post Run actions/checkout@v4
+* seat (avrea-macos-26-8-vcpu, avrea-macos) (ID 144524917805)
+  ✓ Set up job
+  ✓ Set up runner
+  * Run actions/checkout@v4
+  * The pin
+  * Python 3.15.2
+  * Full battery on avrea-macos
+  * Post Run actions/checkout@v4
+* seat (ubuntu-latest, github-ubuntu-x64) (ID 144524917811)
+  ✓ Set up job
+  * Run actions/checkout@v4
+  * The pin
+  * Python 3.15.2
+  * Full battery on github-ubuntu-x64
+  * Post Run actions/checkout@v4
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* main full-seat-battery · 47182381640
+Triggered via workflow_dispatch less than a minute ago
+
+JOBS
+✓ seat (loom, p0tat0-loom) in 21s (ID 144524917079)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  ✓ Full battery on p0tat0-loom
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* seat (avrea-ubuntu-latest-arm-2-vcpu, avrea-linux-arm64) (ID 144524917495)
+  ✓ Set up job
+  ✓ Set up runner
+  * Run actions/checkout@v4
+  * The pin
+  * Python 3.15.2
+  * Full battery on avrea-linux-arm64
+  * Post Run actions/checkout@v4
+✓ seat (rig, pve1-rig) in 23s (ID 144524917575)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  ✓ Full battery on pve1-rig
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* seat (avrea-windows-2025-2-vcpu, avrea-windows) (ID 144524917672)
+* seat (windows-latest, github-windows) (ID 144524917780)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  * Full battery on github-windows
+  * Post Run actions/checkout@v4
+* seat (avrea-ubuntu-latest-2-vcpu, avrea-linux-x64) (ID 144524917804)
+  ✓ Set up job
+  ✓ Set up runner
+  * Run actions/checkout@v4
+  * The pin
+  * Python 3.15.2
+  * Full battery on avrea-linux-x64
+  * Post Run actions/checkout@v4
+* seat (avrea-macos-26-8-vcpu, avrea-macos) (ID 144524917805)
+  ✓ Set up job
+  ✓ Set up runner
+  ✓ Run actions/checkout@v4
+  * The pin
+  * Python 3.15.2
+  * Full battery on avrea-macos
+  * Post Run actions/checkout@v4
+* seat (ubuntu-latest, github-ubuntu-x64) (ID 144524917811)
+  ✓ Set up job
+  * Run actions/checkout@v4
+  * The pin
+  * Python 3.15.2
+  * Full battery on github-ubuntu-x64
+  * Post Run actions/checkout@v4
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* main full-seat-battery · 47182381640
+Triggered via workflow_dispatch less than a minute ago
+
+JOBS
+✓ seat (loom, p0tat0-loom) in 21s (ID 144524917079)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  ✓ Full battery on p0tat0-loom
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* seat (avrea-ubuntu-latest-arm-2-vcpu, avrea-linux-arm64) (ID 144524917495)
+  ✓ Set up job
+  ✓ Set up runner
+  * Run actions/checkout@v4
+  * The pin
+  * Python 3.15.2
+  * Full battery on avrea-linux-arm64
+  * Post Run actions/checkout@v4
+✓ seat (rig, pve1-rig) in 23s (ID 144524917575)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  ✓ Full battery on pve1-rig
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* seat (avrea-windows-2025-2-vcpu, avrea-windows) (ID 144524917672)
+* seat (windows-latest, github-windows) (ID 144524917780)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  * Full battery on github-windows
+  * Post Run actions/checkout@v4
+* seat (avrea-ubuntu-latest-2-vcpu, avrea-linux-x64) (ID 144524917804)
+  ✓ Set up job
+  ✓ Set up runner
+  * Run actions/checkout@v4
+  * The pin
+  * Python 3.15.2
+  * Full battery on avrea-linux-x64
+  * Post Run actions/checkout@v4
+* seat (avrea-macos-26-8-vcpu, avrea-macos) (ID 144524917805)
+  ✓ Set up job
+  ✓ Set up runner
+  ✓ Run actions/checkout@v4
+  * The pin
+  * Python 3.15.2
+  * Full battery on avrea-macos
+  * Post Run actions/checkout@v4
+* seat (ubuntu-latest, github-ubuntu-x64) (ID 144524917811)
+  ✓ Set up job
+  * Run actions/checkout@v4
+  * The pin
+  * Python 3.15.2
+  * Full battery on github-ubuntu-x64
+  * Post Run actions/checkout@v4
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* main full-seat-battery · 47182381640
+Triggered via workflow_dispatch less than a minute ago
+
+JOBS
+✓ seat (loom, p0tat0-loom) in 21s (ID 144524917079)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  ✓ Full battery on p0tat0-loom
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* seat (avrea-ubuntu-latest-arm-2-vcpu, avrea-linux-arm64) (ID 144524917495)
+  ✓ Set up job
+  ✓ Set up runner
+  * Run actions/checkout@v4
+  * The pin
+  * Python 3.15.2
+  * Full battery on avrea-linux-arm64
+  * Post Run actions/checkout@v4
+✓ seat (rig, pve1-rig) in 23s (ID 144524917575)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  ✓ Full battery on pve1-rig
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* seat (avrea-windows-2025-2-vcpu, avrea-windows) (ID 144524917672)
+* seat (windows-latest, github-windows) (ID 144524917780)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  * Full battery on github-windows
+  * Post Run actions/checkout@v4
+* seat (avrea-ubuntu-latest-2-vcpu, avrea-linux-x64) (ID 144524917804)
+  ✓ Set up job
+  ✓ Set up runner
+  * Run actions/checkout@v4
+  * The pin
+  * Python 3.15.2
+  * Full battery on avrea-linux-x64
+  * Post Run actions/checkout@v4
+* seat (avrea-macos-26-8-vcpu, avrea-macos) (ID 144524917805)
+  ✓ Set up job
+  ✓ Set up runner
+  ✓ Run actions/checkout@v4
+  * The pin
+  * Python 3.15.2
+  * Full battery on avrea-macos
+  * Post Run actions/checkout@v4
+* seat (ubuntu-latest, github-ubuntu-x64) (ID 144524917811)
+  ✓ Set up job
+  * Run actions/checkout@v4
+  * The pin
+  * Python 3.15.2
+  * Full battery on github-ubuntu-x64
+  * Post Run actions/checkout@v4
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* main full-seat-battery · 47182381640
+Triggered via workflow_dispatch less than a minute ago
+
+JOBS
+✓ seat (loom, p0tat0-loom) in 21s (ID 144524917079)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  ✓ Full battery on p0tat0-loom
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* seat (avrea-ubuntu-latest-arm-2-vcpu, avrea-linux-arm64) (ID 144524917495)
+  ✓ Set up job
+  ✓ Set up runner
+  * Run actions/checkout@v4
+  * The pin
+  * Python 3.15.2
+  * Full battery on avrea-linux-arm64
+  * Post Run actions/checkout@v4
+✓ seat (rig, pve1-rig) in 23s (ID 144524917575)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  ✓ Full battery on pve1-rig
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* seat (avrea-windows-2025-2-vcpu, avrea-windows) (ID 144524917672)
+* seat (windows-latest, github-windows) (ID 144524917780)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  * Full battery on github-windows
+  * Post Run actions/checkout@v4
+* seat (avrea-ubuntu-latest-2-vcpu, avrea-linux-x64) (ID 144524917804)
+  ✓ Set up job
+  ✓ Set up runner
+  * Run actions/checkout@v4
+  * The pin
+  * Python 3.15.2
+  * Full battery on avrea-linux-x64
+  * Post Run actions/checkout@v4
+* seat (avrea-macos-26-8-vcpu, avrea-macos) (ID 144524917805)
+  ✓ Set up job
+  ✓ Set up runner
+  ✓ Run actions/checkout@v4
+  * The pin
+  * Python 3.15.2
+  * Full battery on avrea-macos
+  * Post Run actions/checkout@v4
+* seat (ubuntu-latest, github-ubuntu-x64) (ID 144524917811)
+  ✓ Set up job
+  * Run actions/checkout@v4
+  * The pin
+  * Python 3.15.2
+  * Full battery on github-ubuntu-x64
+  * Post Run actions/checkout@v4
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* main full-seat-battery · 47182381640
+Triggered via workflow_dispatch less than a minute ago
+
+JOBS
+✓ seat (loom, p0tat0-loom) in 21s (ID 144524917079)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  ✓ Full battery on p0tat0-loom
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* seat (avrea-ubuntu-latest-arm-2-vcpu, avrea-linux-arm64) (ID 144524917495)
+  ✓ Set up job
+  ✓ Set up runner
+  * Run actions/checkout@v4
+  * The pin
+  * Python 3.15.2
+  * Full battery on avrea-linux-arm64
+  * Post Run actions/checkout@v4
+✓ seat (rig, pve1-rig) in 23s (ID 144524917575)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  ✓ Full battery on pve1-rig
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* seat (avrea-windows-2025-2-vcpu, avrea-windows) (ID 144524917672)
+  ✓ Set up job
+  * Set up runner
+  * Run actions/checkout@v4
+  * The pin
+  * Python 3.15.2
+  * Full battery on avrea-windows
+* seat (windows-latest, github-windows) (ID 144524917780)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  * Full battery on github-windows
+  * Post Run actions/checkout@v4
+* seat (avrea-ubuntu-latest-2-vcpu, avrea-linux-x64) (ID 144524917804)
+  ✓ Set up job
+  ✓ Set up runner
+  * Run actions/checkout@v4
+  * The pin
+  * Python 3.15.2
+  * Full battery on avrea-linux-x64
+  * Post Run actions/checkout@v4
+* seat (avrea-macos-26-8-vcpu, avrea-macos) (ID 144524917805)
+  ✓ Set up job
+  ✓ Set up runner
+  ✓ Run actions/checkout@v4
+  * The pin
+  * Python 3.15.2
+  * Full battery on avrea-macos
+  * Post Run actions/checkout@v4
+* seat (ubuntu-latest, github-ubuntu-x64) (ID 144524917811)
+  ✓ Set up job
+  * Run actions/checkout@v4
+  * The pin
+  * Python 3.15.2
+  * Full battery on github-ubuntu-x64
+  * Post Run actions/checkout@v4
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* main full-seat-battery · 47182381640
+Triggered via workflow_dispatch less than a minute ago
+
+JOBS
+✓ seat (loom, p0tat0-loom) in 21s (ID 144524917079)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  ✓ Full battery on p0tat0-loom
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* seat (avrea-ubuntu-latest-arm-2-vcpu, avrea-linux-arm64) (ID 144524917495)
+  ✓ Set up job
+  ✓ Set up runner
+  * Run actions/checkout@v4
+  * The pin
+  * Python 3.15.2
+  * Full battery on avrea-linux-arm64
+  * Post Run actions/checkout@v4
+✓ seat (rig, pve1-rig) in 23s (ID 144524917575)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  ✓ Full battery on pve1-rig
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* seat (avrea-windows-2025-2-vcpu, avrea-windows) (ID 144524917672)
+  ✓ Set up job
+  ✓ Set up runner
+  ✓ Run actions/checkout@v4
+  * The pin
+  * Python 3.15.2
+  * Full battery on avrea-windows
+  * Post Run actions/checkout@v4
+* seat (windows-latest, github-windows) (ID 144524917780)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  * Full battery on github-windows
+  * Post Run actions/checkout@v4
+* seat (avrea-ubuntu-latest-2-vcpu, avrea-linux-x64) (ID 144524917804)
+  ✓ Set up job
+  ✓ Set up runner
+  * Run actions/checkout@v4
+  * The pin
+  * Python 3.15.2
+  * Full battery on avrea-linux-x64
+  * Post Run actions/checkout@v4
+* seat (avrea-macos-26-8-vcpu, avrea-macos) (ID 144524917805)
+  ✓ Set up job
+  ✓ Set up runner
+  ✓ Run actions/checkout@v4
+  * The pin
+  * Python 3.15.2
+  * Full battery on avrea-macos
+  * Post Run actions/checkout@v4
+* seat (ubuntu-latest, github-ubuntu-x64) (ID 144524917811)
+  ✓ Set up job
+  * Run actions/checkout@v4
+  * The pin
+  * Python 3.15.2
+  * Full battery on github-ubuntu-x64
+  * Post Run actions/checkout@v4
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* main full-seat-battery · 47182381640
+Triggered via workflow_dispatch about 1 minute ago
+
+JOBS
+✓ seat (loom, p0tat0-loom) in 21s (ID 144524917079)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  ✓ Full battery on p0tat0-loom
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* seat (avrea-ubuntu-latest-arm-2-vcpu, avrea-linux-arm64) (ID 144524917495)
+  ✓ Set up job
+  ✓ Set up runner
+  * Run actions/checkout@v4
+  * The pin
+  * Python 3.15.2
+  * Full battery on avrea-linux-arm64
+  * Post Run actions/checkout@v4
+✓ seat (rig, pve1-rig) in 23s (ID 144524917575)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  ✓ Full battery on pve1-rig
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* seat (avrea-windows-2025-2-vcpu, avrea-windows) (ID 144524917672)
+  ✓ Set up job
+  ✓ Set up runner
+  ✓ Run actions/checkout@v4
+  * The pin
+  * Python 3.15.2
+  * Full battery on avrea-windows
+  * Post Run actions/checkout@v4
+* seat (windows-latest, github-windows) (ID 144524917780)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  * Full battery on github-windows
+  * Post Run actions/checkout@v4
+* seat (avrea-ubuntu-latest-2-vcpu, avrea-linux-x64) (ID 144524917804)
+  ✓ Set up job
+  ✓ Set up runner
+  * Run actions/checkout@v4
+  * The pin
+  * Python 3.15.2
+  * Full battery on avrea-linux-x64
+  * Post Run actions/checkout@v4
+* seat (avrea-macos-26-8-vcpu, avrea-macos) (ID 144524917805)
+  ✓ Set up job
+  ✓ Set up runner
+  ✓ Run actions/checkout@v4
+  * The pin
+  * Python 3.15.2
+  * Full battery on avrea-macos
+  * Post Run actions/checkout@v4
+* seat (ubuntu-latest, github-ubuntu-x64) (ID 144524917811)
+  ✓ Set up job
+  * Run actions/checkout@v4
+  * The pin
+  * Python 3.15.2
+  * Full battery on github-ubuntu-x64
+  * Post Run actions/checkout@v4
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* main full-seat-battery · 47182381640
+Triggered via workflow_dispatch about 1 minute ago
+
+JOBS
+✓ seat (loom, p0tat0-loom) in 21s (ID 144524917079)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  ✓ Full battery on p0tat0-loom
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* seat (avrea-ubuntu-latest-arm-2-vcpu, avrea-linux-arm64) (ID 144524917495)
+  ✓ Set up job
+  ✓ Set up runner
+  * Run actions/checkout@v4
+  * The pin
+  * Python 3.15.2
+  * Full battery on avrea-linux-arm64
+  * Post Run actions/checkout@v4
+✓ seat (rig, pve1-rig) in 23s (ID 144524917575)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  ✓ Full battery on pve1-rig
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* seat (avrea-windows-2025-2-vcpu, avrea-windows) (ID 144524917672)
+  ✓ Set up job
+  ✓ Set up runner
+  ✓ Run actions/checkout@v4
+  * The pin
+  * Python 3.15.2
+  * Full battery on avrea-windows
+  * Post Run actions/checkout@v4
+* seat (windows-latest, github-windows) (ID 144524917780)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  * Full battery on github-windows
+  * Post Run actions/checkout@v4
+* seat (avrea-ubuntu-latest-2-vcpu, avrea-linux-x64) (ID 144524917804)
+  ✓ Set up job
+  ✓ Set up runner
+  * Run actions/checkout@v4
+  * The pin
+  * Python 3.15.2
+  * Full battery on avrea-linux-x64
+  * Post Run actions/checkout@v4
+* seat (avrea-macos-26-8-vcpu, avrea-macos) (ID 144524917805)
+  ✓ Set up job
+  ✓ Set up runner
+  ✓ Run actions/checkout@v4
+  * The pin
+  * Python 3.15.2
+  * Full battery on avrea-macos
+  * Post Run actions/checkout@v4
+* seat (ubuntu-latest, github-ubuntu-x64) (ID 144524917811)
+  ✓ Set up job
+  * Run actions/checkout@v4
+  * The pin
+  * Python 3.15.2
+  * Full battery on github-ubuntu-x64
+  * Post Run actions/checkout@v4
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* main full-seat-battery · 47182381640
+Triggered via workflow_dispatch about 1 minute ago
+
+JOBS
+✓ seat (loom, p0tat0-loom) in 21s (ID 144524917079)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  ✓ Full battery on p0tat0-loom
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* seat (avrea-ubuntu-latest-arm-2-vcpu, avrea-linux-arm64) (ID 144524917495)
+  ✓ Set up job
+  ✓ Set up runner
+  * Run actions/checkout@v4
+  * The pin
+  * Python 3.15.2
+  * Full battery on avrea-linux-arm64
+  * Post Run actions/checkout@v4
+✓ seat (rig, pve1-rig) in 23s (ID 144524917575)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  ✓ Full battery on pve1-rig
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* seat (avrea-windows-2025-2-vcpu, avrea-windows) (ID 144524917672)
+  ✓ Set up job
+  ✓ Set up runner
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  X Python 3.15.2
+  - Full battery on avrea-windows
+  * Post Run actions/checkout@v4
+* seat (windows-latest, github-windows) (ID 144524917780)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  * Full battery on github-windows
+  * Post Run actions/checkout@v4
+* seat (avrea-ubuntu-latest-2-vcpu, avrea-linux-x64) (ID 144524917804)
+  ✓ Set up job
+  ✓ Set up runner
+  * Run actions/checkout@v4
+  * The pin
+  * Python 3.15.2
+  * Full battery on avrea-linux-x64
+  * Post Run actions/checkout@v4
+* seat (avrea-macos-26-8-vcpu, avrea-macos) (ID 144524917805)
+  ✓ Set up job
+  ✓ Set up runner
+  ✓ Run actions/checkout@v4
+  * The pin
+  * Python 3.15.2
+  * Full battery on avrea-macos
+  * Post Run actions/checkout@v4
+* seat (ubuntu-latest, github-ubuntu-x64) (ID 144524917811)
+  ✓ Set up job
+  * Run actions/checkout@v4
+  * The pin
+  * Python 3.15.2
+  * Full battery on github-ubuntu-x64
+  * Post Run actions/checkout@v4
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* main full-seat-battery · 47182381640
+Triggered via workflow_dispatch about 1 minute ago
+
+JOBS
+✓ seat (loom, p0tat0-loom) in 21s (ID 144524917079)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  ✓ Full battery on p0tat0-loom
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* seat (avrea-ubuntu-latest-arm-2-vcpu, avrea-linux-arm64) (ID 144524917495)
+  ✓ Set up job
+  ✓ Set up runner
+  * Run actions/checkout@v4
+  * The pin
+  * Python 3.15.2
+  * Full battery on avrea-linux-arm64
+  * Post Run actions/checkout@v4
+✓ seat (rig, pve1-rig) in 23s (ID 144524917575)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  ✓ Full battery on pve1-rig
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+X seat (avrea-windows-2025-2-vcpu, avrea-windows) in 25s (ID 144524917672)
+  ✓ Set up job
+  ✓ Set up runner
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  X Python 3.15.2
+  - Full battery on avrea-windows
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* seat (windows-latest, github-windows) (ID 144524917780)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  * Full battery on github-windows
+  * Post Run actions/checkout@v4
+* seat (avrea-ubuntu-latest-2-vcpu, avrea-linux-x64) (ID 144524917804)
+  ✓ Set up job
+  ✓ Set up runner
+  * Run actions/checkout@v4
+  * The pin
+  * Python 3.15.2
+  * Full battery on avrea-linux-x64
+  * Post Run actions/checkout@v4
+* seat (avrea-macos-26-8-vcpu, avrea-macos) (ID 144524917805)
+  ✓ Set up job
+  ✓ Set up runner
+  ✓ Run actions/checkout@v4
+  * The pin
+  * Python 3.15.2
+  * Full battery on avrea-macos
+  * Post Run actions/checkout@v4
+* seat (ubuntu-latest, github-ubuntu-x64) (ID 144524917811)
+  ✓ Set up job
+  * Run actions/checkout@v4
+  * The pin
+  * Python 3.15.2
+  * Full battery on github-ubuntu-x64
+  * Post Run actions/checkout@v4
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* main full-seat-battery · 47182381640
+Triggered via workflow_dispatch about 1 minute ago
+
+JOBS
+✓ seat (loom, p0tat0-loom) in 21s (ID 144524917079)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  ✓ Full battery on p0tat0-loom
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* seat (avrea-ubuntu-latest-arm-2-vcpu, avrea-linux-arm64) (ID 144524917495)
+  ✓ Set up job
+  ✓ Set up runner
+  * Run actions/checkout@v4
+  * The pin
+  * Python 3.15.2
+  * Full battery on avrea-linux-arm64
+  * Post Run actions/checkout@v4
+✓ seat (rig, pve1-rig) in 23s (ID 144524917575)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  ✓ Full battery on pve1-rig
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+X seat (avrea-windows-2025-2-vcpu, avrea-windows) in 25s (ID 144524917672)
+  ✓ Set up job
+  ✓ Set up runner
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  X Python 3.15.2
+  - Full battery on avrea-windows
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* seat (windows-latest, github-windows) (ID 144524917780)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  * Full battery on github-windows
+  * Post Run actions/checkout@v4
+* seat (avrea-ubuntu-latest-2-vcpu, avrea-linux-x64) (ID 144524917804)
+  ✓ Set up job
+  ✓ Set up runner
+  * Run actions/checkout@v4
+  * The pin
+  * Python 3.15.2
+  * Full battery on avrea-linux-x64
+  * Post Run actions/checkout@v4
+* seat (avrea-macos-26-8-vcpu, avrea-macos) (ID 144524917805)
+  ✓ Set up job
+  ✓ Set up runner
+  ✓ Run actions/checkout@v4
+  * The pin
+  * Python 3.15.2
+  * Full battery on avrea-macos
+  * Post Run actions/checkout@v4
+* seat (ubuntu-latest, github-ubuntu-x64) (ID 144524917811)
+  ✓ Set up job
+  * Run actions/checkout@v4
+  * The pin
+  * Python 3.15.2
+  * Full battery on github-ubuntu-x64
+  * Post Run actions/checkout@v4
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* main full-seat-battery · 47182381640
+Triggered via workflow_dispatch about 1 minute ago
+
+JOBS
+✓ seat (loom, p0tat0-loom) in 21s (ID 144524917079)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  ✓ Full battery on p0tat0-loom
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* seat (avrea-ubuntu-latest-arm-2-vcpu, avrea-linux-arm64) (ID 144524917495)
+  ✓ Set up job
+  ✓ Set up runner
+  * Run actions/checkout@v4
+  * The pin
+  * Python 3.15.2
+  * Full battery on avrea-linux-arm64
+  * Post Run actions/checkout@v4
+✓ seat (rig, pve1-rig) in 23s (ID 144524917575)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  ✓ Full battery on pve1-rig
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+X seat (avrea-windows-2025-2-vcpu, avrea-windows) in 25s (ID 144524917672)
+  ✓ Set up job
+  ✓ Set up runner
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  X Python 3.15.2
+  - Full battery on avrea-windows
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* seat (windows-latest, github-windows) (ID 144524917780)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  * Full battery on github-windows
+  * Post Run actions/checkout@v4
+* seat (avrea-ubuntu-latest-2-vcpu, avrea-linux-x64) (ID 144524917804)
+  ✓ Set up job
+  ✓ Set up runner
+  * Run actions/checkout@v4
+  * The pin
+  * Python 3.15.2
+  * Full battery on avrea-linux-x64
+  * Post Run actions/checkout@v4
+* seat (avrea-macos-26-8-vcpu, avrea-macos) (ID 144524917805)
+  ✓ Set up job
+  ✓ Set up runner
+  ✓ Run actions/checkout@v4
+  * The pin
+  * Python 3.15.2
+  * Full battery on avrea-macos
+  * Post Run actions/checkout@v4
+* seat (ubuntu-latest, github-ubuntu-x64) (ID 144524917811)
+  ✓ Set up job
+  * Run actions/checkout@v4
+  * The pin
+  * Python 3.15.2
+  * Full battery on github-ubuntu-x64
+  * Post Run actions/checkout@v4
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* main full-seat-battery · 47182381640
+Triggered via workflow_dispatch about 1 minute ago
+
+JOBS
+✓ seat (loom, p0tat0-loom) in 21s (ID 144524917079)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  ✓ Full battery on p0tat0-loom
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* seat (avrea-ubuntu-latest-arm-2-vcpu, avrea-linux-arm64) (ID 144524917495)
+  ✓ Set up job
+  ✓ Set up runner
+  * Run actions/checkout@v4
+  * The pin
+  * Python 3.15.2
+  * Full battery on avrea-linux-arm64
+  * Post Run actions/checkout@v4
+✓ seat (rig, pve1-rig) in 23s (ID 144524917575)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  ✓ Full battery on pve1-rig
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+X seat (avrea-windows-2025-2-vcpu, avrea-windows) in 25s (ID 144524917672)
+  ✓ Set up job
+  ✓ Set up runner
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  X Python 3.15.2
+  - Full battery on avrea-windows
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* seat (windows-latest, github-windows) (ID 144524917780)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  * Full battery on github-windows
+  * Post Run actions/checkout@v4
+* seat (avrea-ubuntu-latest-2-vcpu, avrea-linux-x64) (ID 144524917804)
+  ✓ Set up job
+  ✓ Set up runner
+  * Run actions/checkout@v4
+  * The pin
+  * Python 3.15.2
+  * Full battery on avrea-linux-x64
+  * Post Run actions/checkout@v4
+* seat (avrea-macos-26-8-vcpu, avrea-macos) (ID 144524917805)
+  ✓ Set up job
+  ✓ Set up runner
+  ✓ Run actions/checkout@v4
+  * The pin
+  * Python 3.15.2
+  * Full battery on avrea-macos
+  * Post Run actions/checkout@v4
+* seat (ubuntu-latest, github-ubuntu-x64) (ID 144524917811)
+  ✓ Set up job
+  * Run actions/checkout@v4
+  * The pin
+  * Python 3.15.2
+  * Full battery on github-ubuntu-x64
+  * Post Run actions/checkout@v4
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* main full-seat-battery · 47182381640
+Triggered via workflow_dispatch about 1 minute ago
+
+JOBS
+✓ seat (loom, p0tat0-loom) in 21s (ID 144524917079)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  ✓ Full battery on p0tat0-loom
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* seat (avrea-ubuntu-latest-arm-2-vcpu, avrea-linux-arm64) (ID 144524917495)
+  ✓ Set up job
+  ✓ Set up runner
+  * Run actions/checkout@v4
+  * The pin
+  * Python 3.15.2
+  * Full battery on avrea-linux-arm64
+  * Post Run actions/checkout@v4
+✓ seat (rig, pve1-rig) in 23s (ID 144524917575)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  ✓ Full battery on pve1-rig
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+X seat (avrea-windows-2025-2-vcpu, avrea-windows) in 25s (ID 144524917672)
+  ✓ Set up job
+  ✓ Set up runner
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  X Python 3.15.2
+  - Full battery on avrea-windows
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* seat (windows-latest, github-windows) (ID 144524917780)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  * Full battery on github-windows
+  * Post Run actions/checkout@v4
+* seat (avrea-ubuntu-latest-2-vcpu, avrea-linux-x64) (ID 144524917804)
+  ✓ Set up job
+  ✓ Set up runner
+  * Run actions/checkout@v4
+  * The pin
+  * Python 3.15.2
+  * Full battery on avrea-linux-x64
+  * Post Run actions/checkout@v4
+* seat (avrea-macos-26-8-vcpu, avrea-macos) (ID 144524917805)
+  ✓ Set up job
+  ✓ Set up runner
+  ✓ Run actions/checkout@v4
+  * The pin
+  * Python 3.15.2
+  * Full battery on avrea-macos
+  * Post Run actions/checkout@v4
+* seat (ubuntu-latest, github-ubuntu-x64) (ID 144524917811)
+  ✓ Set up job
+  * Run actions/checkout@v4
+  * The pin
+  * Python 3.15.2
+  * Full battery on github-ubuntu-x64
+  * Post Run actions/checkout@v4
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* main full-seat-battery · 47182381640
+Triggered via workflow_dispatch about 1 minute ago
+
+JOBS
+✓ seat (loom, p0tat0-loom) in 21s (ID 144524917079)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  ✓ Full battery on p0tat0-loom
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* seat (avrea-ubuntu-latest-arm-2-vcpu, avrea-linux-arm64) (ID 144524917495)
+  ✓ Set up job
+  ✓ Set up runner
+  * Run actions/checkout@v4
+  * The pin
+  * Python 3.15.2
+  * Full battery on avrea-linux-arm64
+  * Post Run actions/checkout@v4
+✓ seat (rig, pve1-rig) in 23s (ID 144524917575)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  ✓ Full battery on pve1-rig
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+X seat (avrea-windows-2025-2-vcpu, avrea-windows) in 25s (ID 144524917672)
+  ✓ Set up job
+  ✓ Set up runner
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  X Python 3.15.2
+  - Full battery on avrea-windows
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* seat (windows-latest, github-windows) (ID 144524917780)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  * Full battery on github-windows
+  * Post Run actions/checkout@v4
+* seat (avrea-ubuntu-latest-2-vcpu, avrea-linux-x64) (ID 144524917804)
+  ✓ Set up job
+  ✓ Set up runner
+  * Run actions/checkout@v4
+  * The pin
+  * Python 3.15.2
+  * Full battery on avrea-linux-x64
+  * Post Run actions/checkout@v4
+* seat (avrea-macos-26-8-vcpu, avrea-macos) (ID 144524917805)
+  ✓ Set up job
+  ✓ Set up runner
+  ✓ Run actions/checkout@v4
+  * The pin
+  * Python 3.15.2
+  * Full battery on avrea-macos
+  * Post Run actions/checkout@v4
+* seat (ubuntu-latest, github-ubuntu-x64) (ID 144524917811)
+  ✓ Set up job
+  * Run actions/checkout@v4
+  * The pin
+  * Python 3.15.2
+  * Full battery on github-ubuntu-x64
+  * Post Run actions/checkout@v4
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* main full-seat-battery · 47182381640
+Triggered via workflow_dispatch about 1 minute ago
+
+JOBS
+✓ seat (loom, p0tat0-loom) in 21s (ID 144524917079)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  ✓ Full battery on p0tat0-loom
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* seat (avrea-ubuntu-latest-arm-2-vcpu, avrea-linux-arm64) (ID 144524917495)
+  ✓ Set up job
+  ✓ Set up runner
+  * Run actions/checkout@v4
+  * The pin
+  * Python 3.15.2
+  * Full battery on avrea-linux-arm64
+  * Post Run actions/checkout@v4
+✓ seat (rig, pve1-rig) in 23s (ID 144524917575)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  ✓ Full battery on pve1-rig
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+X seat (avrea-windows-2025-2-vcpu, avrea-windows) in 25s (ID 144524917672)
+  ✓ Set up job
+  ✓ Set up runner
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  X Python 3.15.2
+  - Full battery on avrea-windows
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* seat (windows-latest, github-windows) (ID 144524917780)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  * Full battery on github-windows
+  * Post Run actions/checkout@v4
+* seat (avrea-ubuntu-latest-2-vcpu, avrea-linux-x64) (ID 144524917804)
+  ✓ Set up job
+  ✓ Set up runner
+  * Run actions/checkout@v4
+  * The pin
+  * Python 3.15.2
+  * Full battery on avrea-linux-x64
+  * Post Run actions/checkout@v4
+* seat (avrea-macos-26-8-vcpu, avrea-macos) (ID 144524917805)
+  ✓ Set up job
+  ✓ Set up runner
+  ✓ Run actions/checkout@v4
+  * The pin
+  * Python 3.15.2
+  * Full battery on avrea-macos
+  * Post Run actions/checkout@v4
+* seat (ubuntu-latest, github-ubuntu-x64) (ID 144524917811)
+  ✓ Set up job
+  * Run actions/checkout@v4
+  * The pin
+  * Python 3.15.2
+  * Full battery on github-ubuntu-x64
+  * Post Run actions/checkout@v4
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* main full-seat-battery · 47182381640
+Triggered via workflow_dispatch about 1 minute ago
+
+JOBS
+✓ seat (loom, p0tat0-loom) in 21s (ID 144524917079)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  ✓ Full battery on p0tat0-loom
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* seat (avrea-ubuntu-latest-arm-2-vcpu, avrea-linux-arm64) (ID 144524917495)
+  ✓ Set up job
+  ✓ Set up runner
+  * Run actions/checkout@v4
+  * The pin
+  * Python 3.15.2
+  * Full battery on avrea-linux-arm64
+  * Post Run actions/checkout@v4
+✓ seat (rig, pve1-rig) in 23s (ID 144524917575)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  ✓ Full battery on pve1-rig
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+X seat (avrea-windows-2025-2-vcpu, avrea-windows) in 25s (ID 144524917672)
+  ✓ Set up job
+  ✓ Set up runner
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  X Python 3.15.2
+  - Full battery on avrea-windows
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* seat (windows-latest, github-windows) (ID 144524917780)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  * Full battery on github-windows
+  * Post Run actions/checkout@v4
+* seat (avrea-ubuntu-latest-2-vcpu, avrea-linux-x64) (ID 144524917804)
+  ✓ Set up job
+  ✓ Set up runner
+  * Run actions/checkout@v4
+  * The pin
+  * Python 3.15.2
+  * Full battery on avrea-linux-x64
+  * Post Run actions/checkout@v4
+* seat (avrea-macos-26-8-vcpu, avrea-macos) (ID 144524917805)
+  ✓ Set up job
+  ✓ Set up runner
+  ✓ Run actions/checkout@v4
+  * The pin
+  * Python 3.15.2
+  * Full battery on avrea-macos
+  * Post Run actions/checkout@v4
+* seat (ubuntu-latest, github-ubuntu-x64) (ID 144524917811)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  * The pin
+  * Python 3.15.2
+  * Full battery on github-ubuntu-x64
+  * Post Run actions/checkout@v4
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* main full-seat-battery · 47182381640
+Triggered via workflow_dispatch about 1 minute ago
+
+JOBS
+✓ seat (loom, p0tat0-loom) in 21s (ID 144524917079)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  ✓ Full battery on p0tat0-loom
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* seat (avrea-ubuntu-latest-arm-2-vcpu, avrea-linux-arm64) (ID 144524917495)
+  ✓ Set up job
+  ✓ Set up runner
+  * Run actions/checkout@v4
+  * The pin
+  * Python 3.15.2
+  * Full battery on avrea-linux-arm64
+  * Post Run actions/checkout@v4
+✓ seat (rig, pve1-rig) in 23s (ID 144524917575)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  ✓ Full battery on pve1-rig
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+X seat (avrea-windows-2025-2-vcpu, avrea-windows) in 25s (ID 144524917672)
+  ✓ Set up job
+  ✓ Set up runner
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  X Python 3.15.2
+  - Full battery on avrea-windows
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* seat (windows-latest, github-windows) (ID 144524917780)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  * Full battery on github-windows
+  * Post Run actions/checkout@v4
+* seat (avrea-ubuntu-latest-2-vcpu, avrea-linux-x64) (ID 144524917804)
+  ✓ Set up job
+  ✓ Set up runner
+  * Run actions/checkout@v4
+  * The pin
+  * Python 3.15.2
+  * Full battery on avrea-linux-x64
+  * Post Run actions/checkout@v4
+* seat (avrea-macos-26-8-vcpu, avrea-macos) (ID 144524917805)
+  ✓ Set up job
+  ✓ Set up runner
+  ✓ Run actions/checkout@v4
+  * The pin
+  * Python 3.15.2
+  * Full battery on avrea-macos
+  * Post Run actions/checkout@v4
+* seat (ubuntu-latest, github-ubuntu-x64) (ID 144524917811)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  * The pin
+  * Python 3.15.2
+  * Full battery on github-ubuntu-x64
+  * Post Run actions/checkout@v4
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* main full-seat-battery · 47182381640
+Triggered via workflow_dispatch about 1 minute ago
+
+JOBS
+✓ seat (loom, p0tat0-loom) in 21s (ID 144524917079)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  ✓ Full battery on p0tat0-loom
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* seat (avrea-ubuntu-latest-arm-2-vcpu, avrea-linux-arm64) (ID 144524917495)
+  ✓ Set up job
+  ✓ Set up runner
+  ✓ Run actions/checkout@v4
+  * The pin
+  * Python 3.15.2
+  * Full battery on avrea-linux-arm64
+  * Post Run actions/checkout@v4
+✓ seat (rig, pve1-rig) in 23s (ID 144524917575)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  ✓ Full battery on pve1-rig
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+X seat (avrea-windows-2025-2-vcpu, avrea-windows) in 25s (ID 144524917672)
+  ✓ Set up job
+  ✓ Set up runner
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  X Python 3.15.2
+  - Full battery on avrea-windows
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* seat (windows-latest, github-windows) (ID 144524917780)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  * Full battery on github-windows
+  * Post Run actions/checkout@v4
+* seat (avrea-ubuntu-latest-2-vcpu, avrea-linux-x64) (ID 144524917804)
+  ✓ Set up job
+  ✓ Set up runner
+  ✓ Run actions/checkout@v4
+  * The pin
+  * Python 3.15.2
+  * Full battery on avrea-linux-x64
+  * Post Run actions/checkout@v4
+* seat (avrea-macos-26-8-vcpu, avrea-macos) (ID 144524917805)
+  ✓ Set up job
+  ✓ Set up runner
+  ✓ Run actions/checkout@v4
+  * The pin
+  * Python 3.15.2
+  * Full battery on avrea-macos
+  * Post Run actions/checkout@v4
+* seat (ubuntu-latest, github-ubuntu-x64) (ID 144524917811)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  * Full battery on github-ubuntu-x64
+  * Post Run actions/checkout@v4
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* main full-seat-battery · 47182381640
+Triggered via workflow_dispatch about 2 minutes ago
+
+JOBS
+✓ seat (loom, p0tat0-loom) in 21s (ID 144524917079)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  ✓ Full battery on p0tat0-loom
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* seat (avrea-ubuntu-latest-arm-2-vcpu, avrea-linux-arm64) (ID 144524917495)
+  ✓ Set up job
+  ✓ Set up runner
+  ✓ Run actions/checkout@v4
+  * The pin
+  * Python 3.15.2
+  * Full battery on avrea-linux-arm64
+  * Post Run actions/checkout@v4
+✓ seat (rig, pve1-rig) in 23s (ID 144524917575)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  ✓ Full battery on pve1-rig
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+X seat (avrea-windows-2025-2-vcpu, avrea-windows) in 25s (ID 144524917672)
+  ✓ Set up job
+  ✓ Set up runner
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  X Python 3.15.2
+  - Full battery on avrea-windows
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* seat (windows-latest, github-windows) (ID 144524917780)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  * Full battery on github-windows
+  * Post Run actions/checkout@v4
+* seat (avrea-ubuntu-latest-2-vcpu, avrea-linux-x64) (ID 144524917804)
+  ✓ Set up job
+  ✓ Set up runner
+  ✓ Run actions/checkout@v4
+  * The pin
+  * Python 3.15.2
+  * Full battery on avrea-linux-x64
+  * Post Run actions/checkout@v4
+* seat (avrea-macos-26-8-vcpu, avrea-macos) (ID 144524917805)
+  ✓ Set up job
+  ✓ Set up runner
+  ✓ Run actions/checkout@v4
+  * The pin
+  * Python 3.15.2
+  * Full battery on avrea-macos
+  * Post Run actions/checkout@v4
+✓ seat (ubuntu-latest, github-ubuntu-x64) in 1m56s (ID 144524917811)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  ✓ Full battery on github-ubuntu-x64
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+seat (ubuntu-latest, github-ubuntu-x64): .github#2
+
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* main full-seat-battery · 47182381640
+Triggered via workflow_dispatch about 2 minutes ago
+
+JOBS
+✓ seat (loom, p0tat0-loom) in 21s (ID 144524917079)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  ✓ Full battery on p0tat0-loom
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* seat (avrea-ubuntu-latest-arm-2-vcpu, avrea-linux-arm64) (ID 144524917495)
+  ✓ Set up job
+  ✓ Set up runner
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  * Full battery on avrea-linux-arm64
+  * Post Run actions/checkout@v4
+✓ seat (rig, pve1-rig) in 23s (ID 144524917575)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  ✓ Full battery on pve1-rig
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+X seat (avrea-windows-2025-2-vcpu, avrea-windows) in 25s (ID 144524917672)
+  ✓ Set up job
+  ✓ Set up runner
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  X Python 3.15.2
+  - Full battery on avrea-windows
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* seat (windows-latest, github-windows) (ID 144524917780)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  * Full battery on github-windows
+  * Post Run actions/checkout@v4
+* seat (avrea-ubuntu-latest-2-vcpu, avrea-linux-x64) (ID 144524917804)
+  ✓ Set up job
+  ✓ Set up runner
+  ✓ Run actions/checkout@v4
+  * The pin
+  * Python 3.15.2
+  * Full battery on avrea-linux-x64
+  * Post Run actions/checkout@v4
+* seat (avrea-macos-26-8-vcpu, avrea-macos) (ID 144524917805)
+  ✓ Set up job
+  ✓ Set up runner
+  ✓ Run actions/checkout@v4
+  * The pin
+  * Python 3.15.2
+  * Full battery on avrea-macos
+  * Post Run actions/checkout@v4
+✓ seat (ubuntu-latest, github-ubuntu-x64) in 1m56s (ID 144524917811)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  ✓ Full battery on github-ubuntu-x64
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+seat (ubuntu-latest, github-ubuntu-x64): .github#2
+
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* main full-seat-battery · 47182381640
+Triggered via workflow_dispatch about 2 minutes ago
+
+JOBS
+✓ seat (loom, p0tat0-loom) in 21s (ID 144524917079)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  ✓ Full battery on p0tat0-loom
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ seat (avrea-ubuntu-latest-arm-2-vcpu, avrea-linux-arm64) in 1m57s (ID 144524917495)
+  ✓ Set up job
+  ✓ Set up runner
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  ✓ Full battery on avrea-linux-arm64
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ seat (rig, pve1-rig) in 23s (ID 144524917575)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  ✓ Full battery on pve1-rig
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+X seat (avrea-windows-2025-2-vcpu, avrea-windows) in 25s (ID 144524917672)
+  ✓ Set up job
+  ✓ Set up runner
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  X Python 3.15.2
+  - Full battery on avrea-windows
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* seat (windows-latest, github-windows) (ID 144524917780)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  * Full battery on github-windows
+  * Post Run actions/checkout@v4
+* seat (avrea-ubuntu-latest-2-vcpu, avrea-linux-x64) (ID 144524917804)
+  ✓ Set up job
+  ✓ Set up runner
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  * Full battery on avrea-linux-x64
+  * Post Run actions/checkout@v4
+* seat (avrea-macos-26-8-vcpu, avrea-macos) (ID 144524917805)
+  ✓ Set up job
+  ✓ Set up runner
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  * Python 3.15.2
+  * Full battery on avrea-macos
+  * Post Run actions/checkout@v4
+✓ seat (ubuntu-latest, github-ubuntu-x64) in 1m56s (ID 144524917811)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  ✓ Full battery on github-ubuntu-x64
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+seat (ubuntu-latest, github-ubuntu-x64): .github#2
+
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* main full-seat-battery · 47182381640
+Triggered via workflow_dispatch about 2 minutes ago
+
+JOBS
+✓ seat (loom, p0tat0-loom) in 21s (ID 144524917079)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  ✓ Full battery on p0tat0-loom
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ seat (avrea-ubuntu-latest-arm-2-vcpu, avrea-linux-arm64) in 1m57s (ID 144524917495)
+  ✓ Set up job
+  ✓ Set up runner
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  ✓ Full battery on avrea-linux-arm64
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ seat (rig, pve1-rig) in 23s (ID 144524917575)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  ✓ Full battery on pve1-rig
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+X seat (avrea-windows-2025-2-vcpu, avrea-windows) in 25s (ID 144524917672)
+  ✓ Set up job
+  ✓ Set up runner
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  X Python 3.15.2
+  - Full battery on avrea-windows
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* seat (windows-latest, github-windows) (ID 144524917780)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  * Full battery on github-windows
+  * Post Run actions/checkout@v4
+✓ seat (avrea-ubuntu-latest-2-vcpu, avrea-linux-x64) in 2m3s (ID 144524917804)
+  ✓ Set up job
+  ✓ Set up runner
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  ✓ Full battery on avrea-linux-x64
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* seat (avrea-macos-26-8-vcpu, avrea-macos) (ID 144524917805)
+  ✓ Set up job
+  ✓ Set up runner
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  ✓ Full battery on avrea-macos
+  ✓ Post Run actions/checkout@v4
+  * Complete job
+✓ seat (ubuntu-latest, github-ubuntu-x64) in 1m56s (ID 144524917811)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  ✓ Full battery on github-ubuntu-x64
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+seat (ubuntu-latest, github-ubuntu-x64): .github#2
+
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* main full-seat-battery · 47182381640
+Triggered via workflow_dispatch about 2 minutes ago
+
+JOBS
+✓ seat (loom, p0tat0-loom) in 21s (ID 144524917079)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  ✓ Full battery on p0tat0-loom
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ seat (avrea-ubuntu-latest-arm-2-vcpu, avrea-linux-arm64) in 1m57s (ID 144524917495)
+  ✓ Set up job
+  ✓ Set up runner
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  ✓ Full battery on avrea-linux-arm64
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ seat (rig, pve1-rig) in 23s (ID 144524917575)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  ✓ Full battery on pve1-rig
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+X seat (avrea-windows-2025-2-vcpu, avrea-windows) in 25s (ID 144524917672)
+  ✓ Set up job
+  ✓ Set up runner
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  X Python 3.15.2
+  - Full battery on avrea-windows
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* seat (windows-latest, github-windows) (ID 144524917780)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  * Full battery on github-windows
+  * Post Run actions/checkout@v4
+✓ seat (avrea-ubuntu-latest-2-vcpu, avrea-linux-x64) in 2m3s (ID 144524917804)
+  ✓ Set up job
+  ✓ Set up runner
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  ✓ Full battery on avrea-linux-x64
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* seat (avrea-macos-26-8-vcpu, avrea-macos) (ID 144524917805)
+  ✓ Set up job
+  ✓ Set up runner
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  ✓ Full battery on avrea-macos
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ seat (ubuntu-latest, github-ubuntu-x64) in 1m56s (ID 144524917811)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  ✓ Full battery on github-ubuntu-x64
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+seat (ubuntu-latest, github-ubuntu-x64): .github#2
+
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* main full-seat-battery · 47182381640
+Triggered via workflow_dispatch about 2 minutes ago
+
+JOBS
+✓ seat (loom, p0tat0-loom) in 21s (ID 144524917079)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  ✓ Full battery on p0tat0-loom
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ seat (avrea-ubuntu-latest-arm-2-vcpu, avrea-linux-arm64) in 1m57s (ID 144524917495)
+  ✓ Set up job
+  ✓ Set up runner
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  ✓ Full battery on avrea-linux-arm64
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ seat (rig, pve1-rig) in 23s (ID 144524917575)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  ✓ Full battery on pve1-rig
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+X seat (avrea-windows-2025-2-vcpu, avrea-windows) in 25s (ID 144524917672)
+  ✓ Set up job
+  ✓ Set up runner
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  X Python 3.15.2
+  - Full battery on avrea-windows
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* seat (windows-latest, github-windows) (ID 144524917780)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  * Full battery on github-windows
+  * Post Run actions/checkout@v4
+✓ seat (avrea-ubuntu-latest-2-vcpu, avrea-linux-x64) in 2m3s (ID 144524917804)
+  ✓ Set up job
+  ✓ Set up runner
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  ✓ Full battery on avrea-linux-x64
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ seat (avrea-macos-26-8-vcpu, avrea-macos) in 1m59s (ID 144524917805)
+  ✓ Set up job
+  ✓ Set up runner
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  ✓ Full battery on avrea-macos
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ seat (ubuntu-latest, github-ubuntu-x64) in 1m56s (ID 144524917811)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  ✓ Full battery on github-ubuntu-x64
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+seat (ubuntu-latest, github-ubuntu-x64): .github#2
+
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* main full-seat-battery · 47182381640
+Triggered via workflow_dispatch about 2 minutes ago
+
+JOBS
+✓ seat (loom, p0tat0-loom) in 21s (ID 144524917079)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  ✓ Full battery on p0tat0-loom
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ seat (avrea-ubuntu-latest-arm-2-vcpu, avrea-linux-arm64) in 1m57s (ID 144524917495)
+  ✓ Set up job
+  ✓ Set up runner
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  ✓ Full battery on avrea-linux-arm64
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ seat (rig, pve1-rig) in 23s (ID 144524917575)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  ✓ Full battery on pve1-rig
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+X seat (avrea-windows-2025-2-vcpu, avrea-windows) in 25s (ID 144524917672)
+  ✓ Set up job
+  ✓ Set up runner
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  X Python 3.15.2
+  - Full battery on avrea-windows
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* seat (windows-latest, github-windows) (ID 144524917780)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  * Full battery on github-windows
+  * Post Run actions/checkout@v4
+✓ seat (avrea-ubuntu-latest-2-vcpu, avrea-linux-x64) in 2m3s (ID 144524917804)
+  ✓ Set up job
+  ✓ Set up runner
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  ✓ Full battery on avrea-linux-x64
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ seat (avrea-macos-26-8-vcpu, avrea-macos) in 1m59s (ID 144524917805)
+  ✓ Set up job
+  ✓ Set up runner
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  ✓ Full battery on avrea-macos
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ seat (ubuntu-latest, github-ubuntu-x64) in 1m56s (ID 144524917811)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  ✓ Full battery on github-ubuntu-x64
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+seat (ubuntu-latest, github-ubuntu-x64): .github#2
+
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* main full-seat-battery · 47182381640
+Triggered via workflow_dispatch about 2 minutes ago
+
+JOBS
+✓ seat (loom, p0tat0-loom) in 21s (ID 144524917079)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  ✓ Full battery on p0tat0-loom
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ seat (avrea-ubuntu-latest-arm-2-vcpu, avrea-linux-arm64) in 1m57s (ID 144524917495)
+  ✓ Set up job
+  ✓ Set up runner
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  ✓ Full battery on avrea-linux-arm64
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ seat (rig, pve1-rig) in 23s (ID 144524917575)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  ✓ Full battery on pve1-rig
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+X seat (avrea-windows-2025-2-vcpu, avrea-windows) in 25s (ID 144524917672)
+  ✓ Set up job
+  ✓ Set up runner
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  X Python 3.15.2
+  - Full battery on avrea-windows
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* seat (windows-latest, github-windows) (ID 144524917780)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  * Full battery on github-windows
+  * Post Run actions/checkout@v4
+✓ seat (avrea-ubuntu-latest-2-vcpu, avrea-linux-x64) in 2m3s (ID 144524917804)
+  ✓ Set up job
+  ✓ Set up runner
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  ✓ Full battery on avrea-linux-x64
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ seat (avrea-macos-26-8-vcpu, avrea-macos) in 1m59s (ID 144524917805)
+  ✓ Set up job
+  ✓ Set up runner
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  ✓ Full battery on avrea-macos
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ seat (ubuntu-latest, github-ubuntu-x64) in 1m56s (ID 144524917811)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  ✓ Full battery on github-ubuntu-x64
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+seat (ubuntu-latest, github-ubuntu-x64): .github#2
+
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* main full-seat-battery · 47182381640
+Triggered via workflow_dispatch about 2 minutes ago
+
+JOBS
+✓ seat (loom, p0tat0-loom) in 21s (ID 144524917079)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  ✓ Full battery on p0tat0-loom
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ seat (avrea-ubuntu-latest-arm-2-vcpu, avrea-linux-arm64) in 1m57s (ID 144524917495)
+  ✓ Set up job
+  ✓ Set up runner
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  ✓ Full battery on avrea-linux-arm64
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ seat (rig, pve1-rig) in 23s (ID 144524917575)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  ✓ Full battery on pve1-rig
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+X seat (avrea-windows-2025-2-vcpu, avrea-windows) in 25s (ID 144524917672)
+  ✓ Set up job
+  ✓ Set up runner
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  X Python 3.15.2
+  - Full battery on avrea-windows
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* seat (windows-latest, github-windows) (ID 144524917780)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  ✓ Full battery on github-windows
+  * Post Run actions/checkout@v4
+✓ seat (avrea-ubuntu-latest-2-vcpu, avrea-linux-x64) in 2m3s (ID 144524917804)
+  ✓ Set up job
+  ✓ Set up runner
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  ✓ Full battery on avrea-linux-x64
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ seat (avrea-macos-26-8-vcpu, avrea-macos) in 1m59s (ID 144524917805)
+  ✓ Set up job
+  ✓ Set up runner
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  ✓ Full battery on avrea-macos
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ seat (ubuntu-latest, github-ubuntu-x64) in 1m56s (ID 144524917811)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  ✓ Full battery on github-ubuntu-x64
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+seat (ubuntu-latest, github-ubuntu-x64): .github#2
+
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* main full-seat-battery · 47182381640
+Triggered via workflow_dispatch about 2 minutes ago
+
+JOBS
+✓ seat (loom, p0tat0-loom) in 21s (ID 144524917079)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  ✓ Full battery on p0tat0-loom
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ seat (avrea-ubuntu-latest-arm-2-vcpu, avrea-linux-arm64) in 1m57s (ID 144524917495)
+  ✓ Set up job
+  ✓ Set up runner
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  ✓ Full battery on avrea-linux-arm64
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ seat (rig, pve1-rig) in 23s (ID 144524917575)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  ✓ Full battery on pve1-rig
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+X seat (avrea-windows-2025-2-vcpu, avrea-windows) in 25s (ID 144524917672)
+  ✓ Set up job
+  ✓ Set up runner
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  X Python 3.15.2
+  - Full battery on avrea-windows
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ seat (windows-latest, github-windows) in 2m37s (ID 144524917780)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  ✓ Full battery on github-windows
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ seat (avrea-ubuntu-latest-2-vcpu, avrea-linux-x64) in 2m3s (ID 144524917804)
+  ✓ Set up job
+  ✓ Set up runner
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  ✓ Full battery on avrea-linux-x64
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ seat (avrea-macos-26-8-vcpu, avrea-macos) in 1m59s (ID 144524917805)
+  ✓ Set up job
+  ✓ Set up runner
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  ✓ Full battery on avrea-macos
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ seat (ubuntu-latest, github-ubuntu-x64) in 1m56s (ID 144524917811)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  ✓ Full battery on github-ubuntu-x64
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+seat (ubuntu-latest, github-ubuntu-x64): .github#2
+
+X main full-seat-battery · 47182381640
+Triggered via workflow_dispatch about 2 minutes ago
+
+JOBS
+✓ seat (loom, p0tat0-loom) in 21s (ID 144524917079)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  ✓ Full battery on p0tat0-loom
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ seat (avrea-ubuntu-latest-arm-2-vcpu, avrea-linux-arm64) in 1m57s (ID 144524917495)
+  ✓ Set up job
+  ✓ Set up runner
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  ✓ Full battery on avrea-linux-arm64
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ seat (rig, pve1-rig) in 23s (ID 144524917575)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  ✓ Full battery on pve1-rig
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+X seat (avrea-windows-2025-2-vcpu, avrea-windows) in 25s (ID 144524917672)
+  ✓ Set up job
+  ✓ Set up runner
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  X Python 3.15.2
+  - Full battery on avrea-windows
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ seat (windows-latest, github-windows) in 2m37s (ID 144524917780)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  ✓ Full battery on github-windows
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ seat (avrea-ubuntu-latest-2-vcpu, avrea-linux-x64) in 2m3s (ID 144524917804)
+  ✓ Set up job
+  ✓ Set up runner
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  ✓ Full battery on avrea-linux-x64
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ seat (avrea-macos-26-8-vcpu, avrea-macos) in 1m59s (ID 144524917805)
+  ✓ Set up job
+  ✓ Set up runner
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  ✓ Full battery on avrea-macos
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ seat (ubuntu-latest, github-ubuntu-x64) in 1m56s (ID 144524917811)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ The pin
+  ✓ Python 3.15.2
+  ✓ Full battery on github-ubuntu-x64
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+seat (ubuntu-latest, github-ubuntu-x64): .github#2
+

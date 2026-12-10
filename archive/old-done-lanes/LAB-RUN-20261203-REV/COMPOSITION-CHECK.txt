@@ -1,0 +1,3 @@
+checks: 171
+mismatches: 0
+ALL RECEIPTS MATCH PRE-REGISTRATION

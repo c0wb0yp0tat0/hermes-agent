@@ -1,0 +1,51 @@
+{
+  "formula": "sha256(json.dumps(rows, sort_keys=True).encode()) \u2014 deterministic rows only; ts-free",
+  "rows": {
+    "arch": "riscv64",
+    "contour": {
+      "comparator": "UNCHANGED",
+      "comparator_receipt_sha256": "4fa0d60ad81ef84e46cde5e121437f2ddfe0339c42a3df9ef884d82490057131",
+      "cycles": 320,
+      "instrument_receipt_sha256": "9e45b168282a9b97ccb5797373bff97230200348ebbce0321307c6f62735c462",
+      "result": "ALL PASS"
+    },
+    "entrypoint": {
+      "receipt_sha256": "51b4a711cd7e30a35d8fe9024497b6029abd0f8ae2a6f7ae823c5fc0409c6c3c",
+      "result": "ALL PASS"
+    },
+    "falsifier": {
+      "exit": 1,
+      "mutant_sha256": "f4ddc1b24111971f0693b6b2cc633baf36c4c5847f9c358bdb8435c8c2d5a66f",
+      "phantom_reads": 0,
+      "probe_receipt_sha256": "954f07d3acc263e1ff3445714bb983bae828904d850fd2b83d1da8cb7a79fb04",
+      "result": "FINDING",
+      "stale_reads": 50
+    },
+    "gate": {
+      "rows": 13200,
+      "sweep_sha256": "f4b47c106a75d534ae0d8a4290e42474c4f620ae438dffaa82d4c56b6611c050",
+      "verdict": "FAIL"
+    },
+    "os": "Ubuntu 22.04.5 LTS",
+    "pilot": {
+      "envelope": "GREEN-GREEN-GREEN-RED",
+      "receipt_sha256": "3ff6aee45b16d45b6d8db1084381c6447f549fd01ab72da11c4aedcb5071fba9"
+    },
+    "portable": {
+      "comparator": "UNCHANGED",
+      "comparator_receipt_sha256": "4fa0d60ad81ef84e46cde5e121437f2ddfe0339c42a3df9ef884d82490057131",
+      "cycles": 320,
+      "instrument_receipt_sha256": "9e45b168282a9b97ccb5797373bff97230200348ebbce0321307c6f62735c462",
+      "result": "ALL PASS"
+    },
+    "python": "3.10.12",
+    "readkit": {
+      "envelope": "GREEN-GREEN-GREEN-RED",
+      "receipt_sha256": "3ff6aee45b16d45b6d8db1084381c6447f549fd01ab72da11c4aedcb5071fba9"
+    },
+    "schema": "seat-deterministic-rows-1.0",
+    "seat": "uConsole-R01",
+    "store_pin": "6609dacba951d51cdd880ac1031e546dd7fac289"
+  },
+  "seat_receipt_sha256": "d20e648f72ab95fdb5e833357fd3820012de4a7755cbbc883c34e5bd1febdc00"
+}

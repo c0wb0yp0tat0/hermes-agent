@@ -1,0 +1,18 @@
+SEAT-RUN-START 2026-12-03T17:42:58Z
+gate done 2026-12-03T17:47:02Z
+pilot done 2026-12-03T17:47:05Z
+readkit done 2026-12-03T17:47:08Z
+entrypoint done 2026-12-03T17:47:30Z
+contour done 2026-12-03T17:49:02Z
+pik done 2026-12-03T17:51:14Z
+falsifier done 2026-12-03T17:51:24Z
+SEAT_ROWS_EXIT 0
+UTC_START 2026-12-03T17:51:26Z
+LEG wasi
+CMD wasi_legs.py --runtime wasm3 (riscv64 static)
+uconsole wasm3: hello=True cases=True transcripts=4/4 -> WASI-LEG-PASS
+WROTE /home/cpi/lab-20261203-rev/LAB-RUN/wasi/uconsole/receipts.json all_ok=True
+UTC_END 2026-12-03T17:51:45Z
+EXIT 0
+wasi done 2026-12-03T17:51:45Z
+SEAT-RUN-END 2026-12-03T17:51:45Z rc=0

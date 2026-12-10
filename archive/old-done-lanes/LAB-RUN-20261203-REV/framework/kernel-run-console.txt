@@ -1,0 +1,115 @@
+{
+  "identity": {
+    "gate": "EXACT",
+    "pilot": "EXACT",
+    "readkit_plain": "EXACT",
+    "read_entrypoint": "EXACT",
+    "read_contour": "EXACT",
+    "portable_crosscheck": "EXACT",
+    "sealed_rerun": "EXACT"
+  },
+  "lineage": {
+    "gate": {
+      "validation": [
+        "intact",
+        "valid_dag",
+        "fully_verified",
+        null
+      ],
+      "receipt_id": "rec-7b66e37b6cc64281b0d59d162e5df2f0",
+      "receipt_digest": "7b66e37b6cc64281b0d59d162e5df2f0437d091caa6bbb959bc3390b894eac13"
+    },
+    "pilot": {
+      "validation": [
+        "intact",
+        "valid_dag",
+        "fully_verified",
+        null
+      ],
+      "receipt_id": "rec-195bd661d240007439ebbdd0c852467f",
+      "receipt_digest": "195bd661d240007439ebbdd0c852467fd0b6f227f32fa5e055bce4a0fff0a40f"
+    },
+    "readkit_plain": {
+      "validation": [
+        "intact",
+        "valid_dag",
+        "fully_verified",
+        null
+      ],
+      "receipt_id": "rec-552a6864dcfc30eeaed06e8299d48c2f",
+      "receipt_digest": "552a6864dcfc30eeaed06e8299d48c2f6e0ac635c57f6a2f6475cde900fd59eb"
+    },
+    "read_entrypoint": {
+      "validation": [
+        "intact",
+        "valid_dag",
+        "fully_verified",
+        null
+      ],
+      "receipt_id": "rec-5bf1846b906fb1961c59d18ee13866a5",
+      "receipt_digest": "5bf1846b906fb1961c59d18ee13866a5903be5df8fe37206bc20b44bd010c9e7"
+    },
+    "read_contour": {
+      "validation": [
+        "intact",
+        "valid_dag",
+        "fully_verified",
+        null
+      ],
+      "receipt_id": "rec-9144a16c2591ea08dface43fb1971a95",
+      "receipt_digest": "9144a16c2591ea08dface43fb1971a952b527e33f5bd2aa4a2994dc6d0ace7e5"
+    },
+    "portable_crosscheck": {
+      "validation": [
+        "intact",
+        "valid_dag",
+        "fully_verified",
+        null
+      ],
+      "receipt_id": "rec-e3443016cc43e5abc46101f4ec0b9b83",
+      "receipt_digest": "e3443016cc43e5abc46101f4ec0b9b83f91654a8dec9818df28dc9efd475d9b0"
+    },
+    "sealed_rerun": {
+      "validation": [
+        "intact",
+        "valid_dag",
+        "fully_verified",
+        null
+      ],
+      "receipt_id": "rec-9741583210421b35f5868d2324e09900",
+      "receipt_digest": "9741583210421b35f5868d2324e099003f99fb02d500c7b610f4ce9194172e20"
+    }
+  },
+  "ceg": {
+    "valid": true,
+    "graph_id": "lab-20261203",
+    "graph_digest": "82f1432c6bec877fa78928ae9325cde440ee17775255c6bf979a0b880c9451c5",
+    "claims": 8,
+    "uncertainties": [
+      {
+        "item_id": "unc-6463d8328b5fd3ac",
+        "subject_id": "claim-k10-clears-real-trace",
+        "kind": "unresolved_contradiction",
+        "reason": "Evidence 'ev-sealed_rerun' refutes claim 'claim-k10-clears-real-trace'.",
+        "needs_human": true
+      }
+    ]
+  },
+  "ledger": {
+    "valid": true,
+    "ledger_id": "lab-20261203",
+    "ledger_digest": "30e98237968c4b54ea7e426112a7307fc49eea94562a6e33117d8606fe4cda7e",
+    "decisions": 7,
+    "uncertainties": []
+  },
+  "schemas": "research-object, evidence-receipt, claim-evidence-graph, decision-ledger-receipt: VALID",
+  "artifact_receipts": {
+    "gate": "f4b47c106a75d534ae0d8a4290e42474c4f620ae438dffaa82d4c56b6611c050",
+    "pilot": "3ff6aee45b16d45b6d8db1084381c6447f549fd01ab72da11c4aedcb5071fba9",
+    "readkit_plain": "3ff6aee45b16d45b6d8db1084381c6447f549fd01ab72da11c4aedcb5071fba9",
+    "read_entrypoint": "51b4a711cd7e30a35d8fe9024497b6029abd0f8ae2a6f7ae823c5fc0409c6c3c",
+    "read_contour": "9e45b168282a9b97ccb5797373bff97230200348ebbce0321307c6f62735c462",
+    "portable_crosscheck": "9e45b168282a9b97ccb5797373bff97230200348ebbce0321307c6f62735c462",
+    "sealed_rerun": "233b453e33aea5ed354f1999cf71409a4de2c572b26d9012f3b265d4cae65392"
+  }
+}

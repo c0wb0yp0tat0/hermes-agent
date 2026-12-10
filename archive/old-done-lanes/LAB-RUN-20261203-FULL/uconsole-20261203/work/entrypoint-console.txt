@@ -1,0 +1,29 @@
+UTC_START 2026-12-03T19:16:13Z
+LEG entrypoint
+CMD HERMES_REPO=/home/cpi/h-rig python3 entrypoint.py
+{
+  "assertions": {
+    "blocked_list_assertion": true,
+    "disk_append_parse_assertion": true,
+    "held_open_assertion": true,
+    "unheld_assertion": true
+  },
+  "pin": "6609dacba951d51cdd880ac1031e546dd7fac289",
+  "rows": {
+    "blocked_list_assertion": true,
+    "blocked_list_clean": 0,
+    "blocked_list_clean_bool": true,
+    "disk_append_parse_assertion": true,
+    "disk_append_parse_n_over_n": "50/50",
+    "held_open_assertion": true,
+    "held_open_blocked_n_over_n": "100/100",
+    "unheld_assertion": true,
+    "unheld_control": "ACQUIRED"
+  },
+  "store": "6609dac"
+}
+RECEIPT_SHA256: 51b4a711cd7e30a35d8fe9024497b6029abd0f8ae2a6f7ae823c5fc0409c6c3c
+SIDE-ENV-DATE (unhashed): /tmp/mod_cache_6609dac_s0f0oyac/SIDE-ENV-DATE-20261128.json
+RESULT: ALL PASS
+UTC_END 2026-12-03T19:16:35Z
+EXIT 0

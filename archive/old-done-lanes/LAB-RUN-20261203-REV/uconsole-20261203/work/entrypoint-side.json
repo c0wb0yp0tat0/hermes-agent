@@ -1,0 +1,9 @@
+{
+  "env": {
+    "os": "posix",
+    "python": "3.10.12",
+    "fcntl": "real"
+  },
+  "date": "2026-11-28",
+  "note": "unhashed; env and date live here so the hashed receipt carries only the deterministic rows and hashes identically across hosts"
+}

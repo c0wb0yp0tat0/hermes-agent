@@ -1,0 +1,9 @@
+UTC_REACHABILITY_CHECK 2026-12-03T17:42:39Z
+PING 192.168.1.202 (192.168.1.202) 56(84) bytes of data.
+64 bytes from 192.168.1.202: icmp_seq=1 ttl=64 time=222 ms
+64 bytes from 192.168.1.202: icmp_seq=2 ttl=64 time=143 ms
+64 bytes from 192.168.1.202: icmp_seq=3 ttl=64 time=64.2 ms
+
+--- 192.168.1.202 ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 2001ms
+rtt min/avg/max/mdev = 64.222/143.012/221.839/64.346 ms

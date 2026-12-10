@@ -1,0 +1,247 @@
+[
+  {
+    "schema_version": "1.0",
+    "query": "Does the gate cold run on pve1 reproduce the pre-registered receipt?",
+    "identifiers": {
+      "doi": null,
+      "arxiv_id": null,
+      "openalex_id": null,
+      "pmid": null
+    },
+    "sources": [
+      {
+        "source": "/root/workspace/drop/rfc143379-20261125-reply-stage/LAB-RUN-20261203-FULL/work/gate-console.txt",
+        "queried_at": "2026-12-03T19:20:39Z",
+        "status": "ok",
+        "coverage": "complete cold-run console plus output artifact",
+        "raw_identifier": "sha256:f4b47c106a75d534ae0d8a4290e42474c4f620ae438dffaa82d4c56b6611c050"
+      }
+    ],
+    "claims": [
+      {
+        "claim": "On the fixed aged-literal synthetic grid, K=10 fails the 300+ cycle 4x-8x worst-case floor on pve1; this is a property of the probe schedule, not a field measurement of K-recency.",
+        "evidence_type": "computed",
+        "source": "/root/workspace/drop/rfc143379-20261125-reply-stage/LAB-RUN-20261203-FULL/work/gate-console.txt",
+        "locator": "/root/workspace/drop/rfc143379-20261125-reply-stage/LAB-RUN-20261203-FULL/work/gate/results/sweep.csv#sha256=f4b47c106a75d534ae0d8a4290e42474c4f620ae438dffaa82d4c56b6611c050",
+        "support_status": "supported"
+      }
+    ],
+    "conflicts": [],
+    "failures": [],
+    "artifacts": [
+      "/root/workspace/drop/rfc143379-20261125-reply-stage/LAB-RUN-20261203-FULL/work/gate/results/sweep.csv",
+      "/root/workspace/drop/rfc143379-20261125-reply-stage/LAB-RUN-20261203-FULL/work/gate-console.txt"
+    ],
+    "generated_at": "2026-12-03T19:20:39Z"
+  },
+  {
+    "schema_version": "1.0",
+    "query": "Does the pilot cold run on pve1 reproduce the pre-registered receipt?",
+    "identifiers": {
+      "doi": null,
+      "arxiv_id": null,
+      "openalex_id": null,
+      "pmid": null
+    },
+    "sources": [
+      {
+        "source": "/root/workspace/drop/rfc143379-20261125-reply-stage/LAB-RUN-20261203-FULL/work/pilot-console.txt",
+        "queried_at": "2026-12-03T19:20:39Z",
+        "status": "ok",
+        "coverage": "complete cold-run console plus output artifact",
+        "raw_identifier": "sha256:3ff6aee45b16d45b6d8db1084381c6447f549fd01ab72da11c4aedcb5071fba9"
+      }
+    ],
+    "claims": [
+      {
+        "claim": "The phase-1 pilot kit reproduces GREEN-GREEN-GREEN-RED on pve1; both-removed RED is the expected falsifier arm.",
+        "evidence_type": "computed",
+        "source": "/root/workspace/drop/rfc143379-20261125-reply-stage/LAB-RUN-20261203-FULL/work/pilot-console.txt",
+        "locator": "/root/workspace/drop/rfc143379-20261125-reply-stage/LAB-RUN-20261203-FULL/work/pilot/receipt.json#sha256=3ff6aee45b16d45b6d8db1084381c6447f549fd01ab72da11c4aedcb5071fba9",
+        "support_status": "supported"
+      }
+    ],
+    "conflicts": [],
+    "failures": [],
+    "artifacts": [
+      "/root/workspace/drop/rfc143379-20261125-reply-stage/LAB-RUN-20261203-FULL/work/pilot/receipt.json",
+      "/root/workspace/drop/rfc143379-20261125-reply-stage/LAB-RUN-20261203-FULL/work/pilot-console.txt"
+    ],
+    "generated_at": "2026-12-03T19:20:39Z"
+  },
+  {
+    "schema_version": "1.0",
+    "query": "Does the readkit_plain cold run on pve1 reproduce the pre-registered receipt?",
+    "identifiers": {
+      "doi": null,
+      "arxiv_id": null,
+      "openalex_id": null,
+      "pmid": null
+    },
+    "sources": [
+      {
+        "source": "/root/workspace/drop/rfc143379-20261125-reply-stage/LAB-RUN-20261203-FULL/work/readkit-console.txt",
+        "queried_at": "2026-12-03T19:20:39Z",
+        "status": "ok",
+        "coverage": "complete cold-run console plus output artifact",
+        "raw_identifier": "sha256:3ff6aee45b16d45b6d8db1084381c6447f549fd01ab72da11c4aedcb5071fba9"
+      }
+    ],
+    "claims": [
+      {
+        "claim": "The separately filed plain read-restore kit reproduces the same pilot envelope bytes 3ff6aee4 on pve1.",
+        "evidence_type": "computed",
+        "source": "/root/workspace/drop/rfc143379-20261125-reply-stage/LAB-RUN-20261203-FULL/work/readkit-console.txt",
+        "locator": "/root/workspace/drop/rfc143379-20261125-reply-stage/LAB-RUN-20261203-FULL/work/readkit/receipt.json#sha256=3ff6aee45b16d45b6d8db1084381c6447f549fd01ab72da11c4aedcb5071fba9",
+        "support_status": "supported"
+      }
+    ],
+    "conflicts": [],
+    "failures": [],
+    "artifacts": [
+      "/root/workspace/drop/rfc143379-20261125-reply-stage/LAB-RUN-20261203-FULL/work/readkit/receipt.json",
+      "/root/workspace/drop/rfc143379-20261125-reply-stage/LAB-RUN-20261203-FULL/work/readkit-console.txt"
+    ],
+    "generated_at": "2026-12-03T19:20:39Z"
+  },
+  {
+    "schema_version": "1.0",
+    "query": "Does the read_entrypoint cold run on pve1 reproduce the pre-registered receipt?",
+    "identifiers": {
+      "doi": null,
+      "arxiv_id": null,
+      "openalex_id": null,
+      "pmid": null
+    },
+    "sources": [
+      {
+        "source": "/root/workspace/drop/rfc143379-20261125-reply-stage/LAB-RUN-20261203-FULL/work/entrypoint-console.txt",
+        "queried_at": "2026-12-03T19:20:39Z",
+        "status": "ok",
+        "coverage": "complete cold-run console plus output artifact",
+        "raw_identifier": "sha256:51b4a711cd7e30a35d8fe9024497b6029abd0f8ae2a6f7ae823c5fc0409c6c3c"
+      }
+    ],
+    "claims": [
+      {
+        "claim": "The corrected 6609dac read entrypoint reproduces ALL PASS with receipt 51b4a711 on pve1.",
+        "evidence_type": "computed",
+        "source": "/root/workspace/drop/rfc143379-20261125-reply-stage/LAB-RUN-20261203-FULL/work/entrypoint-console.txt",
+        "locator": "/root/workspace/drop/rfc143379-20261125-reply-stage/LAB-RUN-20261203-FULL/work/entrypoint-receipt.json#sha256=51b4a711cd7e30a35d8fe9024497b6029abd0f8ae2a6f7ae823c5fc0409c6c3c",
+        "support_status": "supported"
+      }
+    ],
+    "conflicts": [],
+    "failures": [],
+    "artifacts": [
+      "/root/workspace/drop/rfc143379-20261125-reply-stage/LAB-RUN-20261203-FULL/work/entrypoint-receipt.json",
+      "/root/workspace/drop/rfc143379-20261125-reply-stage/LAB-RUN-20261203-FULL/work/entrypoint-console.txt"
+    ],
+    "generated_at": "2026-12-03T19:20:39Z"
+  },
+  {
+    "schema_version": "1.0",
+    "query": "Does the read_contour cold run on pve1 reproduce the pre-registered receipt?",
+    "identifiers": {
+      "doi": null,
+      "arxiv_id": null,
+      "openalex_id": null,
+      "pmid": null
+    },
+    "sources": [
+      {
+        "source": "/root/workspace/drop/rfc143379-20261125-reply-stage/LAB-RUN-20261203-FULL/work/contour-console.txt",
+        "queried_at": "2026-12-03T19:20:39Z",
+        "status": "ok",
+        "coverage": "complete cold-run console plus output artifact",
+        "raw_identifier": "sha256:9e45b168282a9b97ccb5797373bff97230200348ebbce0321307c6f62735c462"
+      }
+    ],
+    "claims": [
+      {
+        "claim": "The contour read instrument at pinned 6609dac reproduces ALL PASS on pve1: zero misses, cold-detail resolution 1.0, comparator UNCHANGED.",
+        "evidence_type": "computed",
+        "source": "/root/workspace/drop/rfc143379-20261125-reply-stage/LAB-RUN-20261203-FULL/work/contour-console.txt",
+        "locator": "/root/workspace/drop/rfc143379-20261125-reply-stage/LAB-RUN-20261203-FULL/work/contour-console.txt#sha256=9e45b168282a9b97ccb5797373bff97230200348ebbce0321307c6f62735c462",
+        "support_status": "supported"
+      }
+    ],
+    "conflicts": [],
+    "failures": [],
+    "artifacts": [
+      "/root/workspace/drop/rfc143379-20261125-reply-stage/LAB-RUN-20261203-FULL/work/contour-console.txt",
+      "/root/workspace/drop/rfc143379-20261125-reply-stage/LAB-RUN-20261203-FULL/work/contour-console.txt"
+    ],
+    "generated_at": "2026-12-03T19:20:39Z"
+  },
+  {
+    "schema_version": "1.0",
+    "query": "Does the portable_crosscheck cold run on pve1 reproduce the pre-registered receipt?",
+    "identifiers": {
+      "doi": null,
+      "arxiv_id": null,
+      "openalex_id": null,
+      "pmid": null
+    },
+    "sources": [
+      {
+        "source": "/root/workspace/drop/rfc143379-20261125-reply-stage/LAB-RUN-20261203-FULL/work/pik-console.txt",
+        "queried_at": "2026-12-03T19:20:39Z",
+        "status": "ok",
+        "coverage": "complete cold-run console plus output artifact",
+        "raw_identifier": "sha256:9e45b168282a9b97ccb5797373bff97230200348ebbce0321307c6f62735c462"
+      }
+    ],
+    "claims": [
+      {
+        "claim": "The portable-instrument-kit copy of the read instrument returns the same receipts 9e45b168/4fa0d60a on pve1.",
+        "evidence_type": "computed",
+        "source": "/root/workspace/drop/rfc143379-20261125-reply-stage/LAB-RUN-20261203-FULL/work/pik-console.txt",
+        "locator": "/root/workspace/drop/rfc143379-20261125-reply-stage/LAB-RUN-20261203-FULL/work/pik-console.txt#sha256=9e45b168282a9b97ccb5797373bff97230200348ebbce0321307c6f62735c462",
+        "support_status": "supported"
+      }
+    ],
+    "conflicts": [],
+    "failures": [],
+    "artifacts": [
+      "/root/workspace/drop/rfc143379-20261125-reply-stage/LAB-RUN-20261203-FULL/work/pik-console.txt",
+      "/root/workspace/drop/rfc143379-20261125-reply-stage/LAB-RUN-20261203-FULL/work/pik-console.txt"
+    ],
+    "generated_at": "2026-12-03T19:20:39Z"
+  },
+  {
+    "schema_version": "1.0",
+    "query": "Does the sealed_rerun cold run on pve1 reproduce the pre-registered receipt?",
+    "identifiers": {
+      "doi": null,
+      "arxiv_id": null,
+      "openalex_id": null,
+      "pmid": null
+    },
+    "sources": [
+      {
+        "source": "/root/workspace/drop/rfc143379-20261125-reply-stage/LAB-RUN-20261203-FULL/work/sealed/mine-console.txt",
+        "queried_at": "2026-12-03T19:20:39Z",
+        "status": "ok",
+        "coverage": "complete cold-run console plus output artifact",
+        "raw_identifier": "sha256:233b453e33aea5ed354f1999cf71409a4de2c572b26d9012f3b265d4cae65392"
+      }
+    ],
+    "claims": [
+      {
+        "claim": "The sealed real-trace re-run reproduces byte-identical on pve1: one trace, 56 real ages, smallest certifiable K=57, K=60 clears the letter on that trace only.",
+        "evidence_type": "computed",
+        "source": "/root/workspace/drop/rfc143379-20261125-reply-stage/LAB-RUN-20261203-FULL/work/sealed/mine-console.txt",
+        "locator": "/root/workspace/drop/rfc143379-20261125-reply-stage/LAB-RUN-20261203-FULL/sealed/mining-report.json#sha256=233b453e33aea5ed354f1999cf71409a4de2c572b26d9012f3b265d4cae65392",
+        "support_status": "supported"
+      }
+    ],
+    "conflicts": [],
+    "failures": [],
+    "artifacts": [
+      "/root/workspace/drop/rfc143379-20261125-reply-stage/LAB-RUN-20261203-FULL/sealed/mining-report.json",
+      "/root/workspace/drop/rfc143379-20261125-reply-stage/LAB-RUN-20261203-FULL/work/sealed/mine-console.txt"
+    ],
+    "generated_at": "2026-12-03T19:20:39Z"
+  }
+]

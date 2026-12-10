@@ -1,0 +1,475 @@
+{
+ "run": "LAB-RUN-20261203-FULL",
+ "plan": "LAB-TEST-PLAN-20261203-REV.md + ERGO LAB-CONDUCTOR campaign",
+ "sealed_utc": "2026-12-03T19:09:12Z",
+ "day_frame": "ONE campaign, all seats: 8-seat fleet matrix (pve1-rig among them) + uConsole bench. The matrix IS the day's spread; the uConsole is the ninth measured seat.",
+ "campaign_order": [
+  "Phase 0 seal",
+  "Phase 1 bench cold",
+  "Phase 2 fleet dispatch/collect",
+  "Phase 3 WASI",
+  "Phase 4 room designs (kvnloo)",
+  "Phase 5 sealed + framework + seat honesty",
+  "Phase 6 composition",
+  "Phase 7 reply once + gist"
+ ],
+ "memory_segments_read": {
+  "022-HANDOFF-20261129.md": "handheld/WASI ceiling, WasmEdge arch, instrument framework",
+  "016-fleet-orchestration-handoff-20261120.md": "fleet dispatch/runner-label doctrine",
+  "006-external-frameworks.md": "xngg kernel + external framework mapping",
+  "004-network.md": "hosts and doors",
+  "021-HANDOFF-20261125.md": "the read-restore plan the lab serves"
+ },
+ "kit_manifest": {
+  "path": "LAB-RUN-20261203-FULL/KIT-MANIFEST.sha256",
+  "sha256": "866953dbe6a220857b8fc6b7bff6d8b17700f12c66a2992ac5b65754a8fe7c21",
+  "files": 364,
+  "check": "sha256sum -c from reply-stage; result in cold/MANIFEST-CHECK.txt"
+ },
+ "seats": {
+  "pve1": {
+   "host": "pve",
+   "os": "Linux 7.0.14-16-pve",
+   "arch": "x86_64",
+   "python": "3.13.5",
+   "status": "MEASURED TODAY",
+   "fresh_copies": true
+  },
+  "uConsole R01": {
+   "address": "cpi@192.168.1.202",
+   "arch": "riscv64",
+   "os": "Ubuntu 22.04.5 LTS",
+   "python": "3.10.12",
+   "status": "MEASURED TODAY",
+   "reachability": "re-verified before run",
+   "seat_receipt_expected": "d20e648f72ab95fdb5e833357fd3820012de4a7755cbbc883c34e5bd1febdc00"
+  },
+  "PocketCHIP": {
+   "address": "192.168.1.203",
+   "status": "PENDING N1/N3/N4; in-flight source build noted; no command issued; .243 receipts historical"
+  }
+ },
+ "expected": {
+  "gate": {
+   "sweep_sha256": "f4b47c106a75d534ae0d8a4290e42474c4f620ae438dffaa82d4c56b6611c050",
+   "verdict": "FAIL",
+   "rows": 13200,
+   "min_margins_pp": {
+    "4x": -25.0,
+    "5x": -20.0,
+    "6x": -16.6667,
+    "7x": -14.2857,
+    "8x": -12.5
+   },
+   "seats": [
+    "pve1",
+    "uConsole R01"
+   ]
+  },
+  "pilot": {
+   "receipt_sha256": "3ff6aee45b16d45b6d8db1084381c6447f549fd01ab72da11c4aedcb5071fba9",
+   "envelope": "GREEN-GREEN-GREEN-RED",
+   "seats": [
+    "pve1",
+    "uConsole R01"
+   ]
+  },
+  "readkit": {
+   "receipt_sha256": "3ff6aee45b16d45b6d8db1084381c6447f549fd01ab72da11c4aedcb5071fba9",
+   "envelope": "GREEN-GREEN-GREEN-RED",
+   "seats": [
+    "pve1",
+    "uConsole R01"
+   ]
+  },
+  "entrypoint": {
+   "receipt_sha256": "51b4a711cd7e30a35d8fe9024497b6029abd0f8ae2a6f7ae823c5fc0409c6c3c",
+   "result": "ALL PASS",
+   "store_sha256": "a43818a69ce7dad506f680e8701d7e4e665c73d853b0b4bd2776fa0747a1586a",
+   "seats": [
+    "pve1",
+    "uConsole R01"
+   ]
+  },
+  "contour": {
+   "instrument_sha256": "9e45b168282a9b97ccb5797373bff97230200348ebbce0321307c6f62735c462",
+   "comparator_sha256": "4fa0d60ad81ef84e46cde5e121437f2ddfe0339c42a3df9ef884d82490057131",
+   "result": "ALL PASS",
+   "misses": 0,
+   "cold_detail_resolution": 1.0,
+   "cycles": 320,
+   "seats": [
+    "pve1",
+    "uConsole R01"
+   ]
+  },
+  "portable_kit": {
+   "instrument_sha256": "9e45b168282a9b97ccb5797373bff97230200348ebbce0321307c6f62735c462",
+   "comparator_sha256": "4fa0d60ad81ef84e46cde5e121437f2ddfe0339c42a3df9ef884d82490057131",
+   "result": "ALL PASS",
+   "seats": [
+    "pve1",
+    "uConsole R01"
+   ]
+  },
+  "falsifier": {
+   "mutant_sha256": "f4ddc1b24111971f0693b6b2cc633baf36c4c5847f9c358bdb8435c8c2d5a66f",
+   "probe_sha256": "954f07d3acc263e1ff3445714bb983bae828904d850fd2b83d1da8cb7a79fb04",
+   "result": "FINDING",
+   "stale_reads": 50,
+   "phantom_reads": 0,
+   "exit": 1,
+   "seats": [
+    "pve1",
+    "uConsole R01"
+   ]
+  },
+  "sealed_rerun": {
+   "mining-report.json": "233b453e33aea5ed354f1999cf71409a4de2c572b26d9012f3b265d4cae65392",
+   "band-report.json": "2e243de42d1b7ab8057f77c00cd432f1d270ce6e900ce98f674ba45353c5ea41",
+   "refine-report.json": "7bbf9eae2029767e2411cc215500be8b9e0a3b576311d631b65ebf17ce70fdb7",
+   "compare": "byte-identical to SEALED-RERUN-20261203",
+   "seat": "pve1"
+  }
+ },
+ "fleet": {
+  "workflow": "full-seat-battery",
+  "repo": "c0wb0yp0tat0/hermes-agent",
+  "ref": "main",
+  "dispatch": "gh workflow run full-seat-battery --repo c0wb0yp0tat0/hermes-agent",
+  "watch": "gh run watch --exit-status",
+  "run_id": "RECORDED AT DISPATCH in fleet/RUN.json",
+  "matrix": [
+   "github-ubuntu-x64",
+   "pve1-rig",
+   "p0tat0-loom",
+   "github-windows",
+   "avrea-linux-x64",
+   "avrea-linux-arm64",
+   "avrea-macos",
+   "avrea-windows"
+  ],
+  "common_expected": {
+   "instrument_read_restore_sha256": "9e45b168282a9b97ccb5797373bff97230200348ebbce0321307c6f62735c462",
+   "roundtrip_sha256": "e28b990f80b57eae50802f6afadc49470264a0d811938d851790627bc3f969b6",
+   "independent_reader_digest": "87d407bb0cae1970",
+   "independent_reader_agree": true,
+   "read_api_sha256": "97c8372609912e78beb113e4922d93acef1d7e630ecaeb5a3a4cb425d39294e2",
+   "uncertainty_budget_digest": "8cb72ab6e99d64ac19847e4a2e956d4fafe77e46f69b783c796a041055386684",
+   "uncertainty_repeats": 3,
+   "uncertainty_cycles": 60,
+   "result": "ALL PASS",
+   "concurrency_locked": {
+    "trials": 20,
+    "disk_of_committed": "1280/1280",
+    "lost_total": 0,
+    "trials_with_loss": 0
+   },
+   "concurrency_lock_removed": {
+    "trials": 20,
+    "trials_with_loss": 20,
+    "lost_total": "variable by seat; measured and recorded"
+   }
+  },
+  "per_seat_expected": {
+   "github-ubuntu-x64": {
+    "instrument_read_restore_sha256": "9e45b168282a9b97ccb5797373bff97230200348ebbce0321307c6f62735c462",
+    "roundtrip_sha256": "e28b990f80b57eae50802f6afadc49470264a0d811938d851790627bc3f969b6",
+    "independent_reader_digest": "87d407bb0cae1970",
+    "independent_reader_agree": true,
+    "read_api_sha256": "97c8372609912e78beb113e4922d93acef1d7e630ecaeb5a3a4cb425d39294e2",
+    "uncertainty_budget_digest": "8cb72ab6e99d64ac19847e4a2e956d4fafe77e46f69b783c796a041055386684",
+    "uncertainty_repeats": 3,
+    "uncertainty_cycles": 60,
+    "result": "ALL PASS",
+    "concurrency_locked": {
+     "trials": 20,
+     "disk_of_committed": "1280/1280",
+     "lost_total": 0,
+     "trials_with_loss": 0
+    },
+    "concurrency_lock_removed": {
+     "trials": 20,
+     "trials_with_loss": 20,
+     "lost_total": "variable by seat; measured and recorded"
+    }
+   },
+   "pve1-rig": {
+    "instrument_read_restore_sha256": "9e45b168282a9b97ccb5797373bff97230200348ebbce0321307c6f62735c462",
+    "roundtrip_sha256": "e28b990f80b57eae50802f6afadc49470264a0d811938d851790627bc3f969b6",
+    "independent_reader_digest": "87d407bb0cae1970",
+    "independent_reader_agree": true,
+    "read_api_sha256": "97c8372609912e78beb113e4922d93acef1d7e630ecaeb5a3a4cb425d39294e2",
+    "uncertainty_budget_digest": "8cb72ab6e99d64ac19847e4a2e956d4fafe77e46f69b783c796a041055386684",
+    "uncertainty_repeats": 3,
+    "uncertainty_cycles": 60,
+    "result": "ALL PASS",
+    "concurrency_locked": {
+     "trials": 20,
+     "disk_of_committed": "1280/1280",
+     "lost_total": 0,
+     "trials_with_loss": 0
+    },
+    "concurrency_lock_removed": {
+     "trials": 20,
+     "trials_with_loss": 20,
+     "lost_total": "variable by seat; measured and recorded"
+    }
+   },
+   "p0tat0-loom": {
+    "instrument_read_restore_sha256": "9e45b168282a9b97ccb5797373bff97230200348ebbce0321307c6f62735c462",
+    "roundtrip_sha256": "e28b990f80b57eae50802f6afadc49470264a0d811938d851790627bc3f969b6",
+    "independent_reader_digest": "87d407bb0cae1970",
+    "independent_reader_agree": true,
+    "read_api_sha256": "97c8372609912e78beb113e4922d93acef1d7e630ecaeb5a3a4cb425d39294e2",
+    "uncertainty_budget_digest": "8cb72ab6e99d64ac19847e4a2e956d4fafe77e46f69b783c796a041055386684",
+    "uncertainty_repeats": 3,
+    "uncertainty_cycles": 60,
+    "result": "ALL PASS",
+    "concurrency_locked": {
+     "trials": 20,
+     "disk_of_committed": "1280/1280",
+     "lost_total": 0,
+     "trials_with_loss": 0
+    },
+    "concurrency_lock_removed": {
+     "trials": 20,
+     "trials_with_loss": 20,
+     "lost_total": "variable by seat; measured and recorded"
+    }
+   },
+   "github-windows": {
+    "instrument_read_restore_sha256": "9e45b168282a9b97ccb5797373bff97230200348ebbce0321307c6f62735c462",
+    "roundtrip_sha256": "e28b990f80b57eae50802f6afadc49470264a0d811938d851790627bc3f969b6",
+    "independent_reader_digest": "87d407bb0cae1970",
+    "independent_reader_agree": true,
+    "read_api_sha256": "97c8372609912e78beb113e4922d93acef1d7e630ecaeb5a3a4cb425d39294e2",
+    "uncertainty_budget_digest": "8cb72ab6e99d64ac19847e4a2e956d4fafe77e46f69b783c796a041055386684",
+    "uncertainty_repeats": 3,
+    "uncertainty_cycles": 60,
+    "result": "ALL PASS",
+    "concurrency_locked": {
+     "trials": 20,
+     "disk_of_committed": "1280/1280",
+     "lost_total": 0,
+     "trials_with_loss": 0
+    },
+    "concurrency_lock_removed": {
+     "trials": 20,
+     "trials_with_loss": 20,
+     "lost_total": "variable by seat; measured and recorded"
+    }
+   },
+   "avrea-linux-x64": {
+    "instrument_read_restore_sha256": "9e45b168282a9b97ccb5797373bff97230200348ebbce0321307c6f62735c462",
+    "roundtrip_sha256": "e28b990f80b57eae50802f6afadc49470264a0d811938d851790627bc3f969b6",
+    "independent_reader_digest": "87d407bb0cae1970",
+    "independent_reader_agree": true,
+    "read_api_sha256": "97c8372609912e78beb113e4922d93acef1d7e630ecaeb5a3a4cb425d39294e2",
+    "uncertainty_budget_digest": "8cb72ab6e99d64ac19847e4a2e956d4fafe77e46f69b783c796a041055386684",
+    "uncertainty_repeats": 3,
+    "uncertainty_cycles": 60,
+    "result": "ALL PASS",
+    "concurrency_locked": {
+     "trials": 20,
+     "disk_of_committed": "1280/1280",
+     "lost_total": 0,
+     "trials_with_loss": 0
+    },
+    "concurrency_lock_removed": {
+     "trials": 20,
+     "trials_with_loss": 20,
+     "lost_total": "variable by seat; measured and recorded"
+    }
+   },
+   "avrea-linux-arm64": {
+    "instrument_read_restore_sha256": "9e45b168282a9b97ccb5797373bff97230200348ebbce0321307c6f62735c462",
+    "roundtrip_sha256": "e28b990f80b57eae50802f6afadc49470264a0d811938d851790627bc3f969b6",
+    "independent_reader_digest": "87d407bb0cae1970",
+    "independent_reader_agree": true,
+    "read_api_sha256": "97c8372609912e78beb113e4922d93acef1d7e630ecaeb5a3a4cb425d39294e2",
+    "uncertainty_budget_digest": "8cb72ab6e99d64ac19847e4a2e956d4fafe77e46f69b783c796a041055386684",
+    "uncertainty_repeats": 3,
+    "uncertainty_cycles": 60,
+    "result": "ALL PASS",
+    "concurrency_locked": {
+     "trials": 20,
+     "disk_of_committed": "1280/1280",
+     "lost_total": 0,
+     "trials_with_loss": 0
+    },
+    "concurrency_lock_removed": {
+     "trials": 20,
+     "trials_with_loss": 20,
+     "lost_total": "variable by seat; measured and recorded"
+    }
+   },
+   "avrea-macos": {
+    "instrument_read_restore_sha256": "9e45b168282a9b97ccb5797373bff97230200348ebbce0321307c6f62735c462",
+    "roundtrip_sha256": "e28b990f80b57eae50802f6afadc49470264a0d811938d851790627bc3f969b6",
+    "independent_reader_digest": "87d407bb0cae1970",
+    "independent_reader_agree": true,
+    "read_api_sha256": "97c8372609912e78beb113e4922d93acef1d7e630ecaeb5a3a4cb425d39294e2",
+    "uncertainty_budget_digest": "8cb72ab6e99d64ac19847e4a2e956d4fafe77e46f69b783c796a041055386684",
+    "uncertainty_repeats": 3,
+    "uncertainty_cycles": 60,
+    "result": "ALL PASS",
+    "concurrency_locked": {
+     "trials": 20,
+     "disk_of_committed": "1280/1280",
+     "lost_total": 0,
+     "trials_with_loss": 0
+    },
+    "concurrency_lock_removed": {
+     "trials": 20,
+     "trials_with_loss": 20,
+     "lost_total": "variable by seat; measured and recorded"
+    }
+   },
+   "avrea-windows": {
+    "instrument_read_restore_sha256": "9e45b168282a9b97ccb5797373bff97230200348ebbce0321307c6f62735c462",
+    "roundtrip_sha256": "e28b990f80b57eae50802f6afadc49470264a0d811938d851790627bc3f969b6",
+    "independent_reader_digest": "87d407bb0cae1970",
+    "independent_reader_agree": true,
+    "read_api_sha256": "97c8372609912e78beb113e4922d93acef1d7e630ecaeb5a3a4cb425d39294e2",
+    "uncertainty_budget_digest": "8cb72ab6e99d64ac19847e4a2e956d4fafe77e46f69b783c796a041055386684",
+    "uncertainty_repeats": 3,
+    "uncertainty_cycles": 60,
+    "result": "ALL PASS",
+    "concurrency_locked": {
+     "trials": 20,
+     "disk_of_committed": "1280/1280",
+     "lost_total": 0,
+     "trials_with_loss": 0
+    },
+    "concurrency_lock_removed": {
+     "trials": 20,
+     "trials_with_loss": 20,
+     "lost_total": "variable by seat; measured and recorded"
+    }
+   }
+  },
+  "provisioning_rule": "A seat that fails provisioning is filed as what it was, with the failed step named; it is not counted as a kit receipt. Expectation applies if the kit battery executes.",
+  "prior_run_same_workflow": {
+   "run_id": 47177589738,
+   "created_utc": "2026-12-03T18:46:32Z",
+   "note": "same-day prior dispatch, used to derive common expected receipts; 7 seats success, avrea-windows red; not this campaign's receipt"
+  }
+ },
+ "wasi": {
+  "principle": "xngg1021 issuecomment-7381137630: zero-runtime-import core; the enforcement scorer module runs under WASI; the read-restore probe stays cold CPython; the concurrency arm is out",
+  "modules": {
+   "scorer.wasm": "6788b9f5d7bcebd160ddd701a9285147f2b1bd1c0f33e315f486d9ab21ed3887",
+   "hello.wasm": "da6de275a217dee7efb769471a04c69a08953113220349f8b0c50094ee221170"
+  },
+  "runtime_sha256": {
+   "wasm3-x86-64-v2": "b366f9c0b8837c11acb0377405683a2632fdf9aea2024759aec3c15329cc98ca",
+   "wasm3-riscv64": "cb66b88e29c6ed33da43f11f9d180d3fa76a62a8449799128afc0a1230a9677e",
+   "wasmedge": "11a3cb8014bb6a7850b9ccb83d37317ac95e432dca5093dee728a78284b4a12d",
+   "wasirun-node": "fcc1d44ade6915550ad321c4020d0a4448ebd1c63208f97fad30f3bf19260c81"
+  },
+  "positive_control": {
+   "module": "hello.wasm",
+   "expected_stdout": "wasi-ok"
+  },
+  "case_table": {
+   "cases": 7,
+   "failures": 0,
+   "result": "RESULT: CASE-TABLE-PASS"
+  },
+  "transcript_xcheck": {
+   "rows_per_file": 126,
+   "agree": 126,
+   "disagree": 0,
+   "unscored": 0,
+   "agreement": 1.0,
+   "result": "RESULT: RUNTIME-INVARIANT"
+  },
+  "legs": [
+   "pve1 wasmedge 0.14.1",
+   "pve1 node v22.23.2 built-in WASI",
+   "pve1 static wasm3 x86-64-v2",
+   "uConsole static wasm3 riscv64"
+  ],
+  "artifact_inventory": "no .wasm/WASI runner in gate, pilot, contour, plain read kit; CPython receipts filed instead",
+  "scope": "scorer under WASI; read-restore probe cold in CPython; concurrency arm out"
+ },
+ "kvnloo": {
+  "branch": "feat/lean-memory-substrate",
+  "head_expected": "30d8f534f1f02eed9fb116fcb11ae7b9cc9165d8",
+  "read_cut_expected": "ec649ad9d0907e7a3d4c98d82f7e3ba6a75f410a",
+  "branch_tests_expected": "75 passed",
+  "read_cut_tests_expected": "88 passed",
+  "branch_read_restore": {
+   "store_sha256": "34a3bb19",
+   "import_blocker": "approval",
+   "exit": 1
+  },
+  "read_cut_read_restore": {
+   "store_sha256": "a43818a69ce7dad506f680e8701d7e4e665c73d853b0b4bd2776fa0747a1586a",
+   "instrument_sha256": "9e45b168282a9b97ccb5797373bff97230200348ebbce0321307c6f62735c462",
+   "comparator_sha256": "4fa0d60ad81ef84e46cde5e121437f2ddfe0339c42a3df9ef884d82490057131",
+   "result": "ALL PASS / UNCHANGED",
+   "cycles": 320
+  },
+  "pin_suite": "34/34 acknowledged (prior receipt); branch-side add-on harness pending; if his probes landed since, run them",
+  "probe_status_before_run": "ls-remote and repo tree re-checked; any new probes run"
+ },
+ "law_rungs_expected": {
+  "privacy_and_non_surveillance": 3,
+  "notice_and_lawful_basis": 2,
+  "data_minimisation": 3,
+  "consent_and_accountability": 2,
+  "human_oversight_and_right_to_explanation": 3,
+  "security_and_retention": 2,
+  "transparency_and_provenance": 3,
+  "purpose_limitation": 2,
+  "fairness_non_discrimination_redress": 2
+ },
+ "law_legs_expected": {
+  "E1 sealed I2b / F2 mechanics": 3,
+  "gate/pilot/read instruments on both measured seats": 3,
+  "WASI transport legs": 3,
+  "N1/N3/N4 current PocketCHIP seat": "UNASSESSED (prior 3 at .243 only)",
+  "N5/N8 uConsole phase-1 + WASI": "3 today; battery prior 3 only, not re-run",
+  "fleet": "assessed today from the dispatched run's own job logs; a red provisioning seat is not a kit measurement",
+  "Reply batch": 2,
+  "Child RFC": 1
+ },
+ "kernel_expected": {
+  "identity": "EXACT for every leg",
+  "lineage": "intact / valid_dag / fully_verified",
+  "ceg": "valid (8 claims)",
+  "decision_ledger": "valid (7 decisions)",
+  "contradiction": "K=10 real-trace claim carried as first-class contradicted CEG row needs_human:true"
+ },
+ "honesty": {
+  "cell_rule": "a cell moves only on bytes measured on that seat; a pending seat is a standing",
+  "gate_verdict": "FAIL is the honest standing; not relabelled",
+  "fleet_record": "EVIDENCE.md 9 seats / 27 seat-runs / zero failures is prior record; today's fleet claim comes only from this run's job logs",
+  "process_language": "the word 'failure' is not used about our own process; a red seat is reported as what it was with failed step named",
+  "no_field_claim": "gate is fixed synthetic; one real trace only; no generalization",
+  "reproductions": "integrity checks, not independent measurements"
+ },
+ "room_turn_rule": {
+  "frame": "one campaign; eight fleet seats (rig among them) + uConsole = nine measured seats; eight green with same receipts, one red before any kit command if provisioning repeats; no first/second sequencing",
+  "tags": [
+   "@ZacharyThomasStone",
+   "@kvnloo",
+   "@xngg1021",
+   "@3oltan-seo",
+   "@jfugalde",
+   "@Finn763",
+   "the room"
+  ],
+  "wasi": "name the WASI path and the room's designs with bytes",
+  "standing": "FAIL kept as standing; one real trace at actual size; gaps visible; owners not bosses",
+  "posture": "complete neutrality; NO law-and-ethics mention; NO staging markers; internal rungs never public",
+  "format": "ends with 'Prepared with Hermes; reviewed by c0wb0yp0tat0.'",
+  "gate": "pair's word only; gist staging; verify byte-identity at latest history version"
+ },
+ "composition": {
+  "checks": "every receipt against its pre-registered expectation",
+  "verdict": "zero mismatches required or mismatches listed"
+ }
+}

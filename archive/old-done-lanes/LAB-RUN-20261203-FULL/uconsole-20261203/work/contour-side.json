@@ -1,0 +1,24 @@
+{
+  "clock": {
+    "external": {
+      "start_epoch": 1796325397.04922,
+      "end_epoch": 1796325418.473025,
+      "duration_s": 21.423806
+    },
+    "internal": {
+      "bits_rewritten": 14480,
+      "bits_per_second": 675.884
+    },
+    "note": "hybrid clock: external timestamps + internal proper time (bits); unhashed by design"
+  },
+  "env": {
+    "os": "posix",
+    "python": "3.10.12",
+    "lock_backend": "fcntl"
+  },
+  "volatile": {
+    "reads_during_write": 848
+  },
+  "date": "2026-12-03",
+  "note": "unhashed; env, date and volatile counters live here so the hashed receipt carries only deterministic rows"
+}

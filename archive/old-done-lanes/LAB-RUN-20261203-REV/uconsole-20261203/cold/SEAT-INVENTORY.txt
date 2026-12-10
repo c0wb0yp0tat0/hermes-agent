@@ -1,0 +1,27 @@
+UTC 2026-12-03T17:42:57Z
+HOST uConsole-R01
+Linux uConsole-R01 5.4.61+ #7 PREEMPT Thu Aug 31 14:36:23 CST 2023 riscv64 riscv64 riscv64 GNU/Linux
+PRETTY_NAME="Ubuntu 22.04.5 LTS"
+NAME="Ubuntu"
+VERSION_ID="22.04"
+VERSION="22.04.5 LTS (Jammy Jellyfish)"
+VERSION_CODENAME=jammy
+ID=ubuntu
+ID_LIKE=debian
+HOME_URL="https://www.ubuntu.com/"
+SUPPORT_URL="https://help.ubuntu.com/"
+BUG_REPORT_URL="https://bugs.launchpad.net/ubuntu/"
+PRIVACY_POLICY_URL="https://www.ubuntu.com/legal/terms-and-policies/privacy-policy"
+UBUNTU_CODENAME=jammy
+Python 3.10.12
+python_build: 3.10.12 (main, Aug 31 2026, 10:18:17) [GCC 11.4.0]
+machine: riscv64
+cores: 1
+               total        used        free      shared  buff/cache   available
+Mem:             960         140          19           1         800         795
+Swap:              0           0           0
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/root        29G  9.6G   19G  35% /
+HERMES_REPO=/home/cpi/h-rig
+commit
+a43818a69ce7dad506f680e8701d7e4e665c73d853b0b4bd2776fa0747a1586a  -

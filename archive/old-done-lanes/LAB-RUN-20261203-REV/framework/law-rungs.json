@@ -1,0 +1,90 @@
+{
+  "scale": "0 nothing / 1 documented / 2 documented+followed / 3 documented+followed+EVIDENCED",
+  "rule": "a practice is embedded only at rung 3; caps are named, not hidden",
+  "sections": {
+    "Context & scope": {
+      "practice": "Lab scope is declared; seats are named only when measured.",
+      "documented": true,
+      "followed": true,
+      "evidenced": true,
+      "rung": 3,
+      "cap_reason": null
+    },
+    "Leadership & AI policy": {
+      "practice": "The word gate holds: the run writes no public surface.",
+      "documented": true,
+      "followed": true,
+      "evidenced": false,
+      "rung": 2,
+      "cap_reason": "offline run: public-surface non-posting is not independently evidenced here"
+    },
+    "Risk & impact assessment": {
+      "practice": "Falsifiers and the FAIL stay first-class; the instrument must be able to fail.",
+      "documented": true,
+      "followed": true,
+      "evidenced": true,
+      "rung": 3,
+      "cap_reason": null
+    },
+    "Resources & competence": {
+      "practice": "A tool-capable seat runs the kits from a hash-gated manifest.",
+      "documented": true,
+      "followed": true,
+      "evidenced": true,
+      "rung": 2,
+      "cap_reason": "PocketCHIP (.203) current-seat competence is not re-evidenced; the uConsole is re-evidenced in uconsole-20261203 of this REV run (this cap names only the chip)"
+    },
+    "AI system life cycle": {
+      "practice": "Pinned bytes, fresh-copy runs, store sha gate, comparator control, reproducibility check.",
+      "documented": true,
+      "followed": true,
+      "evidenced": true,
+      "rung": 3,
+      "cap_reason": null
+    },
+    "Data for AI systems": {
+      "practice": "The real trace is read read-only and its scope is declared.",
+      "documented": true,
+      "followed": true,
+      "evidenced": true,
+      "rung": 2,
+      "cap_reason": "one real trace only; F2 synthetic-grid versus real-trace scoping remains open"
+    },
+    "Transparency & use": {
+      "practice": "Hashed receipts, unhashed env/date side files, and explicit claim scope travel together.",
+      "documented": true,
+      "followed": true,
+      "evidenced": true,
+      "rung": 3,
+      "cap_reason": null
+    },
+    "Third parties & customers": {
+      "practice": "Helpers and independent runners keep credit; nothing of the law seat goes public.",
+      "documented": true,
+      "followed": true,
+      "evidenced": false,
+      "rung": 2,
+      "cap_reason": "external runner/thread credit rows are not re-fetched or re-evidenced offline"
+    },
+    "Monitoring, audit & improvement": {
+      "practice": "The board, the kernel rows, and the sealed reproducibility check keep the loop auditable.",
+      "documented": true,
+      "followed": true,
+      "evidenced": true,
+      "rung": 2,
+      "cap_reason": "kaizen loop is partial; PROBE-C pass 1 is not re-run or re-evidenced in this offline plan"
+    }
+  },
+  "legs": {
+    "E1 sealed I2b / F2 mechanics": 3,
+    "gate/pilot/read instruments on both measured seats": 3,
+    "WASI transport legs": 3,
+    "N1/N3/N4 current PocketCHIP seat": "UNASSESSED current seat (prior 3 at .243 only; no run at .203)",
+    "N5/N8 uConsole phase-1 + WASI": "3 today; battery prior 3 only, not re-run (1d3c0dbf)",
+    "N5/N8 uConsole battery": "prior 3 only; not re-run (1d3c0dbf)",
+    "fleet": "on its own record, not assessed today (EVIDENCE.md: nine seats, three runtimes incl. WASI, 27 seat-runs zero failures; not re-run today)",
+    "Reply batch": 2,
+    "Child RFC": 1
+  },
+  "discrepancies": []
+}

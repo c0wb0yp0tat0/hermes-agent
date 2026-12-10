@@ -1,0 +1,7 @@
+UTC_START 2026-12-03T19:20:31Z
+LEG wasi
+CMD wasi_legs.py --runtime wasm3 (riscv64 static)
+uconsole wasm3: hello=True cases=True transcripts=4/4 -> WASI-LEG-PASS
+WROTE /home/cpi/lab-20261203-full/LAB-RUN/wasi/uconsole/receipts.json all_ok=True
+UTC_END 2026-12-03T19:20:53Z
+EXIT 0

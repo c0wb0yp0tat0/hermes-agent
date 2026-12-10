@@ -1,0 +1,15 @@
+UTC 2026-12-03T19:16:58Z
+cmd: xcheck.py --file /root/workspace/drop/rfc143379-20261125-reply-stage/LAB-RUN-20261203-FULL/work/wasi-record/ice-meta-llama_llama-3.3-70b-instruct.jsonl
+runtime: /root/artifacts/wasm3-x86-64-v2
+rc=0
+{
+  "items": 126,
+  "agree": 126,
+  "disagree": 0,
+  "unscored": 0,
+  "agreement": 1.0,
+  "wasm": "scorer.wasm",
+  "runtime": "wasm3-x86-64-v2"
+}
+RESULT: RUNTIME-INVARIANT
+

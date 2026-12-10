@@ -1,0 +1,8 @@
+UTC_START 2026-12-03T19:19:10Z
+BRANCH HEAD 30d8f534f1f02eed9fb116fcb11ae7b9cc9165d8
+CMD python3 -m pytest -q tests/tools/test_memory_tool.py tests/tools/test_memory_tool_schema.py tests/agent/test_compaction_recovery_pointers.py
+........................................................................ [ 96%]
+...                                                                      [100%]
+75 passed in 4.74s
+EXIT 0
+UTC_END 2026-12-03T19:19:16Z

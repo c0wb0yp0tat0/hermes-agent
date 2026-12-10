@@ -1,0 +1,9 @@
+UTC_START 2026-12-03T19:31:51Z
+MUTANT CONTROL: 0cd180ea's tools/memory_tool_store.py fix reverse-applied; test kept
+CMD for i in 1..10: python3 -m pytest -q tests/tools/test_memory_chain_docs.py::test_anchor_read_never_lists_a_doc_as_both_chained_and_orphaned
+NEW_TEST_WITHOUT_FIX pass=0 fail=10 of 10
+/root/workspace/drop/rfc143379-20261125-reply-stage/LAB-RUN-20261203-FULL/kvnloo/addons-116673/tests/tools/test_memory_chain_docs.py:287: AssertionError
+=========================== short test summary info ============================
+FAILED tests/tools/test_memory_chain_docs.py::test_anchor_read_never_lists_a_doc_as_both_chained_and_orphaned
+1 failed in 0.65s
+UTC_END 2026-12-03T19:32:02Z

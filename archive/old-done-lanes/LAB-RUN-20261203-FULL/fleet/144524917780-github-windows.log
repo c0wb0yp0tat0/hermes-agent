@@ -1,0 +1,229 @@
+﻿2026-12-03T19:12:24.4964791Z Current runner version: '2.338.2'
+2026-12-03T19:12:24.5002377Z ##[group]Runner Image Provisioner
+2026-12-03T19:12:24.5003407Z Hosted Compute Agent
+2026-12-03T19:12:24.5003949Z Version: 20261111.635
+2026-12-03T19:12:24.5005151Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-03T19:12:24.5005866Z Build Date: 2026-11-11T01:49:01Z
+2026-12-03T19:12:24.5006500Z Worker ID: {e1b79d4e-4045-4491-9f62-478cc6cafc11}
+2026-12-03T19:12:24.5007270Z Region: centralus
+2026-12-03T19:12:24.5007777Z Cloud: Azure
+2026-12-03T19:12:24.5008261Z ##[endgroup]
+2026-12-03T19:12:24.5009523Z ##[group]Operating System
+2026-12-03T19:12:24.5010176Z Microsoft Windows Server 2025
+2026-12-03T19:12:24.5010778Z 10.0.26100
+2026-12-03T19:12:24.5011213Z Datacenter
+2026-12-03T19:12:24.5011661Z ##[endgroup]
+2026-12-03T19:12:24.5012186Z ##[group]Runner Image
+2026-12-03T19:12:24.5012729Z Image: windows-2025-vs2026
+2026-12-03T19:12:24.5013292Z Version: 20261129.326.1
+2026-12-03T19:12:24.5015247Z Included Software: https://github.com/actions/runner-images/blob/win25-vs2026/20261129.326/images/windows/Windows2025-VS2026-Readme.md
+2026-12-03T19:12:24.5017149Z Image Release: https://github.com/actions/runner-images/releases/tag/win25-vs2026%2F20261129.326
+2026-12-03T19:12:24.5018181Z ##[endgroup]
+2026-12-03T19:12:24.5019807Z ##[group]GITHUB_TOKEN Permissions
+2026-12-03T19:12:24.5022381Z Contents: read
+2026-12-03T19:12:24.5022962Z Metadata: read
+2026-12-03T19:12:24.5023455Z ##[endgroup]
+2026-12-03T19:12:24.5025744Z Secret source: Actions
+2026-12-03T19:12:24.5026568Z Cache mode: write
+2026-12-03T19:12:24.5027416Z Prepare workflow directory
+2026-12-03T19:12:24.5384298Z Prepare all required actions
+2026-12-03T19:12:24.5463084Z Getting action download info
+2026-12-03T19:12:24.8311456Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-03T19:12:25.0640323Z Complete job name: seat (windows-latest, github-windows)
+2026-12-03T19:12:25.2276429Z ##[group]Run actions/checkout@v4
+2026-12-03T19:12:25.2277696Z with:
+2026-12-03T19:12:25.2278015Z   sparse-checkout: kit
+probes
+tools
+
+2026-12-03T19:12:25.2278388Z   repository: c0wb0yp0tat0/hermes-agent
+2026-12-03T19:12:25.2280883Z   token: ***
+2026-12-03T19:12:25.2281150Z   ssh-strict: true
+2026-12-03T19:12:25.2281420Z   ssh-user: git
+2026-12-03T19:12:25.2281695Z   persist-credentials: true
+2026-12-03T19:12:25.2281997Z   clean: true
+2026-12-03T19:12:25.2282325Z   sparse-checkout-cone-mode: true
+2026-12-03T19:12:25.2282772Z   fetch-depth: 1
+2026-12-03T19:12:25.2283036Z   fetch-tags: false
+2026-12-03T19:12:25.2283312Z   show-progress: true
+2026-12-03T19:12:25.2283629Z   lfs: false
+2026-12-03T19:12:25.2283878Z   submodules: false
+2026-12-03T19:12:25.2284155Z   set-safe-directory: true
+2026-12-03T19:12:25.2284475Z   allow-unsafe-pr-checkout: false
+2026-12-03T19:12:25.2285001Z ##[endgroup]
+2026-12-03T19:12:25.3774857Z Syncing repository: c0wb0yp0tat0/hermes-agent
+2026-12-03T19:12:25.3776271Z ##[group]Getting Git version info
+2026-12-03T19:12:25.3776698Z Working directory is 'D:\a\hermes-agent\hermes-agent'
+2026-12-03T19:12:25.4636377Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-03T19:12:25.8290396Z git version 2.56.1.windows.1
+2026-12-03T19:12:25.8339824Z ##[endgroup]
+2026-12-03T19:12:25.8365439Z Temporarily overriding HOME='D:\a\_temp\ade3eed4-5326-4742-8b7a-bfc6fdb2ec69' before making global git config changes
+2026-12-03T19:12:25.8366330Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T19:12:25.8374712Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\hermes-agent\hermes-agent
+2026-12-03T19:12:25.9097041Z Deleting the contents of 'D:\a\hermes-agent\hermes-agent'
+2026-12-03T19:12:25.9102694Z ##[group]Initializing the repository
+2026-12-03T19:12:25.9110864Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\hermes-agent\hermes-agent
+2026-12-03T19:12:25.9968241Z Initialized empty Git repository in D:/a/hermes-agent/hermes-agent/.git/
+2026-12-03T19:12:26.0016266Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/c0wb0yp0tat0/hermes-agent
+2026-12-03T19:12:26.0655137Z ##[endgroup]
+2026-12-03T19:12:26.0664268Z ##[group]Disabling automatic garbage collection
+2026-12-03T19:12:26.0664944Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+2026-12-03T19:12:26.1103858Z ##[endgroup]
+2026-12-03T19:12:26.1104870Z ##[group]Setting up auth
+2026-12-03T19:12:26.1114906Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T19:12:26.1498011Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T19:12:27.5496171Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T19:12:27.5843657Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T19:12:28.1142577Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T19:12:28.1542102Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T19:12:28.7226789Z [command]"C:\Program Files\Git\bin\git.exe" config --local http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+2026-12-03T19:12:28.7586697Z ##[endgroup]
+2026-12-03T19:12:28.7587168Z ##[group]Fetching the repository
+2026-12-03T19:12:28.7598081Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --filter=blob:none --depth=1 origin +311cba99e327eac11c1f4efa000306bad147ba4c:refs/remotes/origin/main
+2026-12-03T19:12:29.9936559Z From https://github.com/c0wb0yp0tat0/hermes-agent
+2026-12-03T19:12:29.9937440Z  * [new ref]         311cba99e327eac11c1f4efa000306bad147ba4c -> origin/main
+2026-12-03T19:12:29.9978328Z ##[endgroup]
+2026-12-03T19:12:29.9979005Z ##[group]Determining the checkout info
+2026-12-03T19:12:29.9981416Z ##[endgroup]
+2026-12-03T19:12:29.9982980Z ##[group]Setting up sparse checkout
+2026-12-03T19:12:30.0000671Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout set kit probes tools
+2026-12-03T19:12:30.0492954Z ##[endgroup]
+2026-12-03T19:12:30.0493841Z ##[group]Checking out the ref
+2026-12-03T19:12:30.0501815Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force -B main refs/remotes/origin/main
+2026-12-03T19:12:31.1217975Z Updating files:  62% (353/568)
+2026-12-03T19:12:31.1234187Z Updating files:  63% (358/568)
+2026-12-03T19:12:31.1255220Z Updating files:  64% (364/568)
+2026-12-03T19:12:31.1280808Z Updating files:  65% (370/568)
+2026-12-03T19:12:31.1298397Z Updating files:  66% (375/568)
+2026-12-03T19:12:31.1318211Z Updating files:  67% (381/568)
+2026-12-03T19:12:31.1333473Z Updating files:  68% (387/568)
+2026-12-03T19:12:31.1345697Z Updating files:  69% (392/568)
+2026-12-03T19:12:31.1363045Z Updating files:  70% (398/568)
+2026-12-03T19:12:31.1377756Z Updating files:  71% (404/568)
+2026-12-03T19:12:31.1410128Z Updating files:  72% (409/568)
+2026-12-03T19:12:31.1431564Z Updating files:  73% (415/568)
+2026-12-03T19:12:31.1456632Z Updating files:  74% (421/568)
+2026-12-03T19:12:31.1534539Z Updating files:  75% (426/568)
+2026-12-03T19:12:31.1557227Z Updating files:  76% (432/568)
+2026-12-03T19:12:31.1580402Z Updating files:  77% (438/568)
+2026-12-03T19:12:31.1590963Z Updating files:  78% (444/568)
+2026-12-03T19:12:31.1608358Z Updating files:  79% (449/568)
+2026-12-03T19:12:31.1625611Z Updating files:  80% (455/568)
+2026-12-03T19:12:31.1641383Z Updating files:  81% (461/568)
+2026-12-03T19:12:31.1654794Z Updating files:  82% (466/568)
+2026-12-03T19:12:31.1674262Z Updating files:  83% (472/568)
+2026-12-03T19:12:31.1689048Z Updating files:  84% (478/568)
+2026-12-03T19:12:31.1718605Z Updating files:  85% (483/568)
+2026-12-03T19:12:31.1740895Z Updating files:  86% (489/568)
+2026-12-03T19:12:31.1753812Z Updating files:  87% (495/568)
+2026-12-03T19:12:31.1764930Z Updating files:  88% (500/568)
+2026-12-03T19:12:31.1775024Z Updating files:  89% (506/568)
+2026-12-03T19:12:31.1784868Z Updating files:  90% (512/568)
+2026-12-03T19:12:31.1798714Z Updating files:  91% (517/568)
+2026-12-03T19:12:31.1816678Z Updating files:  92% (523/568)
+2026-12-03T19:12:31.1828422Z Updating files:  93% (529/568)
+2026-12-03T19:12:31.1842267Z Updating files:  94% (534/568)
+2026-12-03T19:12:31.1866061Z Updating files:  95% (540/568)
+2026-12-03T19:12:31.1928990Z Updating files:  96% (546/568)
+2026-12-03T19:12:31.1942254Z Updating files:  97% (551/568)
+2026-12-03T19:12:31.1954052Z Updating files:  98% (557/568)
+2026-12-03T19:12:31.2011073Z Updating files:  99% (563/568)
+2026-12-03T19:12:31.2011438Z Updating files: 100% (568/568)
+2026-12-03T19:12:31.2011620Z Updating files: 100% (568/568), done.
+2026-12-03T19:12:31.2314437Z Switched to a new branch 'main'
+2026-12-03T19:12:31.2335374Z branch 'main' set up to track 'origin/main'.
+2026-12-03T19:12:31.2387096Z ##[endgroup]
+2026-12-03T19:12:31.2921105Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+2026-12-03T19:12:31.3253432Z 311cba99e327eac11c1f4efa000306bad147ba4c
+2026-12-03T19:12:31.3667893Z ##[group]Run git fetch --depth=1 https://github.com/NousResearch/hermes-agent.git refs/pull/141876/head
+2026-12-03T19:12:31.3668523Z [36;1mgit fetch --depth=1 https://github.com/NousResearch/hermes-agent.git refs/pull/141876/head[0m
+2026-12-03T19:12:31.3687218Z shell: C:\Program Files\Git\bin\bash.EXE --noprofile --norc -e -o pipefail {0}
+2026-12-03T19:12:31.3687495Z ##[endgroup]
+2026-12-03T19:12:41.0377629Z From https://github.com/NousResearch/hermes-agent
+2026-12-03T19:12:41.0378318Z  * branch            refs/pull/141876/head -> FETCH_HEAD
+2026-12-03T19:12:41.0638628Z ##[group]Run export HOME="$PWD/.home"
+2026-12-03T19:12:41.0638935Z [36;1mexport HOME="$PWD/.home"[0m
+2026-12-03T19:12:41.0639113Z [36;1mmkdir -p "$HOME"[0m
+2026-12-03T19:12:41.0639393Z [36;1mcurl -LsSf https://astral.sh/uv/install.sh | env UV_INSTALL_DIR="$HOME/.local/bin" sh[0m
+2026-12-03T19:12:41.0639708Z [36;1m"$HOME/.local/bin/uv" python install 3.15.2[0m
+2026-12-03T19:12:41.0639921Z [36;1mecho "$HOME/.local/bin" >> "$GITHUB_PATH"[0m
+2026-12-03T19:12:41.0649944Z shell: C:\Program Files\Git\bin\bash.EXE --noprofile --norc -e -o pipefail {0}
+2026-12-03T19:12:41.0650223Z ##[endgroup]
+2026-12-03T19:12:42.6855780Z downloading uv 0.13.12 x86_64-pc-windows-msvc
+2026-12-03T19:12:44.2635600Z installing to /d/a/hermes-agent/hermes-agent/.home/.local/bin
+2026-12-03T19:12:44.4010433Z   uv.exe
+2026-12-03T19:12:44.4491317Z   uvx.exe
+2026-12-03T19:12:44.4985679Z   uvw.exe
+2026-12-03T19:12:44.7145245Z everything's installed!
+2026-12-03T19:12:45.0998174Z 
+2026-12-03T19:12:45.0999134Z To add $HOME/.local/bin to your PATH, either restart your shell or run:
+2026-12-03T19:12:45.0999482Z 
+2026-12-03T19:12:45.0999623Z     source $HOME/.local/bin/env (sh, bash, zsh)
+2026-12-03T19:12:45.0999947Z     source $HOME/.local/bin/env.fish (fish)
+2026-12-03T19:12:45.3512140Z Downloading cpython-3.15.2-windows-x86_64-none (download) (23.7MiB)
+2026-12-03T19:12:47.7710354Z  Downloaded cpython-3.15.2-windows-x86_64-none (download)
+2026-12-03T19:12:47.7801897Z Installed Python 3.15.2 in 2.56s
+2026-12-03T19:12:47.7802796Z  + cpython-3.15.2-windows-x86_64-none (python3.15.exe)
+2026-12-03T19:12:47.7829891Z warning: `C:\Users\runneradmin\.local\bin` is not on your PATH. To use installed Python executables, run `$env:PATH = "C:\Users\runneradmin\.local\bin;$env:PATH"` or `uv python update-shell`.
+2026-12-03T19:12:47.8365956Z ##[group]Run set -o pipefail
+2026-12-03T19:12:47.8366612Z [36;1mset -o pipefail[0m
+2026-12-03T19:12:47.8367128Z [36;1mPY="uv run --no-project --python 3.15.2 -- python"[0m
+2026-12-03T19:12:47.8367358Z [36;1mexport HERMES_REPO="$PWD"[0m
+2026-12-03T19:12:47.8367548Z [36;1mecho "=== seat: github-windows ==="[0m
+2026-12-03T19:12:47.8367752Z [36;1muname -srm 2>/dev/null || echo windows[0m
+2026-12-03T19:12:47.8367944Z [36;1mecho "--- instrument"[0m
+2026-12-03T19:12:47.8368266Z [36;1mCYCLES=320 $PY probes/read-restore-cycle-probe.py 2>&1 | grep -aE "STORE_SHA|RECEIPT_SHA256|RESULT" || true[0m
+2026-12-03T19:12:47.8368604Z [36;1mecho "--- roundtrip (both directions)"[0m
+2026-12-03T19:12:47.8369005Z [36;1mOPS=20 READS=5 WRITE_VIEW="$PWD/view.txt" $PY probes/roundtrip-probe.py 2>&1 | tee rt.log | grep -aE "RECEIPT_SHA256|RESULT|MEMORY_FILE" || true[0m
+2026-12-03T19:12:47.8369418Z [36;1mMEM=$(grep -a '^MEMORY_FILE:' rt.log | cut -d' ' -f2)[0m
+2026-12-03T19:12:47.8369728Z [36;1mecho "--- independent reader (diversity axis)"[0m
+2026-12-03T19:12:47.8370172Z [36;1mif [ -n "$MEM" ]; then $PY kit/independent-reader.py --file "$MEM" --compare "$PWD/view.txt" 2>&1 | grep -aE "AGREE|entries" || true; else echo "no MEMORY_FILE"; fi[0m
+2026-12-03T19:12:47.8370606Z [36;1mecho "--- read-api (read-invoked counter)"[0m
+2026-12-03T19:12:47.8370901Z [36;1m$PY probes/read-api-probe.py 2>&1 | grep -aE "state|RECEIPT_SHA256|RESULT" || true[0m
+2026-12-03T19:12:47.8371178Z [36;1mecho "--- uncertainty (3 repeats)"[0m
+2026-12-03T19:12:47.8371625Z [36;1m$PY kit/uncertainty.py --repeats 3 --cycles 60 2>&1 | grep -aE "repeats|BUDGET_DIGEST|proper_time.bits" || true[0m
+2026-12-03T19:12:47.8372015Z [36;1mecho "--- concurrency (locked vs lock-removed)"[0m
+2026-12-03T19:12:47.8372278Z [36;1m$PY probes/concurrency-probe-20261129.py 2>&1 | tail -2 || true[0m
+2026-12-03T19:12:47.8389245Z shell: C:\Program Files\Git\bin\bash.EXE --noprofile --norc -e -o pipefail {0}
+2026-12-03T19:12:47.8390427Z ##[endgroup]
+2026-12-03T19:12:48.1935223Z === seat: github-windows ===
+2026-12-03T19:12:48.2267538Z MINGW64_NT-10.0-26100 3.6.10-5a1665c8.x86_64 x86_64
+2026-12-03T19:12:48.2286281Z --- instrument
+2026-12-03T19:12:54.1642839Z STORE_SHA256: a43818a69ce7dad506f680e8701d7e4e665c73d853b0b4bd2776fa0747a1586a
+2026-12-03T19:12:54.1643630Z RECEIPT_SHA256: 9e45b168282a9b97ccb5797373bff97230200348ebbce0321307c6f62735c462
+2026-12-03T19:12:54.1644072Z RESULT: ALL PASS
+2026-12-03T19:12:54.1813548Z --- roundtrip (both directions)
+2026-12-03T19:12:54.6669971Z MEMORY_FILE: C:\Users\RUNNER~1\AppData\Local\Temp\rt_data_9j_i4tf4\MEMORY.md
+2026-12-03T19:12:54.6671661Z RECEIPT_SHA256: e28b990f80b57eae50802f6afadc49470264a0d811938d851790627bc3f969b6
+2026-12-03T19:12:54.6671949Z RESULT: ALL PASS
+2026-12-03T19:12:54.7489628Z --- independent reader (diversity axis)
+2026-12-03T19:12:54.8857970Z entries (mine)  : 21  digest 87d407bb0cae1970…
+2026-12-03T19:12:54.8858484Z entries (store) : 21  digest 87d407bb0cae1970…
+2026-12-03T19:12:54.8858774Z AGREE           : True
+2026-12-03T19:12:54.8865751Z --- read-api (read-invoked counter)
+2026-12-03T19:12:55.1554682Z   "state": "CALLED-OK",
+2026-12-03T19:12:55.1555212Z RECEIPT_SHA256: 97c8372609912e78beb113e4922d93acef1d7e630ecaeb5a3a4cb425d39294e2
+2026-12-03T19:12:55.1555642Z RESULT: ALL PASS
+2026-12-03T19:12:55.1561965Z --- uncertainty (3 repeats)
+2026-12-03T19:13:05.5069324Z repeats 3  cycles 60  receipts stable
+2026-12-03T19:13:05.5069816Z proper_time.bits_rewritten              3    2320.0000     0.0000    0.00%
+2026-12-03T19:13:05.5070351Z BUDGET_DIGEST: 8cb72ab6e99d64ac19847e4a2e956d4fafe77e46f69b783c796a041055386684
+2026-12-03T19:13:05.5092695Z --- concurrency (locked vs lock-removed)
+2026-12-03T19:14:55.7920138Z {"adds_per_trial": 25, "arm": "locked", "committed_total": 1280, "disk_of_committed": "1280/1280", "lost_total": 0, "read_entries_range": [0, 64], "trials": 20, "trials_with_loss": 0, "writers": 4}
+2026-12-03T19:14:55.7925853Z {"adds_per_trial": 25, "arm": "lock-removed", "committed_total": 2000, "disk_of_committed": "138/2000", "lost_total": 1862, "read_entries_range": [0, 24], "trials": 20, "trials_with_loss": 20, "writers": 4}
+2026-12-03T19:14:55.8379047Z Post job cleanup.
+2026-12-03T19:14:56.0338727Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-03T19:14:56.0775444Z git version 2.56.1.windows.1
+2026-12-03T19:14:56.0853145Z Temporarily overriding HOME='D:\a\_temp\145d60cd-2821-4646-9adb-739e3873315d' before making global git config changes
+2026-12-03T19:14:56.0854121Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T19:14:56.0865851Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\hermes-agent\hermes-agent
+2026-12-03T19:14:56.1297011Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T19:14:56.1707480Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T19:14:56.8043158Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T19:14:56.8352098Z http.https://github.com/.extraheader
+2026-12-03T19:14:56.8400205Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all http.https://github.com/.extraheader
+2026-12-03T19:14:56.8784440Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T19:14:57.4337294Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T19:14:57.4771166Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T19:14:58.0903808Z Cleaning up orphan processes
+2026-12-03T19:14:58.1382422Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

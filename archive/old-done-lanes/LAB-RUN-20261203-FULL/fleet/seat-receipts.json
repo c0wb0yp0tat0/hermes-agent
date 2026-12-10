@@ -1,0 +1,553 @@
+{
+ "run_id": 47182381640,
+ "workflow": "full-seat-battery",
+ "head_sha": "311cba99e327eac11c1f4efa000306bad147ba4c",
+ "created_at": "2026-12-03T19:12:19Z",
+ "conclusion": "failure",
+ "seats": [
+  {
+   "seat": "p0tat0-loom",
+   "job_id": 144524917079,
+   "runner": "p0tat0",
+   "job_conclusion": "success",
+   "started_at": "2026-12-03T19:12:22Z",
+   "completed_at": "2026-12-03T19:12:43Z",
+   "log": "144524917079-p0tat0-loom.log",
+   "log_sha256": "ccebdb67af7f080f04d45628c86e08c564d70cc928ce7a1c197dd89cf1c707c7",
+   "store_sha256": "a43818a69ce7dad506f680e8701d7e4e665c73d853b0b4bd2776fa0747a1586a",
+   "receipts": [
+    "9e45b168282a9b97ccb5797373bff97230200348ebbce0321307c6f62735c462",
+    "e28b990f80b57eae50802f6afadc49470264a0d811938d851790627bc3f969b6",
+    "97c8372609912e78beb113e4922d93acef1d7e630ecaeb5a3a4cb425d39294e2"
+   ],
+   "delta_receipts": [],
+   "results": [
+    "RESULT: ALL PASS",
+    "RESULT: ALL PASS",
+    "RESULT: ALL PASS"
+   ],
+   "independent_reader": "AGREE           : True",
+   "independent_digests": [
+    "87d407bb0cae1970",
+    "87d407bb0cae1970"
+   ],
+   "uncertainty_repeats": "repeats 3  cycles 60  receipts stable",
+   "budget_digest": "8cb72ab6e99d64ac19847e4a2e956d4fafe77e46f69b783c796a041055386684",
+   "concurrency": [
+    {
+     "adds_per_trial": 25,
+     "arm": "locked",
+     "committed_total": 1280,
+     "disk_of_committed": "1280/1280",
+     "lost_total": 0,
+     "read_entries_range": [
+      0,
+      64
+     ],
+     "trials": 20,
+     "trials_with_loss": 0,
+     "writers": 4
+    },
+    {
+     "adds_per_trial": 25,
+     "arm": "lock-removed",
+     "committed_total": 2000,
+     "disk_of_committed": "332/2000",
+     "lost_total": 1668,
+     "read_entries_range": [
+      0,
+      45
+     ],
+     "trials": 20,
+     "trials_with_loss": 20,
+     "writers": 4
+    }
+   ],
+   "failed_steps": [],
+   "checks": {
+    "instrument": true,
+    "roundtrip": true,
+    "read_api": true,
+    "budget": true,
+    "independent_agree": true,
+    "result_all_pass": true,
+    "locked_zero_loss": true,
+    "lock_removed_finds_loss": true
+   },
+   "all_checks_match": true
+  },
+  {
+   "seat": "avrea-linux-arm64",
+   "job_id": 144524917495,
+   "runner": "avrea-exe-01a23d5270fe7228a7ad41a8c0cf9c07",
+   "job_conclusion": "success",
+   "started_at": "2026-12-03T19:12:31Z",
+   "completed_at": "2026-12-03T19:14:28Z",
+   "log": "144524917495-avrea-linux-arm64.log",
+   "log_sha256": "59b87fa90615abab8c45e2ca8f3b7299eaf4ca88b7c0b7450c93538fdb61de50",
+   "store_sha256": "a43818a69ce7dad506f680e8701d7e4e665c73d853b0b4bd2776fa0747a1586a",
+   "receipts": [
+    "9e45b168282a9b97ccb5797373bff97230200348ebbce0321307c6f62735c462",
+    "e28b990f80b57eae50802f6afadc49470264a0d811938d851790627bc3f969b6",
+    "97c8372609912e78beb113e4922d93acef1d7e630ecaeb5a3a4cb425d39294e2"
+   ],
+   "delta_receipts": [],
+   "results": [
+    "RESULT: ALL PASS",
+    "RESULT: ALL PASS",
+    "RESULT: ALL PASS"
+   ],
+   "independent_reader": "AGREE           : True",
+   "independent_digests": [
+    "87d407bb0cae1970",
+    "87d407bb0cae1970"
+   ],
+   "uncertainty_repeats": "repeats 3  cycles 60  receipts stable",
+   "budget_digest": "8cb72ab6e99d64ac19847e4a2e956d4fafe77e46f69b783c796a041055386684",
+   "concurrency": [
+    {
+     "adds_per_trial": 25,
+     "arm": "locked",
+     "committed_total": 1280,
+     "disk_of_committed": "1280/1280",
+     "lost_total": 0,
+     "read_entries_range": [
+      0,
+      64
+     ],
+     "trials": 20,
+     "trials_with_loss": 0,
+     "writers": 4
+    },
+    {
+     "adds_per_trial": 25,
+     "arm": "lock-removed",
+     "committed_total": 2000,
+     "disk_of_committed": "200/2000",
+     "lost_total": 1800,
+     "read_entries_range": [
+      0,
+      38
+     ],
+     "trials": 20,
+     "trials_with_loss": 20,
+     "writers": 4
+    }
+   ],
+   "failed_steps": [],
+   "checks": {
+    "instrument": true,
+    "roundtrip": true,
+    "read_api": true,
+    "budget": true,
+    "independent_agree": true,
+    "result_all_pass": true,
+    "locked_zero_loss": true,
+    "lock_removed_finds_loss": true
+   },
+   "all_checks_match": true
+  },
+  {
+   "seat": "pve1-rig",
+   "job_id": 144524917575,
+   "runner": "pve1-avrea-parallel",
+   "job_conclusion": "success",
+   "started_at": "2026-12-03T19:12:22Z",
+   "completed_at": "2026-12-03T19:12:45Z",
+   "log": "144524917575-pve1-rig.log",
+   "log_sha256": "f73426c7e23f929beb9b8e0253e8e11e7326f08550fecbd5dbc60f4fe52aa6ae",
+   "store_sha256": "a43818a69ce7dad506f680e8701d7e4e665c73d853b0b4bd2776fa0747a1586a",
+   "receipts": [
+    "9e45b168282a9b97ccb5797373bff97230200348ebbce0321307c6f62735c462",
+    "e28b990f80b57eae50802f6afadc49470264a0d811938d851790627bc3f969b6",
+    "97c8372609912e78beb113e4922d93acef1d7e630ecaeb5a3a4cb425d39294e2"
+   ],
+   "delta_receipts": [],
+   "results": [
+    "RESULT: ALL PASS",
+    "RESULT: ALL PASS",
+    "RESULT: ALL PASS"
+   ],
+   "independent_reader": "AGREE           : True",
+   "independent_digests": [
+    "87d407bb0cae1970",
+    "87d407bb0cae1970"
+   ],
+   "uncertainty_repeats": "repeats 3  cycles 60  receipts stable",
+   "budget_digest": "8cb72ab6e99d64ac19847e4a2e956d4fafe77e46f69b783c796a041055386684",
+   "concurrency": [
+    {
+     "adds_per_trial": 25,
+     "arm": "locked",
+     "committed_total": 1280,
+     "disk_of_committed": "1280/1280",
+     "lost_total": 0,
+     "read_entries_range": [
+      0,
+      64
+     ],
+     "trials": 20,
+     "trials_with_loss": 0,
+     "writers": 4
+    },
+    {
+     "adds_per_trial": 25,
+     "arm": "lock-removed",
+     "committed_total": 2000,
+     "disk_of_committed": "124/2000",
+     "lost_total": 1876,
+     "read_entries_range": [
+      0,
+      33
+     ],
+     "trials": 20,
+     "trials_with_loss": 20,
+     "writers": 4
+    }
+   ],
+   "failed_steps": [],
+   "checks": {
+    "instrument": true,
+    "roundtrip": true,
+    "read_api": true,
+    "budget": true,
+    "independent_agree": true,
+    "result_all_pass": true,
+    "locked_zero_loss": true,
+    "lock_removed_finds_loss": true
+   },
+   "all_checks_match": true
+  },
+  {
+   "seat": "avrea-windows",
+   "job_id": 144524917672,
+   "runner": "avrea-exe-01a23d5278f57309a4d97fa8b75a3882",
+   "job_conclusion": "failure",
+   "started_at": "2026-12-03T19:13:05Z",
+   "completed_at": "2026-12-03T19:13:30Z",
+   "log": "144524917672-avrea-windows.log",
+   "log_sha256": "8f72c83f59d74766a63e6042e30edfd98f1299c4d2e709325690b9823a26e746",
+   "store_sha256": null,
+   "receipts": [],
+   "delta_receipts": [],
+   "results": [],
+   "independent_reader": null,
+   "independent_digests": [],
+   "uncertainty_repeats": null,
+   "budget_digest": null,
+   "concurrency": [],
+   "failed_steps": [
+    "Python 3.15.2"
+   ],
+   "checks": {},
+   "all_checks_match": false,
+   "blocker": {
+    "failed_step": [
+     "Python 3.15.2"
+    ],
+    "error_lines": [
+     "\u001b[31mERROR\u001b(B\u001b[m: command failed: unzip -q /tmp/tmp.2iaSc8FPrX/input.zip -d /tmp/tmp.2iaSc8FPrX",
+     "##[error]Process completed with exit code 1."
+    ],
+    "note": "red before any kit command; no kit receipt produced on this seat"
+   }
+  },
+  {
+   "seat": "github-windows",
+   "job_id": 144524917780,
+   "runner": "GitHub Actions 1000003344",
+   "job_conclusion": "success",
+   "started_at": "2026-12-03T19:12:23Z",
+   "completed_at": "2026-12-03T19:15:00Z",
+   "log": "144524917780-github-windows.log",
+   "log_sha256": "2b71728869a6dd7d400deee71bb8527fc6ca0359c98ac90053c3546362a0e746",
+   "store_sha256": "a43818a69ce7dad506f680e8701d7e4e665c73d853b0b4bd2776fa0747a1586a",
+   "receipts": [
+    "9e45b168282a9b97ccb5797373bff97230200348ebbce0321307c6f62735c462",
+    "e28b990f80b57eae50802f6afadc49470264a0d811938d851790627bc3f969b6",
+    "97c8372609912e78beb113e4922d93acef1d7e630ecaeb5a3a4cb425d39294e2"
+   ],
+   "delta_receipts": [],
+   "results": [
+    "RESULT: ALL PASS",
+    "RESULT: ALL PASS",
+    "RESULT: ALL PASS"
+   ],
+   "independent_reader": "AGREE           : True",
+   "independent_digests": [
+    "87d407bb0cae1970",
+    "87d407bb0cae1970"
+   ],
+   "uncertainty_repeats": "repeats 3  cycles 60  receipts stable",
+   "budget_digest": "8cb72ab6e99d64ac19847e4a2e956d4fafe77e46f69b783c796a041055386684",
+   "concurrency": [
+    {
+     "adds_per_trial": 25,
+     "arm": "locked",
+     "committed_total": 1280,
+     "disk_of_committed": "1280/1280",
+     "lost_total": 0,
+     "read_entries_range": [
+      0,
+      64
+     ],
+     "trials": 20,
+     "trials_with_loss": 0,
+     "writers": 4
+    },
+    {
+     "adds_per_trial": 25,
+     "arm": "lock-removed",
+     "committed_total": 2000,
+     "disk_of_committed": "138/2000",
+     "lost_total": 1862,
+     "read_entries_range": [
+      0,
+      24
+     ],
+     "trials": 20,
+     "trials_with_loss": 20,
+     "writers": 4
+    }
+   ],
+   "failed_steps": [],
+   "checks": {
+    "instrument": true,
+    "roundtrip": true,
+    "read_api": true,
+    "budget": true,
+    "independent_agree": true,
+    "result_all_pass": true,
+    "locked_zero_loss": true,
+    "lock_removed_finds_loss": true
+   },
+   "all_checks_match": true
+  },
+  {
+   "seat": "avrea-linux-x64",
+   "job_id": 144524917804,
+   "runner": "avrea-exe-01a23d5278f474e28f6f432f3a1c75de",
+   "job_conclusion": "success",
+   "started_at": "2026-12-03T19:12:30Z",
+   "completed_at": "2026-12-03T19:14:33Z",
+   "log": "144524917804-avrea-linux-x64.log",
+   "log_sha256": "7f83374c1c2d99d83fa5a36b7835eb328faca59718fe606461770cc10f26743c",
+   "store_sha256": "a43818a69ce7dad506f680e8701d7e4e665c73d853b0b4bd2776fa0747a1586a",
+   "receipts": [
+    "9e45b168282a9b97ccb5797373bff97230200348ebbce0321307c6f62735c462",
+    "e28b990f80b57eae50802f6afadc49470264a0d811938d851790627bc3f969b6",
+    "97c8372609912e78beb113e4922d93acef1d7e630ecaeb5a3a4cb425d39294e2"
+   ],
+   "delta_receipts": [],
+   "results": [
+    "RESULT: ALL PASS",
+    "RESULT: ALL PASS",
+    "RESULT: ALL PASS"
+   ],
+   "independent_reader": "AGREE           : True",
+   "independent_digests": [
+    "87d407bb0cae1970",
+    "87d407bb0cae1970"
+   ],
+   "uncertainty_repeats": "repeats 3  cycles 60  receipts stable",
+   "budget_digest": "8cb72ab6e99d64ac19847e4a2e956d4fafe77e46f69b783c796a041055386684",
+   "concurrency": [
+    {
+     "adds_per_trial": 25,
+     "arm": "locked",
+     "committed_total": 1280,
+     "disk_of_committed": "1280/1280",
+     "lost_total": 0,
+     "read_entries_range": [
+      0,
+      64
+     ],
+     "trials": 20,
+     "trials_with_loss": 0,
+     "writers": 4
+    },
+    {
+     "adds_per_trial": 25,
+     "arm": "lock-removed",
+     "committed_total": 2000,
+     "disk_of_committed": "125/2000",
+     "lost_total": 1875,
+     "read_entries_range": [
+      0,
+      34
+     ],
+     "trials": 20,
+     "trials_with_loss": 20,
+     "writers": 4
+    }
+   ],
+   "failed_steps": [],
+   "checks": {
+    "instrument": true,
+    "roundtrip": true,
+    "read_api": true,
+    "budget": true,
+    "independent_agree": true,
+    "result_all_pass": true,
+    "locked_zero_loss": true,
+    "lock_removed_finds_loss": true
+   },
+   "all_checks_match": true
+  },
+  {
+   "seat": "avrea-macos",
+   "job_id": 144524917805,
+   "runner": "avrea-exe-01a23d5270fb7335bce9bbfa6ca45553",
+   "job_conclusion": "success",
+   "started_at": "2026-12-03T19:12:41Z",
+   "completed_at": "2026-12-03T19:14:40Z",
+   "log": "144524917805-avrea-macos.log",
+   "log_sha256": "dcb0d90afaf745e5764fa2ed4a6d0d31da3685117ce63db9b587e5d57c5aed40",
+   "store_sha256": "a43818a69ce7dad506f680e8701d7e4e665c73d853b0b4bd2776fa0747a1586a",
+   "receipts": [
+    "9e45b168282a9b97ccb5797373bff97230200348ebbce0321307c6f62735c462",
+    "e28b990f80b57eae50802f6afadc49470264a0d811938d851790627bc3f969b6",
+    "97c8372609912e78beb113e4922d93acef1d7e630ecaeb5a3a4cb425d39294e2"
+   ],
+   "delta_receipts": [],
+   "results": [
+    "RESULT: ALL PASS",
+    "RESULT: ALL PASS",
+    "RESULT: ALL PASS"
+   ],
+   "independent_reader": "AGREE           : True",
+   "independent_digests": [
+    "87d407bb0cae1970",
+    "87d407bb0cae1970"
+   ],
+   "uncertainty_repeats": "repeats 3  cycles 60  receipts stable",
+   "budget_digest": "8cb72ab6e99d64ac19847e4a2e956d4fafe77e46f69b783c796a041055386684",
+   "concurrency": [
+    {
+     "adds_per_trial": 25,
+     "arm": "locked",
+     "committed_total": 1280,
+     "disk_of_committed": "1280/1280",
+     "lost_total": 0,
+     "read_entries_range": [
+      0,
+      64
+     ],
+     "trials": 20,
+     "trials_with_loss": 0,
+     "writers": 4
+    },
+    {
+     "adds_per_trial": 25,
+     "arm": "lock-removed",
+     "committed_total": 2000,
+     "disk_of_committed": "117/2000",
+     "lost_total": 1883,
+     "read_entries_range": [
+      0,
+      21
+     ],
+     "trials": 20,
+     "trials_with_loss": 20,
+     "writers": 4
+    }
+   ],
+   "failed_steps": [],
+   "checks": {
+    "instrument": true,
+    "roundtrip": true,
+    "read_api": true,
+    "budget": true,
+    "independent_agree": true,
+    "result_all_pass": true,
+    "locked_zero_loss": true,
+    "lock_removed_finds_loss": true
+   },
+   "all_checks_match": true
+  },
+  {
+   "seat": "github-ubuntu-x64",
+   "job_id": 144524917811,
+   "runner": "GitHub Actions 1000003345",
+   "job_conclusion": "success",
+   "started_at": "2026-12-03T19:12:24Z",
+   "completed_at": "2026-12-03T19:14:20Z",
+   "log": "144524917811-github-ubuntu-x64.log",
+   "log_sha256": "56d8423b8803a820e4fc8cfc92fbdeafd4348160667b912e026500d72a9c2e29",
+   "store_sha256": "a43818a69ce7dad506f680e8701d7e4e665c73d853b0b4bd2776fa0747a1586a",
+   "receipts": [
+    "9e45b168282a9b97ccb5797373bff97230200348ebbce0321307c6f62735c462",
+    "e28b990f80b57eae50802f6afadc49470264a0d811938d851790627bc3f969b6",
+    "97c8372609912e78beb113e4922d93acef1d7e630ecaeb5a3a4cb425d39294e2"
+   ],
+   "delta_receipts": [],
+   "results": [
+    "RESULT: ALL PASS",
+    "RESULT: ALL PASS",
+    "RESULT: ALL PASS"
+   ],
+   "independent_reader": "AGREE           : True",
+   "independent_digests": [
+    "87d407bb0cae1970",
+    "87d407bb0cae1970"
+   ],
+   "uncertainty_repeats": "repeats 3  cycles 60  receipts stable",
+   "budget_digest": "8cb72ab6e99d64ac19847e4a2e956d4fafe77e46f69b783c796a041055386684",
+   "concurrency": [
+    {
+     "adds_per_trial": 25,
+     "arm": "locked",
+     "committed_total": 1280,
+     "disk_of_committed": "1280/1280",
+     "lost_total": 0,
+     "read_entries_range": [
+      0,
+      64
+     ],
+     "trials": 20,
+     "trials_with_loss": 0,
+     "writers": 4
+    },
+    {
+     "adds_per_trial": 25,
+     "arm": "lock-removed",
+     "committed_total": 2000,
+     "disk_of_committed": "113/2000",
+     "lost_total": 1887,
+     "read_entries_range": [
+      0,
+      25
+     ],
+     "trials": 20,
+     "trials_with_loss": 20,
+     "writers": 4
+    }
+   ],
+   "failed_steps": [],
+   "checks": {
+    "instrument": true,
+    "roundtrip": true,
+    "read_api": true,
+    "budget": true,
+    "independent_agree": true,
+    "result_all_pass": true,
+    "locked_zero_loss": true,
+    "lock_removed_finds_loss": true
+   },
+   "all_checks_match": true
+  }
+ ],
+ "green_seats": [
+  "p0tat0-loom",
+  "avrea-linux-arm64",
+  "pve1-rig",
+  "github-windows",
+  "avrea-linux-x64",
+  "avrea-macos",
+  "github-ubuntu-x64"
+ ],
+ "red_seats": [
+  "avrea-windows"
+ ],
+ "all_green_match_pre_registration": true
+}
