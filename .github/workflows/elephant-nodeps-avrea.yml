@@ -4,6 +4,7 @@ on:
 permissions:
   contents: read
 jobs:
+  github-hosted:
   elephant:
     name: elephant / ${{ matrix.runner }}
     runs-on: ${{ matrix.runner }}
