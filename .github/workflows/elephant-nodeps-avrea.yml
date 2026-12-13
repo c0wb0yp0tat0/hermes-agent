@@ -5,6 +5,56 @@ permissions:
   contents: read
 jobs:
   github-hosted:
+    name: elephant / github-ubuntu-latest
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: env snapshot
+        shell: bash
+        run: |
+          uname -srm
+          python3 --version
+          git --version
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7.0.1
+        with:
+          repository: c0wb0yp0tat0/the-elephant
+          ref: 064eeac24dcba7f459275e283f2ecd54867afaa9
+      - name: install core deps (no ARK heavy chain)
+        shell: bash
+        run: |
+          python3 -m venv .venv
+          .venv/bin/pip install -q pytest pyyaml ruamel.yaml markdown bleach
+          .venv/bin/pip install -q --no-deps academic-research-kernel==3.1.0 jsonschema
+          .venv/bin/pip install -q jsonschema
+          .venv/bin/pip check
+      - name: pinned deps
+        shell: bash
+        run: |
+          cd /tmp
+          git init -q emu-host && cd emu-host && git remote add origin https://github.com/NousResearch/hermes-agent.git && git fetch -q --depth 1 origin a97930ecec60363a236a436391b7092df86aee40 && git checkout -q FETCH_HEAD && cd /tmp
+          git init -q emu-chain && cd emu-chain && git remote add origin https://github.com/kvnloo/hermes-memory-chain.git && git fetch -q --depth 1 origin 54225890294f35b7a5c9e13372a192929689a9de && git checkout -q FETCH_HEAD && cd /tmp
+          echo "host: $(git -C /tmp/emu-host rev-parse HEAD)"
+          echo "chain: $(git -C /tmp/emu-chain rev-parse HEAD)"
+      - name: pins
+        shell: bash
+        run: |
+          export HERMES_AGENT_ROOT=/tmp/emu-host KVNLOO_PLUGIN_CORE=/tmp/emu-chain/memory-chain
+          .venv/bin/python -I checks/pins.py
+          echo "PINS_EXIT=$?"
+      - name: ARK-dependent tests
+        shell: bash
+        run: |
+          export PATH="$PWD/.venv/bin:$PATH"
+          .venv/bin/python -m pytest -q bot/test_ark.py bot/test_exports.py checks/test_edition.py bot/test_bot_gate.py -k "publisher_ledger_ids" 2>&1 | tail -3
+          echo "ARK_TESTS_EXIT=$?"
+      - name: full suite
+        shell: bash
+        run: |
+          export HERMES_AGENT_ROOT=/tmp/emu-host KVNLOO_PLUGIN_CORE=/tmp/emu-chain/memory-chain
+          export PATH="$PWD/.venv/bin:$PATH"
+          .venv/bin/python -I checks/full_suite.py > /tmp/suite.log 2>&1
+          echo "REAL_SUITE_EXIT=$?"
+          tail -4 /tmp/suite.log
   elephant:
     name: elephant / ${{ matrix.runner }}
     runs-on: ${{ matrix.runner }}
