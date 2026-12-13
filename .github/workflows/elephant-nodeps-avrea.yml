@@ -23,7 +23,8 @@ jobs:
         shell: bash
         run: |
           (python3.12 -m venv .venv 2>/dev/null || python3.14 -m venv .venv 2>/dev/null || python3 -m venv .venv)
-          if [ -f .venv/bin/python ]; then echo "VENV_PY=.venv/bin/python" >> "$GITHUB_ENV"; else echo "VENV_PY=.venv/Scripts/python.exe" >> "$GITHUB_ENV"; fi
+          if [ -f .venv/bin/python ]; then VENV_PY=.venv/bin/python; else VENV_PY=.venv/Scripts/python.exe; fi
+          echo "VENV_PY=$VENV_PY" >> "$GITHUB_ENV"
           "$VENV_PY" -m pip install -q pytest pyyaml ruamel.yaml markdown bleach
           "$VENV_PY" -m pip install -q --no-deps academic-research-kernel==3.1.0 jsonschema
           "$VENV_PY" -m pip install -q jsonschema
@@ -78,7 +79,8 @@ jobs:
         shell: bash
         run: |
           (python3.12 -m venv .venv 2>/dev/null || python3.14 -m venv .venv 2>/dev/null || python3 -m venv .venv)
-          if [ -f .venv/bin/python ]; then echo "VENV_PY=.venv/bin/python" >> "$GITHUB_ENV"; else echo "VENV_PY=.venv/Scripts/python.exe" >> "$GITHUB_ENV"; fi
+          if [ -f .venv/bin/python ]; then VENV_PY=.venv/bin/python; else VENV_PY=.venv/Scripts/python.exe; fi
+          echo "VENV_PY=$VENV_PY" >> "$GITHUB_ENV"
           "$VENV_PY" -m pip install -q pytest pyyaml ruamel.yaml markdown bleach
           "$VENV_PY" -m pip install -q --no-deps academic-research-kernel==3.1.0 jsonschema
           "$VENV_PY" -m pip install -q jsonschema
