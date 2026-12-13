@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        runner: [github-ubuntu-latest, avrea-ubuntu-latest-2-vcpu, avrea-ubuntu-latest-arm-2-vcpu, avrea-macos-26-8-vcpu, avrea-windows-2025-2-vcpu]
+        runner: [github-ubuntu-latest, github-ubuntu-arm, github-windows-2025, github-macos-15, avrea-ubuntu-latest-2-vcpu, avrea-ubuntu-latest-arm-2-vcpu, avrea-macos-26-8-vcpu, avrea-windows-2025-2-vcpu]
     steps:
       - name: env snapshot
         shell: bash
