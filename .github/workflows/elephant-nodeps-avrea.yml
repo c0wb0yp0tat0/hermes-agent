@@ -23,9 +23,10 @@ jobs:
         shell: bash
         run: |
           (python3.12 -m venv .venv 2>/dev/null || python3.14 -m venv .venv 2>/dev/null || python3 -m venv .venv)
-          .venv/bin/pip install -q pytest pyyaml ruamel.yaml markdown bleach
-          .venv/bin/pip install -q --no-deps academic-research-kernel==3.1.0 jsonschema
-          .venv/bin/pip install -q jsonschema
+          if [ -f .venv/bin/python ]; then echo "VENV_PY=.venv/bin/python" >> "$GITHUB_ENV"; else echo "VENV_PY=.venv/Scripts/python.exe" >> "$GITHUB_ENV"; fi
+          "$VENV_PY" -m pip install -q pytest pyyaml ruamel.yaml markdown bleach
+          "$VENV_PY" -m pip install -q --no-deps academic-research-kernel==3.1.0 jsonschema
+          "$VENV_PY" -m pip install -q jsonschema
       - name: pinned deps
         shell: bash
         run: |
@@ -38,20 +39,20 @@ jobs:
         shell: bash
         run: |
           export HERMES_AGENT_ROOT=/tmp/emu-host KVNLOO_PLUGIN_CORE=/tmp/emu-chain/memory-chain
-          .venv/bin/python -I checks/pins.py
+          "$VENV_PY" -I checks/pins.py
           echo "PINS_EXIT=$?"
       - name: ARK-dependent tests
         shell: bash
         run: |
-          export PATH="$PWD/.venv/bin:$PATH"
-          .venv/bin/python -m pytest -q bot/test_ark.py bot/test_exports.py checks/test_edition.py bot/test_bot_gate.py -k "publisher_ledger_ids" 2>&1 | tail -3
+          export PATH="$PWD/.venv/bin:$PWD/.venv/Scripts:$PATH"
+          "$VENV_PY" -m pytest -q bot/test_ark.py bot/test_exports.py checks/test_edition.py bot/test_bot_gate.py -k "publisher_ledger_ids" 2>&1 | tail -3
           echo "ARK_TESTS_EXIT=$?"
       - name: full suite
         shell: bash
         run: |
           export HERMES_AGENT_ROOT=/tmp/emu-host KVNLOO_PLUGIN_CORE=/tmp/emu-chain/memory-chain
-          export PATH="$PWD/.venv/bin:$PATH"
-          .venv/bin/python -I checks/full_suite.py > /tmp/suite.log 2>&1
+          export PATH="$PWD/.venv/bin:$PWD/.venv/Scripts:$PATH"
+          "$VENV_PY" -I checks/full_suite.py > /tmp/suite.log 2>&1
           echo "REAL_SUITE_EXIT=$?"
           tail -4 /tmp/suite.log
   elephant:
@@ -77,9 +78,10 @@ jobs:
         shell: bash
         run: |
           (python3.12 -m venv .venv 2>/dev/null || python3.14 -m venv .venv 2>/dev/null || python3 -m venv .venv)
-          .venv/bin/pip install -q pytest pyyaml ruamel.yaml markdown bleach
-          .venv/bin/pip install -q --no-deps academic-research-kernel==3.1.0 jsonschema
-          .venv/bin/pip install -q jsonschema
+          if [ -f .venv/bin/python ]; then echo "VENV_PY=.venv/bin/python" >> "$GITHUB_ENV"; else echo "VENV_PY=.venv/Scripts/python.exe" >> "$GITHUB_ENV"; fi
+          "$VENV_PY" -m pip install -q pytest pyyaml ruamel.yaml markdown bleach
+          "$VENV_PY" -m pip install -q --no-deps academic-research-kernel==3.1.0 jsonschema
+          "$VENV_PY" -m pip install -q jsonschema
       - name: pinned deps
         shell: bash
         run: |
@@ -92,19 +94,19 @@ jobs:
         shell: bash
         run: |
           export HERMES_AGENT_ROOT=/tmp/emu-host KVNLOO_PLUGIN_CORE=/tmp/emu-chain/memory-chain
-          .venv/bin/python -I checks/pins.py
+          "$VENV_PY" -I checks/pins.py
           echo "PINS_EXIT=$?"
       - name: ARK-dependent tests
         shell: bash
         run: |
-          export PATH="$PWD/.venv/bin:$PATH"
-          .venv/bin/python -m pytest -q bot/test_ark.py bot/test_exports.py checks/test_edition.py bot/test_bot_gate.py -k "publisher_ledger_ids" 2>&1 | tail -3
+          export PATH="$PWD/.venv/bin:$PWD/.venv/Scripts:$PATH"
+          "$VENV_PY" -m pytest -q bot/test_ark.py bot/test_exports.py checks/test_edition.py bot/test_bot_gate.py -k "publisher_ledger_ids" 2>&1 | tail -3
           echo "ARK_TESTS_EXIT=$?"
       - name: full suite
         shell: bash
         run: |
           export HERMES_AGENT_ROOT=/tmp/emu-host KVNLOO_PLUGIN_CORE=/tmp/emu-chain/memory-chain
-          export PATH="$PWD/.venv/bin:$PATH"
-          .venv/bin/python -I checks/full_suite.py > /tmp/suite.log 2>&1
+          export PATH="$PWD/.venv/bin:$PWD/.venv/Scripts:$PATH"
+          "$VENV_PY" -I checks/full_suite.py > /tmp/suite.log 2>&1
           echo "REAL_SUITE_EXIT=$?"
           tail -4 /tmp/suite.log
