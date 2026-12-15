@@ -20,8 +20,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: install ARK 3.2.0 (no deps)
-        run: python -m pip install --no-deps academic-research-kernel==3.2.0
+      - name: install ARK 3.2.0 (no-deps plus its validator import)
+        run: python -m pip install --no-deps academic-research-kernel==3.2.0 && python -m pip install 'jsonschema>=4.23,<5'
       - name: run the battery
         run: python tools/ark_conformance/ark_battery.py academic-research-kernel out.json "3.2.0-${{ matrix.runner }}"
         continue-on-error: true
