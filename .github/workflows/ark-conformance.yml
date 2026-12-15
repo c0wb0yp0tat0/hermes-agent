@@ -1,0 +1,31 @@
+name: ark-conformance
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  seat:
+    name: ark / ${{ matrix.runner }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [github-ubuntu-latest, github-ubuntu-arm, github-windows-2025, github-macos-15, avrea-ubuntu-latest-2-vcpu, avrea-ubuntu-latest-arm-2-vcpu, avrea-macos-26-8-vcpu, avrea-windows-2025-2-vcpu]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: install ARK 3.2.0 (no deps)
+        run: python -m pip install --no-deps academic-research-kernel==3.2.0
+      - name: run the battery
+        run: python tools/ark_conformance/ark_battery.py academic-research-kernel out.json "3.2.0-${{ matrix.runner }}"
+        continue-on-error: true
+      - name: show the summary
+        run: python -c "import json;d=json.load(open('out.json'));print(json.dumps({k:v for k,v in d['meta'].items()},indent=2));print('failed:',[r['case'] for r in d['rows'] if not r['ok']])"
+        continue-on-error: true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ark-conformance-${{ strategy.job-index }}
+          path: out.json
