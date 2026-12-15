@@ -1,6 +1,9 @@
 name: ark-conformance
 on:
   workflow_dispatch:
+  push:
+    branches: [ark-conformance]
+    paths: ['.github/workflows/ark-conformance.yml', 'tools/ark_conformance/**']
 permissions:
   contents: read
 jobs:
