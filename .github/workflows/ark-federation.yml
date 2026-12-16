@@ -1,0 +1,31 @@
+name: ark-federation
+on:
+  workflow_dispatch:
+  push:
+    branches: [ark-conformance]
+    paths: ['.github/workflows/ark-federation.yml', 'tools/federation/**']
+permissions:
+  contents: read
+jobs:
+  seat:
+    name: federation / ${{ matrix.runner }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [avrea-ubuntu-latest-2-vcpu, avrea-ubuntu-latest-arm-2-vcpu, avrea-macos-26-8-vcpu]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: install ARK 3.2.0
+        run: python -m pip install --no-deps academic-research-kernel==3.2.0 && python -m pip install "jsonschema>=4.23,<5"
+      - name: namespaced federation
+        run: python tools/federation/arm_d.py
+        continue-on-error: true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: federation-${{ strategy.job-index }}
+          path: armD.json
