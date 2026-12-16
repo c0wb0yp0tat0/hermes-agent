@@ -3,8 +3,12 @@ on:
   workflow_dispatch:
     inputs:
       run_id:
-        description: "The ark-conformance run whose exports to import here"
-        required: true
+        description: "The ark-conformance run whose exports to import here (blank: latest completed)"
+        required: false
+        default: ""
+  push:
+    branches: [ark-conformance]
+    paths: ['.github/workflows/ark-cross-import.yml']
 permissions:
   contents: read
   actions: read
@@ -15,6 +19,18 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+      - name: resolve the source run
+        run: |
+          set -e
+          RID="${{ inputs.run_id }}"
+          if [ -z "$RID" ]; then
+            RID=$(curl -s -H "Authorization: Bearer $GITHUB_TOKEN" \
+              "https://api.github.com/repos/${{ github.repository }}/actions/workflows/ark-conformance.yml/runs?per_page=10" \
+              | python -c "import json,sys; d=json.load(sys.stdin); rs=[r for r in d['workflow_runs'] if r['status']=='completed']; print(rs[0]['id'] if rs else '')")
+          fi
+          test -n "$RID"
+          echo "RUN_ID=$RID" >> "$GITHUB_ENV"
+          echo "source run: $RID"
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -24,7 +40,7 @@ jobs:
         with:
           pattern: ark-*
           path: exports
-          run-id: ${{ inputs.run_id }}
+          run-id: ${{ env.RUN_ID }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
       - name: cross-platform import (D3 of the pre-registration)
         run: python tools/ark_conformance/cross_import.py exports
