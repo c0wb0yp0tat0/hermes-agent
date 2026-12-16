@@ -26,9 +26,11 @@ jobs:
         run: python tools/ark_conformance/ark_battery.py academic-research-kernel out.json "3.2.0-${{ matrix.runner }}"
         continue-on-error: true
       - name: show the summary
-        run: python -c "import json;d=json.load(open('out.json'));print(json.dumps({k:v for k,v in d['meta'].items()},indent=2));print('failed:',[r['case'] for r in d['rows'] if not r['ok']])"
+        run: python -c "import json;d=json.load(open('out.json'));print(json.dumps(d['meta'],indent=2));print('failed:',[r['case'] for r in d['rows'] if not r['ok']])"
         continue-on-error: true
       - uses: actions/upload-artifact@v4
         with:
-          name: ark-conformance-${{ strategy.job-index }}
-          path: out.json
+          name: ark-${{ strategy.job-index }}
+          path: |
+            out.json
+            ceg-export.json
