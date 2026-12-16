@@ -36,7 +36,7 @@ jobs:
           run-id: ${{ env.RUN_ID }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
       - name: cross-platform import (D3 of the pre-registration)
-        run: python tools/ark_conformance/cross_import.py exports
+        run: python tools/cross_import/cross_import.py exports
         continue-on-error: true
       - name: show the matrix
         run: cat cross-import.json || true
