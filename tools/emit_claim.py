@@ -42,7 +42,7 @@ def main() -> int:
         return subprocess.run([ARK, "ledger", "--db", str(db), *args],
                               capture_output=True, text=True, env=env)
 
-    text = ("Runner result: the two seat implementations agree on %d of %d statements in this run."
+    text = doc.get("summary") or ("Runner result: the two seat implementations agree on %d of %d statements in this run."
             % (sum(1 for r in doc.get("rows", []) if r.get("ref") == r.get("copycat")),
                len(doc.get("rows", []))))
     r = ark("--action", "register-artifact", "--artifact-id", "A-RUN",
