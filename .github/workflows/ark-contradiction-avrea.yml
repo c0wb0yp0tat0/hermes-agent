@@ -17,15 +17,15 @@ jobs:
         runner: [avrea-ubuntu-latest, avrea-ubuntu-latest-arm-2-vcpu, avrea-macos-26-8-vcpu]
     steps:
       - uses: actions/checkout@v4
-      - name: interpreter + ARK 3.2.0 from the system python
+      - uses: astral-sh/setup-uv@v5
+      - name: pinned interpreter + ARK 3.2.0
         shell: bash
         run: |
           set -e
-          python3 -m venv .venv
+          uv venv --python 3.12 .venv
           if [ -f .venv/bin/activate ]; then . .venv/bin/activate; else . .venv/Scripts/activate; fi
-          python -m pip install -q --upgrade pip
-          python -m pip install -q --no-deps academic-research-kernel==3.2.0 "jsonschema>=4.23,<5"
-          python -c "import academic_research_kernel, sys; print('ARK', academic_research_kernel.__version__ if hasattr(academic_research_kernel,'__version__') else '?', sys.version.split()[0])"
+          uv pip install -q --no-deps academic-research-kernel==3.2.0 "jsonschema>=4.23,<5"
+          python -c "import academic_research_kernel, sys; print('ARK on', sys.version.split()[0])"
       - name: force a contradiction
         shell: bash
         run: |
