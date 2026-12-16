@@ -22,6 +22,7 @@ jobs:
       - name: resolve the source run
         env:
           INPUT_RUN_ID: ${{ inputs.run_id }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python tools/cross_import/resolve_run.py >> "$GITHUB_ENV"
       - uses: actions/setup-python@v5
         with:
