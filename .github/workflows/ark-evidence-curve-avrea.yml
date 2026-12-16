@@ -24,7 +24,8 @@ jobs:
           set -e
           uv venv --python 3.12 .venv
           if [ -f .venv/bin/activate ]; then . .venv/bin/activate; else . .venv/Scripts/activate; fi
-          uv pip install -q --no-deps --exclude-newer 2100-01-01 academic-research-kernel==3.2.0 "jsonschema>=4.23,<5"
+          uv pip install -q --no-deps --exclude-newer 2100-01-01 academic-research-kernel==3.2.0
+          uv pip install -q --exclude-newer 2100-01-01 "jsonschema>=4.23,<5"
           python -c "import academic_research_kernel, sys; print('ARK on', sys.version.split()[0])"
       - name: six levels, two implementations
         shell: bash
