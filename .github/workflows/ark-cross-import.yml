@@ -1,0 +1,38 @@
+name: ark-cross-import
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "The ark-conformance run whose exports to import here"
+        required: true
+permissions:
+  contents: read
+  actions: read
+jobs:
+  cross-import:
+    name: cross-import / ubuntu
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: install ARK 3.2.0
+        run: python -m pip install --no-deps academic-research-kernel==3.2.0 && python -m pip install 'jsonschema>=4.23,<5'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: ark-*
+          path: exports
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: cross-platform import (D3 of the pre-registration)
+        run: python tools/ark_conformance/cross_import.py exports
+        continue-on-error: true
+      - name: show the matrix
+        run: cat cross-import.json || true
+        continue-on-error: true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cross-import
+          path: cross-import.json
