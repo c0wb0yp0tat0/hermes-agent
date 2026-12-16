@@ -22,8 +22,7 @@ if not rid:
     with urllib.request.urlopen(req, timeout=60) as r:
         data = json.load(r)
     runs = [x for x in data.get("workflow_runs", [])
-            if x.get("name") == "ark-conformance" and x.get("status") == "completed"
-            and x.get("conclusion") != "cancelled"]
+            if x.get("name") == "ark-conformance" and x.get("conclusion") != "cancelled"]
     if not runs:
         print("no completed ark-conformance run found", file=sys.stderr)
         sys.exit(1)
