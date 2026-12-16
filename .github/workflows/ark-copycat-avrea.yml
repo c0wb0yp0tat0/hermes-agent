@@ -34,7 +34,15 @@ jobs:
           academic-research-kernel cross-review stream --stage plan --task fixtures/task.md --models-file fixtures/models-copycat.json --mode standard
           python tools/compare_seats.py stream/findings-ref-strict.json stream/findings-copycat.json --out stream/agreement.json
           python tools/validate_findings.py
+      - name: emit the run's own claim
+        shell: bash
+        run: |
+          . .venv/bin/activate 2>/dev/null || . .venv/Scripts/activate
+          python tools/emit_claim.py stream/agreement.json "R-${{ matrix.runner }}" ark-runner.db
       - uses: actions/upload-artifact@v4
         with:
           name: ark-copycat-avrea-${{ strategy.job-index }}
-          path: stream/agreement.json
+          path: |
+            stream/agreement.json
+            ark-runner.db
+            claim.json
