@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [ark-conformance]
-    paths: ['.github/workflows/ark-adjudication-avrea.yml', 'tools/adj/**', 'fixtures/adj/**']
+    paths: ['.github/workflows/ark-adjudication-avrea.yml', 'tools/reference_seat.py', 'fixtures/**']
 permissions:
   contents: read
 jobs:
@@ -23,13 +23,13 @@ jobs:
       - name: install ARK 3.2.0
         run: python -m pip install --no-deps academic-research-kernel==3.2.0 && python -m pip install "jsonschema>=4.23,<5"
       - name: stage the seat where the project root resolves
-        run: mkdir -p stream && cp tools/adj/reference_seat.py stream/reference_seat.py
+        run: mkdir -p stream && cp tools/reference_seat.py stream/reference_seat.py
       - name: deliberation pipeline
         run: |
-          academic-research-kernel cross-review stream --stage plan --task fixtures/adj/task.md --models-file fixtures/adj/models-reference.json --mode standard
-          academic-research-kernel cross-review stream --stage merge --task fixtures/adj/task.md --mode standard
-          academic-research-kernel cross-review stream --stage challenge --task fixtures/adj/task.md --mode standard
-          academic-research-kernel cross-review stream --stage synthesize --task fixtures/adj/task.md --mode standard
+          academic-research-kernel cross-review stream --stage plan --task fixtures/task.md --models-file fixtures/models-reference.json --mode standard
+          academic-research-kernel cross-review stream --stage merge --task fixtures/task.md --mode standard
+          academic-research-kernel cross-review stream --stage challenge --task fixtures/task.md --mode standard
+          academic-research-kernel cross-review stream --stage synthesize --task fixtures/task.md --mode standard
         continue-on-error: true
       - uses: actions/upload-artifact@v4
         with:
