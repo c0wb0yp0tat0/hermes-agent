@@ -10,21 +10,28 @@ jobs:
   curve:
     name: evidence curve / ${{ matrix.runner }}
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 20
+    timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
         runner: [avrea-ubuntu-latest, avrea-ubuntu-latest-arm-2-vcpu, avrea-macos-26-8-vcpu]
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.x'
-      - name: install ARK 3.2.0
-        run: python -m pip install --no-deps academic-research-kernel==3.2.0 && python -m pip install "jsonschema>=4.23,<5"
-      - name: curve
-        run: python tools/probes/evidence_curve.py
+      - name: interpreter + ARK 3.2.0 from the system python
+        shell: bash
+        run: |
+          set -e
+          python3 -m venv .venv
+          if [ -f .venv/bin/activate ]; then . .venv/bin/activate; else . .venv/Scripts/activate; fi
+          python -m pip install -q --upgrade pip
+          python -m pip install -q --no-deps academic-research-kernel==3.2.0 "jsonschema>=4.23,<5"
+          python -c "import academic_research_kernel, sys; print('ARK', academic_research_kernel.__version__ if hasattr(academic_research_kernel,'__version__') else '?', sys.version.split()[0])"
+      - name: six levels, two implementations
+        shell: bash
+        run: |
+          . .venv/bin/activate 2>/dev/null || . .venv/Scripts/activate
+          python tools/probes/evidence_curve.py
       - uses: actions/upload-artifact@v4
         with:
-          name: evidence-curve-avrea-${{ strategy.job-index }}
+          name: ark-evidence-curve-avrea-${{ strategy.job-index }}
           path: armK.json
