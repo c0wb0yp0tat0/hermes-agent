@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        runner: [github-ubuntu-latest, github-ubuntu-arm, github-windows-2025, github-macos-15, avrea-ubuntu-latest-2-vcpu, avrea-ubuntu-latest-arm-2-vcpu, avrea-macos-26-8-vcpu, avrea-windows-2025-2-vcpu]
+        runner: [ubuntu-latest, ubuntu-24.04-arm, windows-2025, macos-15, avrea-ubuntu-latest-2-vcpu, avrea-ubuntu-latest-arm-2-vcpu, avrea-macos-26-8-vcpu, avrea-windows-2025-2-vcpu]
     steps:
       - name: env snapshot
         shell: bash
@@ -22,7 +22,7 @@ jobs:
       - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7.0.1
         with:
           repository: c0wb0yp0tat0/portable-instrument-kit
-          ref: main
+          ref: master
       - name: kit battery
         shell: bash
         run: |
