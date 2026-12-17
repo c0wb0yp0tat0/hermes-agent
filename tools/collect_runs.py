@@ -78,7 +78,7 @@ def main() -> int:
             return 1
         run_id = str(cands[0]["id"])
     arts = gh(f"{API}/repos/{repo}/actions/runs/{run_id}/artifacts", token)["artifacts"]
-    arts = [a for a in arts if "copycat" in a["name"]]
+    arts = [a for a in arts if "copycat" in a["name"] or "disputes" in a["name"] or "armL" in a["name"]]
     if not arts:
         print("no copycat artifacts on run", run_id)
         return 1
@@ -114,6 +114,16 @@ def main() -> int:
             imp = ark("--db", str(out_db), "--action", "import-ceg", "--payload-file", str(ceg))
             print("import", name, imp.returncode, (imp.stdout or imp.stderr).strip()[:120])
             first = False
+
+        for name, db in collected:
+            dexp = ark("--db", str(db), "--action", "export-decisions")
+            if dexp.returncode != 0:
+                print("decision export failed", name, (dexp.stderr or dexp.stdout)[-200:])
+                continue
+            dec = tmp / (name + ".decisions.json")
+            dec.write_text(dexp.stdout, encoding="utf-8")
+            dimp = ark("--db", str(out_db), "--action", "import-decisions", "--payload-file", str(dec))
+            print("import decisions", name, dimp.returncode, (dimp.stdout or dimp.stderr).strip()[:120])
 
         for action in ("validate-ceg", "validate-decisions"):
             v = ark("--db", str(out_db), "--action", action)

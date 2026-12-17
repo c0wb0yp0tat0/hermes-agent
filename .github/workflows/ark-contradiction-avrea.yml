@@ -40,4 +40,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: ark-contradiction-avrea-${{ strategy.job-index }}
-          path: contradiction.json
+          path: |
+            contradiction.json
+            ark-contra.db
+            claim.json

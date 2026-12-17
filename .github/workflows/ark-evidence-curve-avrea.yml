@@ -40,4 +40,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: ark-evidence-curve-avrea-${{ strategy.job-index }}
-          path: armK.json
+          path: |
+            tools/probes/armK.json
+            ark-curve.db
+            claim.json
