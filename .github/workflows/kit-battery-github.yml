@@ -26,6 +26,9 @@ jobs:
       - name: kit battery
         shell: bash
         run: |
+          set +e
           bash kit/SEAT-KIT.sh --verify > /tmp/kit-battery.log 2>&1
-          echo "KIT_EXIT=$?" >> /tmp/kit-battery.log
-          tail -12 /tmp/kit-battery.log
+          ec=$?
+          echo "KIT_EXIT=$ec" >> /tmp/kit-battery.log
+          tail -40 /tmp/kit-battery.log
+          exit $ec
