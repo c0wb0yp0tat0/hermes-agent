@@ -1,0 +1,73 @@
+name: ark-challenge-path-probe
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    name: challenge-path probe / ${{ matrix.runner }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-latest, ubuntu-24.04-arm]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: install ARK 3.2.0
+        run: python -m pip install --no-deps academic-research-kernel==3.2.0 && python -m pip install "jsonschema>=4.23,<5"
+      - name: stage seats and models
+        run: |
+          cat > /tmp/silent_seat.py <<'PYSEAT'
+"""Silent seat: raises no findings, but can adjudicate a challenged bundle."""
+import json, re, sys
+from pathlib import Path
+p = Path(sys.argv[1])
+t = p.read_text(encoding="utf-8")
+if "Anonymized challenge bundle:" in t:
+    b = re.search(r"Anonymized challenge bundle:\s*(.+)", t).group(1).strip()
+    out = re.search(r"Write your adjudication report to:\s*(.+)", t).group(1).strip()
+    bundle = json.loads(Path(b).read_text(encoding="utf-8"))
+    lines = ["# Review", ""]
+    for i in range(1, len(bundle.get("proposals", [])) + 1):
+        lines.append(f"\u3010UNRESOLVED\u3011 Proposal-{i}: insufficient evidence in supplied excerpt")
+    Path(out).write_text("\n".join(lines) + "\n", encoding="utf-8")
+    print("silent seat: challenge reply written")
+else:
+    out = Path(re.search(r"Write your full human-readable review report to:\s*(.+)", t).group(1).strip())
+    fout = Path(re.search(r"Write your structured findings JSON to:\s*(.+)", t).group(1).strip())
+    out.write_text("# Review \u2014 silent seat\n\n", encoding="utf-8")
+    fout.write_text(json.dumps({"findings": []}, indent=2), encoding="utf-8")
+    print("silent seat: no findings")
+PYSEAT
+          sed 's/polarity="present"/polarity="absent"/' tools/reference_seat.py > contrarian_seat.py
+          cp /tmp/silent_seat.py silent_seat.py
+          mkdir -p stream2 stream3
+          cp tools/reference_seat.py contrarian_seat.py silent_seat.py stream2/
+          cp tools/reference_seat.py contrarian_seat.py silent_seat.py stream3/
+          python - <<'PYMOD'
+          import json
+          two = [{"id":"ref-strict","executor":"command","cmd":["python","reference_seat.py","strict","{prompt_path}"]},
+                 {"id":"contrarian","executor":"command","cmd":["python","contrarian_seat.py","strict","{prompt_path}"]}]
+          three = two + [{"id":"silent","executor":"command","cmd":["python","silent_seat.py","{prompt_path}"]}]
+          json.dump(two, open("models2.json","w"))
+          json.dump(three, open("models3.json","w"))
+          PYMOD
+      - name: two-seat contested run
+        run: academic-research-kernel cross-review stream2 --stage all --task fixtures/task.md --models-file models2.json --mode standard --timeout 120
+      - name: three-seat contested run
+        run: academic-research-kernel cross-review stream3 --stage all --task fixtures/task.md --models-file models3.json --mode standard --timeout 120
+      - name: summary
+        run: |
+          python - <<'PYSUM'
+          import json
+          for name in ("stream2", "stream3"):
+              r = json.load(open(f"{name}/review-run-receipt.json"))
+              p = r["phases"]
+              print(name, r["run_id"], r["convergence"]["status"], "unresolved", r["convergence"]["unresolved_issues_count"],
+                    "| merge", p["merge"]["contradiction_count"], "contradictions | challenge planned", p["challenge"]["planned"],
+                    "replied", p["challenge"]["replied"], "skipped", p["challenge"]["skipped"])
+          PYSUM
