@@ -21,53 +21,19 @@ jobs:
         run: python -m pip install --no-deps academic-research-kernel==3.2.0 && python -m pip install "jsonschema>=4.23,<5"
       - name: stage seats and models
         run: |
-          cat > /tmp/silent_seat.py <<'PYSEAT'
-"""Silent seat: raises no findings, but can adjudicate a challenged bundle."""
-import json, re, sys
-from pathlib import Path
-p = Path(sys.argv[1])
-t = p.read_text(encoding="utf-8")
-if "Anonymized challenge bundle:" in t:
-    b = re.search(r"Anonymized challenge bundle:\s*(.+)", t).group(1).strip()
-    out = re.search(r"Write your adjudication report to:\s*(.+)", t).group(1).strip()
-    bundle = json.loads(Path(b).read_text(encoding="utf-8"))
-    lines = ["# Review", ""]
-    for i in range(1, len(bundle.get("proposals", [])) + 1):
-        lines.append(f"\u3010UNRESOLVED\u3011 Proposal-{i}: insufficient evidence in supplied excerpt")
-    Path(out).write_text("\n".join(lines) + "\n", encoding="utf-8")
-    print("silent seat: challenge reply written")
-else:
-    out = Path(re.search(r"Write your full human-readable review report to:\s*(.+)", t).group(1).strip())
-    fout = Path(re.search(r"Write your structured findings JSON to:\s*(.+)", t).group(1).strip())
-    out.write_text("# Review \u2014 silent seat\n\n", encoding="utf-8")
-    fout.write_text(json.dumps({"findings": []}, indent=2), encoding="utf-8")
-    print("silent seat: no findings")
-PYSEAT
+          echo IiIiU2lsZW50IHNlYXQ6IHJhaXNlcyBubyBmaW5kaW5ncywgYnV0IGNhbiBhZGp1ZGljYXRlIGEgY2hhbGxlbmdlZCBidW5kbGUuIiIiCmltcG9ydCBqc29uLCByZSwgc3lzCmZyb20gcGF0aGxpYiBpbXBvcnQgUGF0aApwID0gUGF0aChzeXMuYXJndlsxXSkKdCA9IHAucmVhZF90ZXh0KGVuY29kaW5nPSJ1dGYtOCIpCmlmICJBbm9ueW1pemVkIGNoYWxsZW5nZSBidW5kbGU6IiBpbiB0OgogICAgYiA9IHJlLnNlYXJjaChyIkFub255bWl6ZWQgY2hhbGxlbmdlIGJ1bmRsZTpccyooLispIiwgdCkuZ3JvdXAoMSkuc3RyaXAoKQogICAgb3V0ID0gcmUuc2VhcmNoKHIiV3JpdGUgeW91ciBhZGp1ZGljYXRpb24gcmVwb3J0IHRvOlxzKiguKykiLCB0KS5ncm91cCgxKS5zdHJpcCgpCiAgICBidW5kbGUgPSBqc29uLmxvYWRzKFBhdGgoYikucmVhZF90ZXh0KGVuY29kaW5nPSJ1dGYtOCIpKQogICAgbGluZXMgPSBbIiMgUmV2aWV3IiwgIiJdCiAgICBmb3IgaSBpbiByYW5nZSgxLCBsZW4oYnVuZGxlLmdldCgicHJvcG9zYWxzIiwgW10pKSArIDEpOgogICAgICAgIGxpbmVzLmFwcGVuZChmIlx1MzAxMFVOUkVTT0xWRURcdTMwMTEgUHJvcG9zYWwte2l9OiBpbnN1ZmZpY2llbnQgZXZpZGVuY2UgaW4gc3VwcGxpZWQgZXhjZXJwdCIpCiAgICBQYXRoKG91dCkud3JpdGVfdGV4dCgiXG4iLmpvaW4obGluZXMpICsgIlxuIiwgZW5jb2Rpbmc9InV0Zi04IikKICAgIHByaW50KCJzaWxlbnQgc2VhdDogY2hhbGxlbmdlIHJlcGx5IHdyaXR0ZW4iKQplbHNlOgogICAgb3V0ID0gUGF0aChyZS5zZWFyY2gociJXcml0ZSB5b3VyIGZ1bGwgaHVtYW4tcmVhZGFibGUgcmV2aWV3IHJlcG9ydCB0bzpccyooLispIiwgdCkuZ3JvdXAoMSkuc3RyaXAoKSkKICAgIGZvdXQgPSBQYXRoKHJlLnNlYXJjaChyIldyaXRlIHlvdXIgc3RydWN0dXJlZCBmaW5kaW5ncyBKU09OIHRvOlxzKiguKykiLCB0KS5ncm91cCgxKS5zdHJpcCgpKQogICAgb3V0LndyaXRlX3RleHQoIiMgUmV2aWV3IFx1MjAxNCBzaWxlbnQgc2VhdFxuXG4iLCBlbmNvZGluZz0idXRmLTgiKQogICAgZm91dC53cml0ZV90ZXh0KGpzb24uZHVtcHMoeyJmaW5kaW5ncyI6IFtdfSwgaW5kZW50PTIpLCBlbmNvZGluZz0idXRmLTgiKQogICAgcHJpbnQoInNpbGVudCBzZWF0OiBubyBmaW5kaW5ncyIpCg== | base64 -d > /tmp/silent_seat.py
           sed 's/polarity="present"/polarity="absent"/' tools/reference_seat.py > contrarian_seat.py
           cp /tmp/silent_seat.py silent_seat.py
           mkdir -p stream2 stream3
           cp tools/reference_seat.py contrarian_seat.py silent_seat.py stream2/
           cp tools/reference_seat.py contrarian_seat.py silent_seat.py stream3/
-          python - <<'PYMOD'
-          import json
-          two = [{"id":"ref-strict","executor":"command","cmd":["python","reference_seat.py","strict","{prompt_path}"]},
-                 {"id":"contrarian","executor":"command","cmd":["python","contrarian_seat.py","strict","{prompt_path}"]}]
-          three = two + [{"id":"silent","executor":"command","cmd":["python","silent_seat.py","{prompt_path}"]}]
-          json.dump(two, open("models2.json","w"))
-          json.dump(three, open("models3.json","w"))
-          PYMOD
+          echo W3siaWQiOiAicmVmLXN0cmljdCIsICJleGVjdXRvciI6ICJjb21tYW5kIiwgImNtZCI6IFsicHl0aG9uIiwgInJlZmVyZW5jZV9zZWF0LnB5IiwgInN0cmljdCIsICJ7cHJvbXB0X3BhdGh9Il19LCB7ImlkIjogImNvbnRyYXJpYW4iLCAiZXhlY3V0b3IiOiAiY29tbWFuZCIsICJjbWQiOiBbInB5dGhvbiIsICJjb250cmFyaWFuX3NlYXQucHkiLCAic3RyaWN0IiwgIntwcm9tcHRfcGF0aH0iXX1d | base64 -d > models2.json
+          echo W3siaWQiOiAicmVmLXN0cmljdCIsICJleGVjdXRvciI6ICJjb21tYW5kIiwgImNtZCI6IFsicHl0aG9uIiwgInJlZmVyZW5jZV9zZWF0LnB5IiwgInN0cmljdCIsICJ7cHJvbXB0X3BhdGh9Il19LCB7ImlkIjogImNvbnRyYXJpYW4iLCAiZXhlY3V0b3IiOiAiY29tbWFuZCIsICJjbWQiOiBbInB5dGhvbiIsICJjb250cmFyaWFuX3NlYXQucHkiLCAic3RyaWN0IiwgIntwcm9tcHRfcGF0aH0iXX0sIHsiaWQiOiAic2lsZW50IiwgImV4ZWN1dG9yIjogImNvbW1hbmQiLCAiY21kIjogWyJweXRob24iLCAic2lsZW50X3NlYXQucHkiLCAie3Byb21wdF9wYXRofSJdfV0= | base64 -d > models3.json
       - name: two-seat contested run
         run: academic-research-kernel cross-review stream2 --stage all --task fixtures/task.md --models-file models2.json --mode standard --timeout 120
       - name: three-seat contested run
         run: academic-research-kernel cross-review stream3 --stage all --task fixtures/task.md --models-file models3.json --mode standard --timeout 120
       - name: summary
         run: |
-          python - <<'PYSUM'
-          import json
-          for name in ("stream2", "stream3"):
-              r = json.load(open(f"{name}/review-run-receipt.json"))
-              p = r["phases"]
-              print(name, r["run_id"], r["convergence"]["status"], "unresolved", r["convergence"]["unresolved_issues_count"],
-                    "| merge", p["merge"]["contradiction_count"], "contradictions | challenge planned", p["challenge"]["planned"],
-                    "replied", p["challenge"]["replied"], "skipped", p["challenge"]["skipped"])
-          PYSUM
+          echo aW1wb3J0IGpzb24KZm9yIG5hbWUgaW4gKCJzdHJlYW0yIiwic3RyZWFtMyIpOgogICAgcj1qc29uLmxvYWQob3BlbihuYW1lKyIvcmV2aWV3LXJ1bi1yZWNlaXB0Lmpzb24iKSkKICAgIHA9clsicGhhc2VzIl0KICAgIHByaW50KG5hbWUsIHJbInJ1bl9pZCJdLCByWyJjb252ZXJnZW5jZSJdWyJzdGF0dXMiXSwgInVucmVzb2x2ZWQiLCByWyJjb252ZXJnZW5jZSJdWyJ1bnJlc29sdmVkX2lzc3Vlc19jb3VudCJdLAogICAgICAgICAgInwgY29udHJhZGljdGlvbnMiLCBwWyJtZXJnZSJdWyJjb250cmFkaWN0aW9uX2NvdW50Il0sICJ8IGNoYWxsZW5nZSBwbGFubmVkIiwgcFsiY2hhbGxlbmdlIl1bInBsYW5uZWQiXSwKICAgICAgICAgICJyZXBsaWVkIiwgcFsiY2hhbGxlbmdlIl1bInJlcGxpZWQiXSwgInNraXBwZWQiLCBwWyJjaGFsbGVuZ2UiXVsic2tpcHBlZCJdKQo= | base64 -d > /tmp/sum.py
+          python /tmp/sum.py
