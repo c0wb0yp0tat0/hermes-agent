@@ -1,0 +1,10 @@
+name: avrea-selfhost-probe
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  seat:
+    runs-on: avrea-ubuntu-latest
+    steps:
+      - run: hostname; uname -srm; echo AVREA-SELFHOST-OK
