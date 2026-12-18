@@ -38,3 +38,17 @@ jobs:
           for t in base abcd b2 swap; do for n in 64 128 256 512 2048 16000; do echo "### $t $n"; python3 -IB crowded.py $t $n; done; done > sweep.txt 2>&1
           echo aW1wb3J0IGpzb24Kcm93cz17fTsgY3VyPU5vbmUKZm9yIGxuIGluIG9wZW4oInN3ZWVwLnR4dCIpLnJlYWQoKS5zcGxpdGxpbmVzKCk6CiAgICBpZiBsbi5zdGFydHN3aXRoKCIjIyMiKTogY3VyPWxuWzQ6XS5zdHJpcCgpCiAgICBlbGlmIGxuLnN0YXJ0c3dpdGgoInsiKSBhbmQgY3VyOgogICAgICAgIHRyeTogcm93c1tjdXJdPWpzb24ubG9hZHMobG4pCiAgICAgICAgZXhjZXB0IEV4Y2VwdGlvbjogcGFzcwpmb3IgdCBpbiAoImJhc2UiLCJhYmNkIiwiYjIiLCJzd2FwIik6CiAgICBwcmludCh0LCBbKG4sIHJvd3MuZ2V0KGYie3R9IHtufSIse30pLmdldCgiZGF0YSIse30pLmdldCgic3RhY2siLHt9KS5nZXQoImhpdCIse30pLmdldCgic3RlcHMiKSkgZm9yIG4gaW4gKDY0LDEyOCwyNTYsNTEyLDIwNDgsMTYwMDApXSkK | base64 -d > sweep_sum.py
           python3 sweep_sum.py
+
+      - name: ops probe (uptime/watchdog/thermal — stage-4 shape)
+        shell: bash
+        run: |
+          set +e
+          echo "--- date/uptime"; date -u +%Y-%m-%dT%H:%M:%SZ; uptime; cat /proc/uptime
+          echo "--- timedatectl"; timedatectl 2>&1 | head -5
+          echo "--- watchdog"
+          for w in /sys/class/watchdog/watchdog*; do [ -d "$w" ] && for f in identity state timeout bootstatus nowayout; do [ -r "$w/$f" ] && echo "$f=$(cat "$w/$f")"; done; done
+          ps -eo pid,comm 2>/dev/null | grep -i watchdog | head -3
+          echo "--- kernel"; uname -a; cat /proc/version
+          echo "--- thermal zones"; for z in /sys/class/thermal/thermal_zone*/temp; do [ -r "$z" ] && echo "$z=$(cat $z)"; done | head -3
+          echo "--- nproc/mem"; nproc; free -m | head -2
+          echo "--- done"
