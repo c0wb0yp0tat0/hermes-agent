@@ -16,34 +16,69 @@ on:
 # THE NEVER-IDLE ARM (2026-11-08): the self-hosted runner is an ASSET — when the
 # verification arms have nothing pinned, a creative copycat rides instead. Idle is
 # the waste the mandate forbids; the creative lane keeps the silicon warm with output.
+#
+# CI-ROOT FIX (2026-12-18): the harness's study/repo roots are env-overridable, and
+# the lane checks out the study branch into the runner workspace. The old main
+# workflow passed a GITHUB_WORKSPACE artifact to a harness hard-wired to
+# /root/workspace/repos/hermes-agent, so every write was refused and the artifact
+# was MISSING. The old study-branch workflow still carried the avrea-ubuntu-latest
+# label, which the Avrea app cancels at zero credits before any step runs.
 jobs:
   creative-copycat:
     runs-on: [self-hosted, linux, x64, rig]
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7.0.1
+        with:
+          ref: study/rfc-143379-rig-20261105
+          fetch-depth: 0
       - name: The creative copycat lane
         env:
           BRIEF_PATH: ${{ github.event.inputs.brief }}
           ARTIFACT_PATH: ${{ github.event.inputs.artifact }}
+          GITHUB_TOKEN: ${{ github.token }}
+          HARNESS_REPO: ${{ github.workspace }}
+          HARNESS_STUDY: ${{ github.workspace }}/studies/rfc-143379-rig
+          HARNESS_BRANCH: study/rfc-143379-rig-20261105
         run: |
-          set -euo pipefail
+          set -uo pipefail
           # the lane's push: actions token via process-scoped askpass (no host git-config mutation)
           printf '#!/bin/sh\necho "${GITHUB_TOKEN}"\n' > /tmp/gh-askpass.sh
           chmod +x /tmp/gh-askpass.sh
           export GIT_ASKPASS=/tmp/gh-askpass.sh
           export GIT_TERMINAL_PROMPT=0
-          REPO="${GITHUB_WORKSPACE}"
-          cd "$REPO"
-          git fetch origin study/rfc-143379-rig-20261105 >/dev/null 2>&1 || true
-          BRIEF="$REPO/$BRIEF_PATH"
-          ART="$REPO/$ARTIFACT_PATH"
+          cd "$GITHUB_WORKSPACE"
+          BRIEF="$GITHUB_WORKSPACE/$BRIEF_PATH"
+          ART="$GITHUB_WORKSPACE/$ARTIFACT_PATH"
+          # per-ride slot: stamp the default artifact per run so each ride lands its own bytes
           if [ "$ARTIFACT_PATH" = "studies/rfc-143379-rig/tmp-artifacts/creative/creative-output.md" ]; then
-            ART="$REPO/studies/rfc-143379-rig/tmp-artifacts/creative/creative-output-${GITHUB_RUN_ID}.md"
+            ART="$GITHUB_WORKSPACE/studies/rfc-143379-rig/tmp-artifacts/creative/creative-output-${GITHUB_RUN_ID}.md"
           fi
+          LOG="$GITHUB_WORKSPACE/studies/rfc-143379-rig/tmp-artifacts/creative/creative-run-${GITHUB_RUN_ID}.log"
           if [ ! -s "$BRIEF" ]; then
             echo "creative-brief absent ($BRIEF) — the arm's quiet is the honest state, no fabrication"
             exit 0
           fi
           mkdir -p "$(dirname "$ART")"
-          python3 /root/scripts/copycat-harness.py --model "reflection/beam-1.0-501b-a23b" --brief "$BRIEF" --artifact "$ART" --rounds 24 --logfile "$REPO/studies/rfc-143379-rig/tmp-artifacts/creative/creative-run.log" 2>&1 | tail -5
-          echo "creative-copycat complete: $(date -u +%FT%TZ)"
+          set +e
+          python3 "$GITHUB_WORKSPACE/.github/scripts/copycat-harness.py" --model "reflection/beam-1.0-501b-a23b" --brief "$BRIEF" --artifact "$ART" --rounds 24 --logfile "$LOG" 2>&1 | tail -5
+          HRC=${PIPESTATUS[0]}
+          set -e
+          echo "HARNESS_RC=$HRC"
+          if [ -s "$ART" ]; then
+            echo "ARTIFACT: present ($ART)"
+            sha256sum "$ART"
+            wc -c "$ART"
+          else
+            echo "ARTIFACT: MISSING ($ART)"
+          fi
+          exit "$HRC"
+      - name: upload the creative artifact and lane log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: creative-copycat-${{ github.run_id }}
+          path: |
+            ${{ github.workspace }}/studies/rfc-143379-rig/tmp-artifacts/creative/creative-output-${{ github.run_id }}.md
+            ${{ github.workspace }}/studies/rfc-143379-rig/tmp-artifacts/creative/creative-run-${{ github.run_id }}.log
+          if-no-files-found: warn

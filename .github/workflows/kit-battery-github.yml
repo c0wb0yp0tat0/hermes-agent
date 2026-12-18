@@ -23,29 +23,13 @@ jobs:
         with:
           repository: c0wb0yp0tat0/portable-instrument-kit
           ref: master
-      - name: candidate fix (test-only) — native path for the WASI scorer on Git Bash
+      - name: checkout provenance (no test-only patches)
         shell: bash
         run: |
-          if command -v cygpath >/dev/null 2>&1; then
-            sed -i 's|--runtime "\$rt"|--runtime "$(pypath "$rt")"|' kit/SEAT-KIT.sh
-            grep -n 'xcheck.py --cases' kit/SEAT-KIT.sh
-          fi
-      - name: candidate fix 2 (test-only) — LF checkout on Windows (fixture sha a438 vs f556 CRLF)
-        if: runner.os == 'Windows'
-        shell: bash
-        run: |
-          git config core.autocrlf false
-          git config core.eol lf
-          git rm -r -q --cached .
-          git reset -q --hard
+          git rev-parse HEAD
+          git status --short
+          git config --get core.autocrlf || true
           python3 -c "import hashlib;print('fixture sha',hashlib.sha256(open('kit/fixtures/store-6609dac.py','rb').read()).hexdigest()[:24])"
-      - name: debug read-restore output (test-only, windows)
-        if: runner.os == 'Windows'
-        shell: bash
-        run: |
-          set +e
-          CYCLES=60 python3 probes/read-restore-cycle-probe.py > /tmp/rr.log 2>&1; echo "rr_rc=$?"
-          tail -30 /tmp/rr.log
       - name: kit battery
         shell: bash
         run: |
@@ -55,3 +39,10 @@ jobs:
           echo "KIT_EXIT=$ec" >> /tmp/kit-battery.log
           tail -40 /tmp/kit-battery.log
           exit $ec
+      - name: upload the battery log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kit-battery-${{ matrix.runner }}-${{ github.run_id }}
+          path: /tmp/kit-battery.log
+          if-no-files-found: warn
