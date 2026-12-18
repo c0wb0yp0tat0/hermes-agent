@@ -30,6 +30,15 @@ jobs:
             sed -i 's|--runtime "\$rt"|--runtime "$(pypath "$rt")"|' kit/SEAT-KIT.sh
             grep -n 'xcheck.py --cases' kit/SEAT-KIT.sh
           fi
+      - name: candidate fix 2 (test-only) — LF checkout on Windows (fixture sha a438 vs f556 CRLF)
+        if: runner.os == 'Windows'
+        shell: bash
+        run: |
+          git config core.autocrlf false
+          git config core.eol lf
+          git rm -r -q --cached .
+          git reset -q --hard
+          python3 -c "import hashlib;print('fixture sha',hashlib.sha256(open('kit/fixtures/store-6609dac.py','rb').read()).hexdigest()[:24])"
       - name: debug read-restore output (test-only, windows)
         if: runner.os == 'Windows'
         shell: bash
