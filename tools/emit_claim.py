@@ -8,6 +8,13 @@ a claim supported by that artifact and validates with strict provenance.
 That means a runner run leaves a ledger entry nobody typed: fewer hops between measurement
 and record, and the entry is earned rather than asserted.
 
+KEY SCOPE: the default key below is a PUBLIC DEMO KEY (the byte 0xaa repeated). Strict
+validation under it proves store-local integrity — the receipt is internally consistent and
+was minted by a kernel holding that key — NOT authenticity: anyone with this repository can
+mint the same class of receipt. For authenticity, set ARK_EXECUTION_KEY_HEX to a private
+per-run 64-hex value before invoking this script, and keep it: the same key is required to
+re-validate the persistent receipts later. claim.json records which regime was used.
+
 If the result carries no numeric consistency check this script falls back to the earlier
 data_snapshot claim (still scoped by claim id, so ledgers federate without artifact-id collisions).
 """
@@ -26,9 +33,14 @@ import time
 from pathlib import Path
 
 ARK = os.environ.get("ARK_BIN") or shutil.which("academic-research-kernel") or "academic-research-kernel"
-# A file-backed ledger needs a key to mint persistent execution receipts (docs/CONSUMER-PROVENANCE.md).
-# The probes use a fixed demo key; a real run should set ARK_EXECUTION_KEY_HEX itself.
-os.environ.setdefault("ARK_EXECUTION_KEY_HEX", "a" * 64)
+# A file-backed ledger needs a key to mint persistent execution receipts
+# (docs/CONSUMER-PROVENANCE.md). This default is the PUBLIC DEMO KEY: it makes the
+# conformance path reproducible, but it is not an authenticity boundary.
+DEMO_KEY_HEX = "a" * 64
+USING_DEMO_KEY = "ARK_EXECUTION_KEY_HEX" not in os.environ
+os.environ.setdefault("ARK_EXECUTION_KEY_HEX", DEMO_KEY_HEX)
+KEY_SCOPE = "public-demo (store-local integrity only)" if USING_DEMO_KEY else "caller-supplied"
+KEY_FINGERPRINT = hashlib.sha256(bytes.fromhex(os.environ["ARK_EXECUTION_KEY_HEX"])).hexdigest()[:16]
 
 
 class Server:
@@ -101,6 +113,7 @@ def main() -> int:
     artifact_id = f"A-{claim_id}"
     check = numeric_check(doc)
     print("result sha256", dig[:16], "rows", len(doc.get("rows", [])), "check", check)
+    print("key_scope", KEY_SCOPE, "key_fingerprint", KEY_FINGERPRINT)
 
     if check:
         count, pct, denom = check
@@ -138,6 +151,7 @@ def main() -> int:
             s.stop()
         summary = (steps.get("strict") or {}).get("provenance_summary") or {}
         print("claim:", (steps.get("claim") or {}).get("status"))
+        print("key_scope", KEY_SCOPE, "key_fingerprint", KEY_FINGERPRINT)
         print("strict valid:", (steps.get("strict") or {}).get("valid"),
               "kernel_executed_edges:", summary.get("kernel_executed_support_edges", 0))
         ok = (steps.get("strict") or {}).get("valid") is True and summary.get("kernel_executed_support_edges", 0) >= 1
@@ -165,7 +179,8 @@ def main() -> int:
     if not ok:
         return 1
     Path("claim.json").write_text(json.dumps(dict(claim_id=claim_id, artifact_id=artifact_id,
-                                                  text=text, db=str(db)), indent=2), encoding="utf-8")
+                                                  text=text, db=str(db), key_scope=KEY_SCOPE,
+                                                  key_fingerprint=KEY_FINGERPRINT), indent=2), encoding="utf-8")
     return 0
 
 

@@ -10,9 +10,18 @@ Recipe (all four steps matter, and the fourth is the surprise):
   4. validate with strict_provenance and look for kernel_executed_support_edges
 
 Writes earned.json and exits non-zero if the edge is not kernel-executed.
+
+KEY SCOPE: unless ARK_EXECUTION_KEY_HEX is set, this probe uses a PUBLIC DEMO KEY
+(the byte 0xaa repeated) so the recipe is reproducible. Strict validation then proves
+store-local integrity only — anyone with this repository can mint the same class of
+receipt. For authenticity, set ARK_EXECUTION_KEY_HEX to a private per-run 64-hex value
+before running; keep it, because re-validating the persistent receipts later needs the
+same key. earned.json records key_scope and key_fingerprint (a sha256 prefix of the key,
+never the key itself).
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import queue
@@ -26,7 +35,12 @@ import time
 from pathlib import Path
 
 ARK = shutil.which("academic-research-kernel") or "academic-research-kernel"
-os.environ.setdefault("ARK_EXECUTION_KEY_HEX", "a" * 64)
+# PUBLIC DEMO KEY by default — reproducible store-local integrity, not authenticity.
+DEMO_KEY_HEX = "a" * 64
+USING_DEMO_KEY = "ARK_EXECUTION_KEY_HEX" not in os.environ
+os.environ.setdefault("ARK_EXECUTION_KEY_HEX", DEMO_KEY_HEX)
+KEY_SCOPE = "public-demo (store-local integrity only)" if USING_DEMO_KEY else "caller-supplied"
+KEY_FINGERPRINT = hashlib.sha256(bytes.fromhex(os.environ["ARK_EXECUTION_KEY_HEX"])).hexdigest()[:16]
 
 
 class Server:
@@ -134,6 +148,8 @@ def main() -> int:
                bindings=[{k: b[k] for k in ("artifact_id", "execution_id", "provenance_tier", "binding_hmac")}
                          for b in rows(db, "artifact_execution_bindings")],
                kernel_executed_edges=summary.get("kernel_executed_support_edges", 0),
+               key_scope=KEY_SCOPE,
+               key_fingerprint=KEY_FINGERPRINT,
                platform=sys.platform)
     Path("earned.json").write_text(json.dumps(res, indent=2), encoding="utf-8")
     print(json.dumps(res, indent=2)[:2200])
