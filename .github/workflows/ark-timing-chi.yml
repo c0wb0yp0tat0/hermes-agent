@@ -29,6 +29,10 @@ jobs:
           print('n', len(v), 'blocks', [(round(min(x),2), round(max(x),2), round(st.mean(x),2), round(st.median(x),2)) for x in b])
           print('rows', ''.join(open('timing-300.txt').readlines()[:3]))
           PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: timing-${{ strategy.job-index }}
+          path: timing-300.txt
 
   arm:
     name: timing / arm
@@ -55,6 +59,10 @@ jobs:
           print('n', len(v), 'blocks', [(round(min(x),2), round(max(x),2), round(st.mean(x),2), round(st.median(x),2)) for x in b])
           print('rows', ''.join(open('timing-300.txt').readlines()[:3]))
           PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: timing-${{ strategy.job-index }}
+          path: timing-300.txt
 
   win:
     name: timing / win
@@ -81,6 +89,10 @@ jobs:
           print('n', len(v), 'blocks', [(round(min(x),2), round(max(x),2), round(st.mean(x),2), round(st.median(x),2)) for x in b])
           print('rows', ''.join(open('timing-300.txt').readlines()[:3]))
           PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: timing-${{ strategy.job-index }}
+          path: timing-300.txt
 
   macos:
     name: timing / macos
@@ -107,4 +119,8 @@ jobs:
           print('n', len(v), 'blocks', [(round(min(x),2), round(max(x),2), round(st.mean(x),2), round(st.median(x),2)) for x in b])
           print('rows', ''.join(open('timing-300.txt').readlines()[:3]))
           PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: timing-${{ strategy.job-index }}
+          path: timing-300.txt
 
