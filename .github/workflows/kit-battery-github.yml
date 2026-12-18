@@ -34,15 +34,16 @@ jobs:
         shell: bash
         run: |
           set +e
-          bash kit/SEAT-KIT.sh --verify > /tmp/kit-battery.log 2>&1
+          LOG="${RUNNER_TEMP}/kit-battery.log"
+          bash kit/SEAT-KIT.sh --verify > "$LOG" 2>&1
           ec=$?
-          echo "KIT_EXIT=$ec" >> /tmp/kit-battery.log
-          tail -40 /tmp/kit-battery.log
+          echo "KIT_EXIT=$ec" >> "$LOG"
+          tail -40 "$LOG"
           exit $ec
       - name: upload the battery log
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: kit-battery-${{ matrix.runner }}-${{ github.run_id }}
-          path: /tmp/kit-battery.log
-          if-no-files-found: warn
+          path: ${{ runner.temp }}/kit-battery.log
+          if-no-files-found: error
