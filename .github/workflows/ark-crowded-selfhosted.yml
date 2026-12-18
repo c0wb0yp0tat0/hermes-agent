@@ -12,6 +12,7 @@ jobs:
       - name: fetch the four trees
         run: |
           set -e
+          rm -rf base abcd b2 swap base.tgz abcd.tgz b2.tgz results.txt sweep.txt sum.py sweep_sum.py
           curl -sL -o base.tgz https://github.com/c0wb0yp0tat0/the-elephant/archive/cfac0dc70d9b0d91e16d4c69f3e890ec57585fb2.tar.gz
           curl -sL -o abcd.tgz https://github.com/xngg1021/the-elephant/archive/b2b55dca5e6b665f7656e6cca99d381c60cbb0af.tar.gz
           curl -sL -o b2.tgz https://github.com/c0wb0yp0tat0/the-elephant/archive/758a9334df380c23cac9b6e937527a9bc1db23e2.tar.gz
@@ -57,6 +58,7 @@ jobs:
       - name: fetch the four trees
         run: |
           set -e
+          rm -rf base abcd b2 swap base.tgz abcd.tgz b2.tgz results.txt sweep.txt sum.py sweep_sum.py
           curl -sL -o base.tgz https://github.com/c0wb0yp0tat0/the-elephant/archive/cfac0dc70d9b0d91e16d4c69f3e890ec57585fb2.tar.gz
           curl -sL -o abcd.tgz https://github.com/xngg1021/the-elephant/archive/b2b55dca5e6b665f7656e6cca99d381c60cbb0af.tar.gz
           curl -sL -o b2.tgz https://github.com/c0wb0yp0tat0/the-elephant/archive/758a9334df380c23cac9b6e937527a9bc1db23e2.tar.gz
