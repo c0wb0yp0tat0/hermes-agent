@@ -23,6 +23,13 @@ jobs:
         with:
           repository: c0wb0yp0tat0/portable-instrument-kit
           ref: master
+      - name: candidate fix (test-only) — native path for the WASI scorer on Git Bash
+        shell: bash
+        run: |
+          if command -v cygpath >/dev/null 2>&1; then
+            sed -i 's|--runtime "\$rt"|--runtime "$(pypath "$rt")"|' kit/SEAT-KIT.sh
+            grep -n 'xcheck.py --cases' kit/SEAT-KIT.sh
+          fi
       - name: kit battery
         shell: bash
         run: |
