@@ -30,6 +30,13 @@ jobs:
             sed -i 's|--runtime "\$rt"|--runtime "$(pypath "$rt")"|' kit/SEAT-KIT.sh
             grep -n 'xcheck.py --cases' kit/SEAT-KIT.sh
           fi
+      - name: debug read-restore output (test-only, windows)
+        if: runner.os == 'Windows'
+        shell: bash
+        run: |
+          set +e
+          CYCLES=60 python3 probes/read-restore-cycle-probe.py > /tmp/rr.log 2>&1; echo "rr_rc=$?"
+          tail -30 /tmp/rr.log
       - name: kit battery
         shell: bash
         run: |
