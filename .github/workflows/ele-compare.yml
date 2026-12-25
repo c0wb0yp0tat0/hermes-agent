@@ -1,0 +1,32 @@
+name: ele-compare
+on:
+  workflow_dispatch:
+jobs:
+  compare:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-2025, macos-15]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: installs (repo parity 3.1.0 + suite deps)
+        run: pip install -q pytest pyyaml markdown bleach "academic-research-kernel==3.1.0"
+        shell: bash
+      - name: "WITHOUT the gate (measures the env-bound baseline; measurement leg, not a gate)"
+        run: |
+          python3 -m pytest elephant-suite/test_bot_gate.py -q --no-header -p no:cacheprovider -rf 2>&1 > /tmp/without.txt || true
+          grep '^FAILED' /tmp/without.txt | sed 's|FAILED elephant-suite/test_bot_gate.py:||' > elephant-suite/env-fails.txt || true
+          wc -l elephant-suite/env-fails.txt
+        shell: bash
+      - name: "WITH the gate (consumes the measured allowlist; fail-closed)"
+        run: |
+          set -o pipefail
+          cd elephant-suite
+          python3 determinism_gate.py --runs 3 --bound 3 --targets test_bot_gate.py --known-failures-file env-fails.txt 2>&1 | tee gate.log | tail -8
+          rc=${PIPESTATUS[0]}
+          exit $rc
+        shell: bash

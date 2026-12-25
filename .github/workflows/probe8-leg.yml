@@ -1,0 +1,72 @@
+name: probe8-leg
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  probe8-crossos:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-2025, macos-15]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: byte-safety for windows
+        run: |
+          git config core.autocrlf false
+          git config core.eol lf
+        shell: bash
+      - name: seed cargo (reference anchor + 2-file corpus + ledger)
+        run: |
+          printf 'only gate, word-gated. 7874837622 ark32 015\n' > anchor_reference.txt
+          printf 'only gate\nword-gated\n7874837622\nark32\n015\n' > seam-seed.txt
+          mkdir -p seam_dir && cp seam-seed.txt seam_dir/seed.txt
+          mkdir -p seam_fold_dir && cp corpus/fold.md seam_fold_dir/fold.md
+          printf '{"claim_id":"seed","claim_text":"seed","status":"unresolved"}\n' > ledger-live.jsonl
+        shell: bash
+      - name: "1 baseline reference (canonical state)"
+        run: python3 probe8.py --anchor anchor_reference.txt --seam seam_dir --pins pins.tsv
+        shell: bash
+      - name: "2 observer parity leg (advisory-only)"
+        run: |
+          python3 probe8.py --anchor anchor_reference.txt --seam seam_dir --pins pins.tsv > cr1-probe.out 2>/dev/null || true
+          python3 observer.py --ledger ledger-live.jsonl --probe cr1-probe.out 2>/dev/null | head -1
+        shell: bash
+      - name: "3 kit legs (current final kits, byte-identity gate)"
+        run: |
+          python3 SEAM-PIN-KIT-ULTIMATE.py 2>/dev/null | grep -E "rows sha|verdict" | head -2
+          python3 SEAM-PIN-KIT-ULTIMATE-HYBRID.py 2>/dev/null | grep -E "rows sha|verdict" | head -2
+        shell: bash
+      - name: "4 pin-bridge arms (O3: degraded/restored/sham)"
+        run: |
+          sed "s/7874837622/7874837621/" anchor_reference.txt > drift.txt
+          python3 probe8.py --anchor drift.txt --seam seam_dir --pins pins.tsv 2>/dev/null | head -1
+          python3 probe8.py --anchor anchor_reference.txt --seam seam_dir --pins pins.tsv 2>/dev/null | head -1
+          sed "s/7874837622/7874837621/;s/only gate/only grate/" anchor_reference.txt > sham.txt
+          python3 probe8.py --anchor sham.txt --seam seam_dir --pins pins.tsv 2>/dev/null | head -1
+        shell: bash
+      - name: "5 empty-pins error arm (probe error path)"
+        run: |
+          : > empty.tsv
+          python3 probe8.py --anchor anchor_reference.txt --seam seam_dir --pins empty.tsv 2>&1 | grep -E "ERROR|unreadable|empty" | head -2 || echo "EMPTY-PINS-ARM-UNSEEN"
+        shell: bash
+      - name: "6 manifest-restore arm (PIN-MANIFEST-v1 verbatim, first 8 rows)"
+        run: |
+          grep -E "^[0-9]+\\. " PIN-MANIFEST-v1.md | sed -E "s/^[0-9]+\\. //; s/ \\(.*$//; s/^([^:]+): /\\1 :: /" | head -8 > manifest-pins.tsv
+          wc -l manifest-pins.tsv
+          python3 probe8.py --anchor anchor_reference.txt --seam seam_dir --pins manifest-pins.tsv 2>&1 | grep "pins:" || true
+        shell: bash
+      - name: "7 delivered-pins arm (the exact pins.tsv we ship)"
+        run: |
+          python3 probe8.py --anchor anchor_reference.txt --seam seam_dir --pins pins.tsv 2>&1 | grep "pins:" || true
+          sha256sum pins.tsv
+        shell: bash
+      - name: "8 seam-restore arm (the fold note as the seam corpus)"
+        run: |
+          python3 probe8.py --anchor anchor_reference.txt --seam seam_fold_dir --pins pins.tsv 2>&1 | grep "pins:" || true
+        shell: bash

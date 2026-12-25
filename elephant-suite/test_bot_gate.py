@@ -1,0 +1,2087 @@
+"""Offline gate tests for the bot loop (no network, no gh, no ark)."""
+from __future__ import annotations
+
+import copy
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import backlog_watch as bw  # noqa: E402
+import batch_prep as bp  # noqa: E402
+import decisions  # noqa: E402
+
+
+def _run_main(args):
+    old = sys.argv
+    sys.argv = args
+    try:
+        return bw.main()
+    finally:
+        sys.argv = old
+
+
+def _cmts(*pairs):
+    return [{"id": cid, "user": {"login": user}, "body": body} for cid, user, body in pairs]
+
+
+def _setup_offline_main(
+    monkeypatch,
+    tmp_path: Path,
+    *,
+    gate_comments: list[dict] | None = None,
+    batch_comments: dict[int, list[dict]] | None = None,
+    batch_state: dict | None = None,
+    state_data: dict | None = None,
+):
+    """Wire backlog_watch.main() to run completely offline inside tmp_path."""
+    repo_root = tmp_path / "repo"
+    (repo_root / "bot" / "receipts").mkdir(parents=True)
+    (repo_root / "bot" / "outbox").mkdir(parents=True)
+    (repo_root / "bot" / "reports").mkdir(parents=True)
+    batch_state_path = repo_root / "bot" / "batch-state.json"
+    if batch_state is not None:
+        batch_state_path.write_text(json.dumps(batch_state, indent=2), encoding="utf-8")
+
+    state_path = tmp_path / "state.json"
+    base_state = {
+        "baseline_at": "2026-12-06",
+        "etag": '"etag-1"',
+        "issue_number": 1,
+        "items": {"54572": {
+            "number": 54572, "title": "t", "state": "open", "labels": [],
+            "updated_at": "2026-12-06T00:00:00Z", "comments": 0,
+            "last_comment_id": None, "last_comment_user": None,
+            "last_comment_at": None, "last_comment_preview": "",
+        }},
+        "watch_numbers": [54572],
+        "seen_event_ids": [],
+    }
+    if state_data is not None:
+        base_state.update(state_data)
+    state_path.write_text(json.dumps(base_state, indent=2), encoding="utf-8")
+
+    monkeypatch.setattr(bw, "ROOT", repo_root)
+    monkeypatch.setattr(bw, "REPORTS_DIR", repo_root / "bot" / "reports")
+    monkeypatch.setattr(bw, "TRACKED", [54572])
+    monkeypatch.setattr(bw, "SEARCHES", [])
+    monkeypatch.setattr(bw, "search_numbers", lambda q: [])
+    monkeypatch.setattr(bw, "conditional_events", lambda etag: (304, etag, []))
+    monkeypatch.setattr(bw, "posted_change_fingerprints", lambda n: set())
+    monkeypatch.setattr(bw, "posted_event_ids", lambda n: set())  # offline: no network reads of the watch issue
+
+    gate_cmts = gate_comments or []
+    batch_cmts = batch_comments or {}
+
+    def fake_comments_all(repo: str, number: int) -> list[dict]:
+        assert repo == bw.PRIVATE_REPO
+        if number == 1:
+            return list(gate_cmts)
+        return list(batch_cmts.get(number, []))
+
+    monkeypatch.setattr(bw, "_comments_all", fake_comments_all)
+
+    posted_private: list[tuple[int, str]] = []
+    monkeypatch.setattr(bw, "comment_issue", lambda num, body: posted_private.append((num, body)))
+
+    return {
+        "root": repo_root,
+        "state_path": state_path,
+        "batch_state_path": batch_state_path,
+        "receipts_dir": repo_root / "bot" / "receipts",
+        "posted_private": posted_private,
+    }
+
+
+def test_packet_parse_owner_only_valid_actions():
+    comments = _cmts(
+        (1, "c0wb0yp0tat0", "/packet 54572 approve\n/packet 72269 stack"),
+        (2, "someone-else", "/packet 116673 approve"),
+        (3, "c0wb0yp0tat0", "/packet nope approve\n/packet 9999 bogus\nplain text"),
+    )
+    out = bw.parse_packet_comments(comments)
+    assert out == [
+        {"number": 54572, "action": "approve", "comment_id": 1},
+        {"number": 72269, "action": "stack", "comment_id": 1},
+    ]
+
+
+def test_packet_scan_consumed_ids_filtered(monkeypatch, tmp_path):
+    st = tmp_path / "batch-state.json"
+    st.write_text(json.dumps({"batches": {"9": {"packets": [54572]}}}), encoding="utf-8")
+    monkeypatch.setattr(bw, "_comments_all", lambda repo, number: _cmts((77, "c0wb0yp0tat0", "/packet 54572 approve")))
+    assert bw.scan_packets(st, set()) == [
+        {"number": 54572, "action": "approve", "comment_id": 77, "batch_issue": 9}
+    ]
+    assert bw.scan_packets(st, {77}) == []
+
+
+
+def test_packet_crash_after_post_does_not_duplicate(monkeypatch, tmp_path):
+    """Post landed but the process died before the durable write: no second post."""
+    comments = {9: _cmts((911, "c0wb0yp0tat0", "/packet 54572 approve"))}
+    batch_state = {"batches": {"9": {"packets": [54572]}}, "processed": {}}
+    env = _setup_offline_main(monkeypatch, tmp_path,
+                              batch_comments=comments, batch_state=batch_state)
+    args = ["backlog_watch.py", "--state", str(env["state_path"]), "--out",
+            str(env["root"] / "bot" / "outbox"), "--packets", "--no-issue"]
+
+    def post_then_crash(num, body):
+        env["posted_private"].append((num, body))
+        raise RuntimeError("simulated crash after post")
+
+    monkeypatch.setattr(bw, "comment_issue", post_then_crash)
+    with pytest.raises(RuntimeError, match="simulated crash after post"):
+        _run_main(args)
+    assert len(env["posted_private"]) == 1
+    # The confirmation comment now exists upstream; the retry must observe it
+    # and promote (pending receipt -> posted) instead of re-posting.
+    comments[9].append({"id": 1000, "user": {"login": "c0wb0yp0tat0"},
+                        "body": env["posted_private"][0][1]})
+    assert _run_main(args) == 0
+    assert len(env["posted_private"]) == 1, "confirmation duplicated after crash"
+    bst = json.loads(env["batch_state_path"].read_text())
+    assert bst["processed"]["54572"]["packet_comment_ids"] == [911]
+
+
+def test_packet_older_verb_does_not_replay_over_newer(monkeypatch, tmp_path):
+    """Append-only consumed ids: a cache miss must not re-emit /approve over /hold."""
+    comments = {9: _cmts(
+        (900, "c0wb0yp0tat0", "/packet 54572 approve"),
+        (901, "c0wb0yp0tat0", "/packet 54572 hold"),
+    )}
+    batch_state = {"batches": {"9": {"packets": [54572]}},
+                   "processed": {"54572": {"packet_comment_id": 901,
+                                           "packet_comment_ids": [900, 901],
+                                           "status": "hold",
+                                           "decided_at": "2026-12-07T00:00:00Z",
+                                           "decided_by": "c0wb0yp0tat0"}}}
+    env = _setup_offline_main(monkeypatch, tmp_path,
+                              batch_comments=comments, batch_state=batch_state,
+                              state_data={"consumed_packet_ids": []})
+    args = ["backlog_watch.py", "--state", str(env["state_path"]), "--out",
+            str(env["root"] / "bot" / "outbox"), "--packets", "--no-issue"]
+    assert _run_main(args) == 0
+    assert env["posted_private"] == [], "older verb replayed over the newer decision"
+    bst = json.loads(env["batch_state_path"].read_text())
+    assert bst["processed"]["54572"]["status"] == "hold"
+    assert bst["processed"]["54572"]["packet_comment_ids"] == [900, 901]
+
+
+def test_packet_append_only_ids_recorded(monkeypatch, tmp_path):
+    comments = {9: _cmts((910, "c0wb0yp0tat0", "/packet 54572 approve"))}
+    batch_state = {"batches": {"9": {"packets": [54572]}}, "processed": {}}
+    env = _setup_offline_main(monkeypatch, tmp_path,
+                              batch_comments=comments, batch_state=batch_state)
+    args = ["backlog_watch.py", "--state", str(env["state_path"]), "--out",
+            str(env["root"] / "bot" / "outbox"), "--packets", "--no-issue"]
+    assert _run_main(args) == 0
+    assert env["posted_private"] and env["posted_private"][0][1].startswith("✅ `/packet 54572 approve`")
+    bst = json.loads(env["batch_state_path"].read_text())
+    proc = bst["processed"]["54572"]
+    assert proc["status"] == "approved"
+    assert proc["packet_comment_id"] == 910
+    assert proc["packet_comment_ids"] == [910]
+    # Reading committed ids from a fresh process image suppresses the comment.
+    assert bw.load_committed_packet_ids(env["batch_state_path"]) == {910}
+    assert bw.scan_packets(env["batch_state_path"], set()) == []
+
+
+def test_packet_scan_ignores_unrecorded_issues(monkeypatch, tmp_path):
+    st = tmp_path / "batch-state.json"
+    st.write_text(json.dumps({"batches": {}}), encoding="utf-8")
+    monkeypatch.setattr(bw, "_comments_all", lambda repo, number: _cmts((77, "c0wb0yp0tat0", "/packet 54572 approve")))
+    assert bw.scan_packets(st, set()) == []
+
+
+def test_approval_scan_consumed_filter(monkeypatch):
+    monkeypatch.setattr(
+        bw, "_comments_all",
+        lambda repo, number: _cmts(
+            (11, "c0wb0yp0tat0", "/approve 141876\nfirst body"),
+            (12, "c0wb0yp0tat0", "/approve 54572\nsome comment body"),
+        ),
+    )
+    out = bw.scan_approvals(1, {11})
+    assert [a["number"] for a in out] == [54572]
+    assert out[0]["action"] == "comment"
+
+
+def test_diff_detects_same_count_comment_churn():
+    base = {"number": 1, "state": "open", "labels": [], "comments": 2,
+            "last_comment_id": 100, "updated_at": "a", "title": "t",
+            "last_comment_user": "u", "last_comment_preview": "p"}
+    prev = {"1": dict(base)}
+    curr = {"1": {**base, "last_comment_id": 101}}  # same count, new last comment
+    changes = bw.diff(prev, curr)
+    assert any(c["type"] == "comments" for c in changes)
+
+
+def test_diff_unchanged_is_silent():
+    base = {"number": 1, "state": "open", "labels": [], "comments": 2,
+            "last_comment_id": 100, "updated_at": "a", "title": "t",
+            "last_comment_user": "u", "last_comment_preview": "p"}
+    assert bw.diff({"1": dict(base)}, {"1": copy.deepcopy(base)}) == []
+
+
+def test_batch_reuse_identical_packet_set():
+    state = {"batches": {"9": {"packets": [1, 2], "open": True}}}
+    assert bp.find_reusable_batch(state, [1, 2]) == 9
+    assert bp.find_reusable_batch(state, [1, 3]) is None
+    assert bp.find_reusable_batch({}, [1, 2]) is None
+
+
+def test_fenced_code_quotes_and_inline_backticks_never_parse_as_commands(monkeypatch):
+    # A comment quoting /approve or /packet inside fenced blocks, blockquotes,
+    # or inline backticks must never be consumed.
+    comments = _cmts(
+        (55, "c0wb0yp0tat0", "Example:\n```\n/approve 141876\n/packet 54572 approve\n```\nNothing here."),
+        (56, "c0wb0yp0tat0", "Tilde fence:\n~~~\n/approve 141876 comment\n/packet 54572 stack\n~~~\nDone."),
+        (57, "c0wb0yp0tat0", "Unclosed fence:\n```markdown\n/approve 141876\n/packet 54572 hold"),
+        (58, "c0wb0yp0tat0", "> /approve 141876\n>> /packet 54572 approve\n  > /approve 54572 comment"),
+        (
+            59,
+            "c0wb0yp0tat0",
+            "\n".join([
+                "`/approve 123`",
+                "`/packet 123 approve`",
+                "Use `/packet 123 approve` to confirm",
+                "Run `/approve 123 comment` when ready",
+                "/approve `123`",
+                "/packet 123 `approve`",
+            ]),
+        ),
+    )
+    monkeypatch.setattr(bw, "_comments_all", lambda repo, number: comments)
+    assert bw.scan_approvals(1, set()) == []
+    assert bw.parse_packet_comments(comments) == []
+
+
+def test_parser_rejects_trailing_junk_prefix_collisions_and_invalid_numbers(monkeypatch):
+    bad_comments = _cmts(
+        (60, "c0wb0yp0tat0", "\n".join([
+            "/packets 54572 approve",
+            "/packet 123 approve extra",
+            "/packet 54572 approve extra",
+            "/packet 54572 approve # comment",
+            "/packet -5 approve",
+            "/packet 0 approve",
+            "/packet +5 approve",
+            "/packet 54572",
+            "/packet 54572 bogus",
+            "/approved 54572",
+            "/approve 123 now please",
+            "/approve 54572 bogus",
+            "/approve 54572 comment trailing junk",
+            "/approve 54572 some comment body",
+            "/approve -5",
+            "/approve 0",
+            "/approve +5",
+            "/approve",
+        ])),
+    )
+    monkeypatch.setattr(bw, "_comments_all", lambda repo, number: bad_comments)
+    assert bw.scan_approvals(1, set()) == []
+    assert bw.parse_packet_comments(bad_comments) == []
+
+
+def test_extract_approval_body_preserves_fenced_code_and_quotes():
+    raw = (
+        "/approve 54572 comment\n"
+        "Here is the verified fix:\n\n"
+        "```python\n"
+        "/approve 99999\n"
+        "def guard():\n"
+        "    return True\n"
+        "```\n\n"
+        "> Quoted upstream context\n"
+    )
+    extracted = bw._extract_approval_body(raw)
+    assert extracted.startswith("Here is the verified fix:")
+    assert "```python\n/approve 99999\ndef guard():\n    return True\n```" in extracted
+    assert "> Quoted upstream context" in extracted
+    assert "/approve 54572 comment" not in extracted
+
+
+def test_canonical_decision_enum_shared_by_watch_and_prep():
+    assert bw.PACKET_ACTION_TO_STATUS is decisions.PACKET_ACTION_TO_STATUS
+    assert bw.PACKET_ACTIONS is decisions.PACKET_ACTIONS
+    assert {s.value for s in decisions.PacketStatus} == {"approved", "stack", "hold", "prepared"}
+    assert decisions.PACKET_ACTION_TO_STATUS["approve"] == decisions.PacketStatus.APPROVED == "approved"
+    assert decisions.PACKET_ACTION_TO_STATUS["stack"] == decisions.PacketStatus.STACK == "stack"
+    assert decisions.PACKET_ACTION_TO_STATUS["hold"] == decisions.PacketStatus.HOLD == "hold"
+    assert bp.is_decided("approved") is True
+    assert bp.is_decided("approve") is True  # legacy alias recognized as decided
+    assert bp.is_decided("stack") is True
+    assert bp.is_decided("hold") is True
+    assert bp.is_decided("prepared") is False
+    assert bp.is_decided(None) is False
+    assert decisions.normalize_packet_status("approve") == "approved"
+    assert decisions.normalize_packet_status(" APPROVE ") == "approved"
+    assert decisions.normalize_packet_status("approved") == "approved"
+    assert decisions.normalize_packet_status("stack") == "stack"
+    assert decisions.normalize_packet_status("hold") == "hold"
+    assert decisions.normalize_packet_status("prepared") == "prepared"
+
+
+def test_legacy_batch_state_migration_skips_approve_and_preserves_status(monkeypatch, tmp_path):
+    """batch_prep must recognize legacy status='approve' as decided and never overwrite it to 'prepared'."""
+    batch_state_path = tmp_path / "batch-state.json"
+    out_dir = tmp_path / "batches"
+    fixture = {
+        "batches": {"9": {"packets": [101, 102, 103, 104, 105], "open": True}},
+        "processed": {
+            "101": {"status": "approve", "decided_at": "2026-12-05T00:00:00Z"},
+            "102": {"status": "approved", "decided_at": "2026-12-05T00:00:00Z"},
+            "103": {"status": "stack", "decided_at": "2026-12-05T00:00:00Z"},
+            "104": {"status": "hold", "decided_at": "2026-12-05T00:00:00Z"},
+            "105": {"status": "prepared", "prepared_at": "2026-12-05T00:00:00Z"},
+        },
+    }
+    batch_state_path.write_text(json.dumps(fixture, indent=2), encoding="utf-8")
+
+    # Verify normalized status + is_decided across all canonical and legacy values.
+    loaded = json.loads(batch_state_path.read_text(encoding="utf-8"))
+    assert decisions.normalize_packet_status(loaded["processed"]["101"]["status"]) == "approved"
+    assert bp.is_decided(loaded["processed"]["101"]["status"]) is True
+    assert bp.is_decided(loaded["processed"]["102"]["status"]) is True
+    assert bp.is_decided(loaded["processed"]["103"]["status"]) is True
+    assert bp.is_decided(loaded["processed"]["104"]["status"]) is True
+    assert bp.is_decided(loaded["processed"]["105"]["status"]) is False
+
+    fetched: list[int] = []
+
+    def fake_fetch_issue(num: int) -> dict:
+        fetched.append(num)
+        return {
+            "number": num,
+            "kind": "issue",
+            "priority": "P2",
+            "needs_decision": False,
+            "is_feature": False,
+            "title": f"Issue {num}",
+            "state": "open",
+            "labels": ["tool/memory"],
+            "created_at": "2026-12-06T00:00:00Z",
+            "updated_at": "2026-12-06T00:00:00Z",
+            "author": "alice",
+            "body": "## Steps to reproduce\n1. run",
+            "comment_count": 0,
+            "last_comment": "",
+            "last_comment_user": "",
+            "html_url": f"https://github.com/NousResearch/hermes-agent/issues/{num}",
+        }
+
+    monkeypatch.setattr(bp, "STATE_PATH", batch_state_path)
+    monkeypatch.setattr(bp, "BATCHES_DIR", out_dir)
+    monkeypatch.setattr(bp, "fetch_issue", fake_fetch_issue)
+    monkeypatch.setattr(
+        bp.subprocess,
+        "run",
+        lambda *a, **kw: subprocess.CompletedProcess(a[0], 0, stdout="", stderr=""),
+    )
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        ["batch_prep.py", "--numbers", "101", "102", "103", "104", "105", "--out", str(out_dir), "--no-issue"],
+    )
+    rc = bp.main()
+    assert rc == 0
+    # Only the undecided 'prepared' item (#105) was re-fetched; legacy 'approve' (#101) was skipped.
+    assert fetched == [105]
+    after = json.loads(batch_state_path.read_text(encoding="utf-8"))
+    assert after["processed"]["101"]["status"] == "approve"
+    assert after["processed"]["102"]["status"] == "approved"
+    assert after["processed"]["103"]["status"] == "stack"
+    assert after["processed"]["104"]["status"] == "hold"
+    assert after["processed"]["105"]["status"] == "prepared"
+
+
+def test_packet_decision_writes_canonical_status(monkeypatch, tmp_path):
+    env = _setup_offline_main(
+        monkeypatch,
+        tmp_path,
+        batch_comments={9: _cmts((99, "c0wb0yp0tat0", "/packet 54572 approve"))},
+        batch_state={"batches": {"9": {"packets": [54572]}}, "processed": {}},
+    )
+    monkeypatch.setenv("LEG_B", "0")
+    rc = bw.main(["--state", str(env["state_path"]), "--out", str(env["root"] / "bot" / "outbox"), "--approve", "--no-issue"])
+    assert rc == 0
+    bst = json.loads(env["batch_state_path"].read_text(encoding="utf-8"))
+    assert bst["processed"]["54572"]["status"] == "approved"
+    assert bst["processed"]["54572"]["packet_comment_id"] == 99
+    assert bst["processed"]["54572"]["packet_comment_ids"] == [99]
+    assert env["posted_private"] == [
+        (9, "✅ `/packet 54572 approve` — recorded (status: **approved**).")
+    ]
+
+
+def test_leg_b_enabled_env_matrix(monkeypatch):
+    monkeypatch.delenv("LEG_B", raising=False)
+    monkeypatch.delenv("GITHUB_ACTIONS", raising=False)
+    assert bw._leg_b_enabled()[0] is True
+
+    for val in ("0", "false", "FALSE", "no", "off"):
+        monkeypatch.setenv("LEG_B", val)
+        ok, reason = bw._leg_b_enabled()
+        assert ok is False
+        assert "LEG_B=" in reason
+
+    monkeypatch.delenv("LEG_B", raising=False)
+    monkeypatch.setenv("GITHUB_ACTIONS", "true")
+    ok, reason = bw._leg_b_enabled()
+    assert ok is False
+    assert "GITHUB_TOKEN" in reason
+
+    monkeypatch.setenv("LEG_B", "1")
+    assert bw._leg_b_enabled()[0] is True
+
+
+def test_post_upstream_comment_classifies_credential_errors(monkeypatch):
+    for stderr in (
+        "gh: Resource not accessible by integration (HTTP 403)",
+        "gh: Resource not accessible by personal access token (HTTP 403)",
+        "gh: Must have push access to repository (HTTP 403)",
+        "gh: Not Found (HTTP 404)",
+        "HTTP 403 Forbidden",
+    ):
+        monkeypatch.setattr(
+            subprocess,
+            "run",
+            lambda *a, _err=stderr, **kw: subprocess.CompletedProcess(a[0], 1, stdout="", stderr=_err),
+        )
+        with pytest.raises(bw.UpstreamCredentialError):
+            bw.post_upstream_comment(54572, "hello")
+
+    monkeypatch.setattr(
+        subprocess,
+        "run",
+        lambda *a, **kw: subprocess.CompletedProcess(a[0], 1, stdout="", stderr="HTTP 502 Bad Gateway"),
+    )
+    with pytest.raises(RuntimeError) as exc_info:
+        bw.post_upstream_comment(54572, "hello")
+    assert not isinstance(exc_info.value, bw.UpstreamCredentialError)
+
+
+@pytest.mark.parametrize(
+    "env_vars",
+    [
+        {"LEG_B": "0", "GITHUB_ACTIONS": ""},
+        {"LEG_B": "", "GITHUB_ACTIONS": "true"},
+    ],
+)
+def test_main_approve_skips_leg_b_under_repo_only_env_and_runs_packet_and_saves_state(
+    monkeypatch, tmp_path, env_vars
+):
+    for k, v in env_vars.items():
+        if v:
+            monkeypatch.setenv(k, v)
+        else:
+            monkeypatch.delenv(k, raising=False)
+
+    env = _setup_offline_main(
+        monkeypatch,
+        tmp_path,
+        gate_comments=_cmts((201, "c0wb0yp0tat0", "/approve 54572\nUpstream note")),
+        batch_comments={9: _cmts((301, "c0wb0yp0tat0", "/packet 54572 stack"))},
+        batch_state={"batches": {"9": {"packets": [54572]}}, "processed": {}},
+    )
+
+    def boom(*a, **kw):
+        raise AssertionError("post_upstream_comment must not be called when Leg B is disabled")
+
+    monkeypatch.setattr(bw, "post_upstream_comment", boom)
+    rc = bw.main(["--state", str(env["state_path"]), "--out", str(env["root"] / "bot" / "outbox"), "--approve", "--no-issue"])
+    assert rc == 0
+
+    # /approve stays pending (no write-ahead receipt, not marked consumed).
+    assert list(env["receipts_dir"].glob("upstream-write-*.json")) == []
+    saved = json.loads(env["state_path"].read_text(encoding="utf-8"))
+    assert 201 not in saved.get("consumed_approval_ids", [])
+    # /packet leg still ran and saved state.
+    assert 301 in saved.get("consumed_packet_ids", [])
+    bst = json.loads(env["batch_state_path"].read_text(encoding="utf-8"))
+    assert bst["processed"]["54572"]["status"] == "stack"
+    assert env["posted_private"] == [(9, "✅ `/packet 54572 stack` — recorded (status: **stack**).")]
+
+
+def test_main_approve_403_credential_error_cleans_wal_runs_packet_and_saves_state(
+    monkeypatch, tmp_path, capsys
+):
+    monkeypatch.setenv("LEG_B", "1")
+    monkeypatch.delenv("GITHUB_ACTIONS", raising=False)
+    env = _setup_offline_main(
+        monkeypatch,
+        tmp_path,
+        gate_comments=_cmts(
+            (201, "c0wb0yp0tat0", "/approve 141876\nFirst note"),
+            (202, "c0wb0yp0tat0", "/approve 72269\nSecond note"),
+        ),
+        batch_comments={9: _cmts((302, "c0wb0yp0tat0", "/packet 54572 hold"))},
+        batch_state={"batches": {"9": {"packets": [54572]}}, "processed": {}},
+    )
+
+    seen_wal_before_403: list[dict] = []
+
+    def fail_403(number: int, body: str) -> dict:
+        wal = env["receipts_dir"] / f"upstream-write-{number}-approval-201.json"
+        assert wal.exists(), "write-ahead receipt must exist before upstream POST"
+        seen_wal_before_403.append(json.loads(wal.read_text(encoding="utf-8")))
+        raise bw.UpstreamCredentialError("HTTP 403 Resource not accessible by integration")
+
+    monkeypatch.setattr(bw, "post_upstream_comment", fail_403)
+    rc = bw.main(["--state", str(env["state_path"]), "--out", str(env["root"] / "bot" / "outbox"), "--approve", "--no-issue"])
+    assert rc == 0
+
+    out = capsys.readouterr().out
+    assert "[approve #141876] upstream write not permitted" in out
+
+    # Write-ahead existed before POST, was cleaned up on 403, and second /approve was not attempted.
+    assert len(seen_wal_before_403) == 1
+    assert seen_wal_before_403[0]["status"] == "pending"
+    assert list(env["receipts_dir"].glob("upstream-write-*.json")) == []
+
+    saved = json.loads(env["state_path"].read_text(encoding="utf-8"))
+    assert saved.get("consumed_approval_ids") == []
+    assert saved.get("last_digest")
+    # /packet leg and save_state still succeeded.
+    assert saved.get("consumed_packet_ids") == [302]
+    bst = json.loads(env["batch_state_path"].read_text(encoding="utf-8"))
+    assert bst["processed"]["54572"]["status"] == "hold"
+    assert env["posted_private"] == [(9, "✅ `/packet 54572 hold` — recorded (status: **hold**).")]
+
+
+def test_write_ahead_written_before_post_and_updated_on_success(monkeypatch, tmp_path):
+    monkeypatch.setenv("LEG_B", "1")
+    monkeypatch.delenv("GITHUB_ACTIONS", raising=False)
+    env = _setup_offline_main(
+        monkeypatch,
+        tmp_path,
+        gate_comments=_cmts((401, "c0wb0yp0tat0", "/approve 54572 comment\nVerified fix:\n```py\npass\n```")),
+    )
+
+    wal_path = env["receipts_dir"] / "upstream-write-54572-approval-401.json"
+    observed_during_post: dict = {}
+
+    def fake_post(number: int, body: str) -> dict:
+        assert number == 54572
+        assert "```py\npass\n```" in body
+        assert wal_path.exists()
+        observed_during_post["wal"] = json.loads(wal_path.read_text(encoding="utf-8"))
+        return {
+            "id": 999888,
+            "url": "https://github.com/NousResearch/hermes-agent/issues/54572#issuecomment-999888",
+            "created_at": "2026-12-07T05:00:00Z",
+        }
+
+    monkeypatch.setattr(bw, "post_upstream_comment", fake_post)
+    rc = bw.main(["--state", str(env["state_path"]), "--out", str(env["root"] / "bot" / "outbox"), "--approve", "--no-issue"])
+    assert rc == 0
+    assert observed_during_post["wal"]["status"] == "pending"
+    assert observed_during_post["wal"]["approval_comment_id"] == 401
+
+    final = json.loads(wal_path.read_text(encoding="utf-8"))
+    assert final["status"] == "posted"
+    assert final["comment_id"] == 999888
+    assert final["approval_comment_id"] == 401
+    saved = json.loads(env["state_path"].read_text(encoding="utf-8"))
+    assert 401 in saved["consumed_approval_ids"]
+
+
+def test_write_ahead_preserved_on_ambiguous_failure_blocks_blind_replay(monkeypatch, tmp_path):
+    monkeypatch.setenv("LEG_B", "1")
+    monkeypatch.delenv("GITHUB_ACTIONS", raising=False)
+    env = _setup_offline_main(
+        monkeypatch,
+        tmp_path,
+        gate_comments=_cmts((501, "c0wb0yp0tat0", "/approve 54572\nAmbiguous timeout body")),
+    )
+
+    calls = {"count": 0}
+
+    def fail_ambiguous(number: int, body: str) -> dict:
+        calls["count"] += 1
+        raise RuntimeError("HTTP 502 Bad Gateway")
+
+    monkeypatch.setattr(bw, "post_upstream_comment", fail_ambiguous)
+    with pytest.raises(RuntimeError, match="502"):
+        bw.main(["--state", str(env["state_path"]), "--out", str(env["root"] / "bot" / "outbox"), "--approve", "--no-issue"])
+    assert calls["count"] == 1
+
+    # Write-ahead pending receipt stays on disk.
+    wal_path = env["receipts_dir"] / "upstream-write-54572-approval-501.json"
+    assert wal_path.exists()
+    assert json.loads(wal_path.read_text(encoding="utf-8"))["status"] == "pending"
+
+    # Simulate evicted state.json on next run: must refuse to double-post!
+    state = json.loads(env["state_path"].read_text(encoding="utf-8"))
+    state["consumed_approval_ids"] = []
+    env["state_path"].write_text(json.dumps(state), encoding="utf-8")
+
+    rc = bw.main(["--state", str(env["state_path"]), "--out", str(env["root"] / "bot" / "outbox"), "--approve", "--no-issue"])
+    assert rc == 0
+    assert calls["count"] == 1
+
+
+def test_durable_idempotency_on_evicted_state_for_approvals_and_packets(monkeypatch, tmp_path, capsys):
+    monkeypatch.setenv("LEG_B", "1")
+    monkeypatch.delenv("GITHUB_ACTIONS", raising=False)
+    env = _setup_offline_main(
+        monkeypatch,
+        tmp_path,
+        gate_comments=_cmts(
+            (601, "c0wb0yp0tat0", "/approve 54572\nAlready posted"),
+            (602, "c0wb0yp0tat0", "/approve 72269\nAlready pending"),
+        ),
+        batch_comments={
+            9: _cmts(
+                (701, "c0wb0yp0tat0", "/packet 54572 approve"),
+                (702, "c0wb0yp0tat0", "/packet 54572 stack"),
+            )
+        },
+        batch_state={
+            "batches": {"9": {"packets": [54572]}},
+            "processed": {
+                "54572": {
+                    "status": "stack",
+                    "packet_comment_id": 702,
+                    "packet_comment_ids": [701, 702],
+                }
+            },
+        },
+        state_data={"consumed_approval_ids": [], "consumed_packet_ids": []},
+    )
+    # Pre-existing committed receipts: one posted, one pending, one malformed (must warn & continue).
+    (env["receipts_dir"] / "upstream-write-54572-1234.json").write_text(
+        json.dumps({"status": "posted", "approval_comment_id": 601}), encoding="utf-8"
+    )
+    (env["receipts_dir"] / "upstream-write-72269-approval-602.json").write_text(
+        json.dumps({"status": "pending", "approval_comment_id": 602}), encoding="utf-8"
+    )
+    (env["receipts_dir"] / "upstream-write-corrupt.json").write_text("{not-json", encoding="utf-8")
+
+    monkeypatch.setattr(
+        bw, "post_upstream_comment", lambda *a, **kw: (_ for _ in ()).throw(AssertionError("replayed upstream write!"))
+    )
+    rc = bw.main(["--state", str(env["state_path"]), "--out", str(env["root"] / "bot" / "outbox"), "--approve", "--no-issue"])
+    assert rc == 0
+    assert env["posted_private"] == []
+    err = capsys.readouterr().err
+    assert "upstream-write-corrupt.json" in err
+
+
+def test_packet_override_preserves_history_and_multi_command_comment(monkeypatch, tmp_path):
+    monkeypatch.setenv("LEG_B", "0")
+    env = _setup_offline_main(
+        monkeypatch,
+        tmp_path,
+        batch_comments={
+            9: _cmts(
+                (801, "c0wb0yp0tat0", "/packet 54572 hold\n/packet 72269 stack"),
+                (802, "c0wb0yp0tat0", "/packet 54572 approve"),
+            )
+        },
+        batch_state={"batches": {"9": {"packets": [54572, 72269]}}, "processed": {}},
+    )
+    rc = bw.main(["--state", str(env["state_path"]), "--out", str(env["root"] / "bot" / "outbox"), "--approve", "--no-issue"])
+    assert rc == 0
+    bst = json.loads(env["batch_state_path"].read_text(encoding="utf-8"))
+    assert bst["processed"]["54572"]["status"] == "approved"
+    assert bst["processed"]["54572"]["packet_comment_id"] == 802
+    assert bst["processed"]["54572"]["packet_comment_ids"] == [801, 802]
+    assert bst["processed"]["72269"]["status"] == "stack"
+    assert bst["processed"]["72269"]["packet_comment_ids"] == [801]
+    assert bw.load_committed_packet_ids(env["batch_state_path"]) == {801, 802}
+
+
+def test_packets_flag_runs_only_repo_local_gate_with_zero_upstream_path(monkeypatch, tmp_path):
+    """--packets processes /packet decisions without ever scanning /approve or posting upstream."""
+    monkeypatch.setenv("LEG_B", "1")
+    monkeypatch.delenv("GITHUB_ACTIONS", raising=False)
+    env = _setup_offline_main(
+        monkeypatch,
+        tmp_path,
+        gate_comments=_cmts((901, "c0wb0yp0tat0", "/approve 141876\nMust not be touched by --packets")),
+        batch_comments={9: _cmts((902, "c0wb0yp0tat0", "/packet 54572 approve"))},
+        batch_state={"batches": {"9": {"packets": [54572]}}, "processed": {}},
+    )
+
+    monkeypatch.setattr(
+        bw, "scan_approvals", lambda *a, **kw: (_ for _ in ()).throw(AssertionError("scan_approvals called under --packets"))
+    )
+    monkeypatch.setattr(
+        bw, "post_upstream_comment", lambda *a, **kw: (_ for _ in ()).throw(AssertionError("upstream write under --packets"))
+    )
+
+    rc = bw.main(["--state", str(env["state_path"]), "--out", str(env["root"] / "bot" / "outbox"), "--packets", "--no-issue"])
+    assert rc == 0
+    bst = json.loads(env["batch_state_path"].read_text(encoding="utf-8"))
+    assert bst["processed"]["54572"]["status"] == "approved"
+    assert bst["processed"]["54572"]["packet_comment_ids"] == [902]
+    assert env["posted_private"] == [(9, "✅ `/packet 54572 approve` — recorded (status: **approved**).")]
+
+
+def test_deleted_state_json_packets_replay_emits_zero_duplicate_comments(monkeypatch, tmp_path):
+    """Deleting state.json from disk and re-running --packets twice must never duplicate confirmations."""
+    env = _setup_offline_main(
+        monkeypatch,
+        tmp_path,
+        batch_comments={9: _cmts((910, "c0wb0yp0tat0", "/packet 54572 approve"))},
+        batch_state={"batches": {"9": {"packets": [54572]}}, "processed": {}},
+    )
+    monkeypatch.setattr(
+        bw,
+        "snapshot",
+        lambda nums: {
+            str(n): {
+                "number": n, "title": "t", "state": "open", "labels": [],
+                "updated_at": "2026-12-06T00:00:00Z", "comments": 0,
+                "last_comment_id": None, "last_comment_user": None,
+                "last_comment_at": None, "last_comment_preview": "",
+            }
+            for n in nums
+        },
+    )
+
+    # First run records the decision and posts one confirmation comment.
+    rc1 = bw.main(["--state", str(env["state_path"]), "--out", str(env["root"] / "bot" / "outbox"), "--packets", "--no-issue"])
+    assert rc1 == 0
+    assert len(env["posted_private"]) == 1
+
+    # Explicitly delete state.json from disk and run --packets twice against batch-state.json.
+    env["state_path"].unlink()
+    assert not env["state_path"].exists()
+    rc2 = bw.main(["--state", str(env["state_path"]), "--out", str(env["root"] / "bot" / "outbox"), "--packets", "--no-issue"])
+    assert rc2 == 0
+
+    env["state_path"].unlink()
+    assert not env["state_path"].exists()
+    rc3 = bw.main(["--state", str(env["state_path"]), "--out", str(env["root"] / "bot" / "outbox"), "--packets", "--no-issue"])
+    assert rc3 == 0
+
+    # Zero duplicate confirmation comments across both post-deletion runs.
+    assert len(env["posted_private"]) == 1
+
+
+def test_verify_only_and_receipts_file_round_trip(monkeypatch, tmp_path):
+    """--verify-only writes receipts JSON; watch job loads --receipts-file without running verify()."""
+    receipts_file = tmp_path / "verify-receipts.json"
+    expected_receipts = {
+        "read-restore": {"exit": 0, "signal": "RECEIPT_SHA256 3ff6aee4"},
+        "wasi-case-table": {"exit": 0, "signal": "RESULT 7/7"},
+        "proto": {"exit": 0, "signal": "25 passed"},
+    }
+    monkeypatch.setattr(bw, "verify", lambda: expected_receipts)
+    monkeypatch.setattr(
+        bw, "conditional_events", lambda *a, **kw: (_ for _ in ()).throw(AssertionError("events API must not run in --verify-only"))
+    )
+
+    rc_verify = bw.main(["--verify-only", "--receipts-file", str(receipts_file)])
+    assert rc_verify == 0
+    assert receipts_file.exists()
+    assert json.loads(receipts_file.read_text(encoding="utf-8")) == expected_receipts
+
+    # Watch run: forbid verify(), trigger a change via baseline, and load precomputed --receipts-file.
+    env = _setup_offline_main(monkeypatch, tmp_path)
+    monkeypatch.setattr(
+        bw, "verify", lambda: (_ for _ in ()).throw(AssertionError("verify() must not run when --receipts-file is used"))
+    )
+    monkeypatch.setattr(
+        bw,
+        "snapshot",
+        lambda nums: {
+            str(n): {
+                "number": n, "title": "t", "state": "open", "labels": [],
+                "updated_at": "2026-12-06T00:00:00Z", "comments": 0,
+                "last_comment_id": None, "last_comment_user": None,
+                "last_comment_at": None, "last_comment_preview": "",
+            }
+            for n in nums
+        },
+    )
+
+    rc_watch = bw.main([
+        "--state", str(env["state_path"]),
+        "--out", str(env["root"] / "bot" / "outbox"),
+        "--baseline",
+        "--receipts-file", str(receipts_file),
+        "--packets",
+        "--no-issue",
+    ])
+    assert rc_watch == 0
+    digest = json.loads((env["root"] / "bot" / "outbox" / "latest.json").read_text(encoding="utf-8"))
+    assert digest["receipts"] == expected_receipts
+
+
+def test_backlog_watch_workflow_hardening():
+    wf_path = Path(__file__).resolve().parents[1] / ".github" / "workflows" / "backlog-watch.yml"
+    text = wf_path.read_text(encoding="utf-8")
+
+    # 1. No curl | bash installer from master anywhere in workflows.
+    assert "| bash" not in text
+    assert not re.search(r"curl.*\|.*bash", text)
+    assert "raw.githubusercontent.com/WasmEdge/WasmEdge/master" not in text
+
+    # 2. Zero mentions of --approve in backlog-watch.yml (cron never runs Leg B).
+    assert "--approve" not in text
+
+    # 3. Top-level permissions: {} and two split jobs (verify + watch).
+    assert re.search(r"^permissions:\s*\{\s*\}\s*$", text, re.M)
+    verify_idx = text.index("\n  verify:")
+    watch_idx = text.index("\n  watch:")
+    verify_block = text[verify_idx:watch_idx]
+    watch_block = text[watch_idx:]
+
+    # 4. Read-only verify job: contents: read, pinned WasmEdge + sha256sum -c, inline pytest, --verify-only, upload-artifact.
+    assert re.search(r"contents:\s*read", verify_block)
+    assert "write" not in verify_block
+    assert "https://github.com/WasmEdge/WasmEdge/releases/download/" in verify_block
+    assert re.search(r'WASMEDGE_SHA256:\s*"[0-9a-f]{64}"', verify_block)
+    assert "sha256sum -c" in verify_block
+    assert "pytest proto conversions/54572-fuzzy-guard bot" in verify_block
+    assert "--verify-only --receipts-file /tmp/verify-receipts.json" in verify_block
+    assert "actions/upload-artifact@v4" in verify_block
+
+    # 5. Write-privileged watch job: needs verify, contents/issues write, NO WasmEdge, download-artifact, --packets, ops-state ledger commit (main stays clean), strict rebase-retry, no checkout -B.
+    assert re.search(r"needs:\s*verify", watch_block)
+    assert re.search(r"contents:\s*write", watch_block)
+    assert re.search(r"issues:\s*write", watch_block)
+    assert "wasmedge" not in watch_block.lower()
+    assert "actions/download-artifact@v4" in watch_block
+    assert "--receipts-file /tmp/verify-receipts.json --record --packets" in watch_block
+    assert "checkout -B" not in watch_block
+    assert "_ops_state" in watch_block
+    assert "pull --rebase" in watch_block and "--autostash" in watch_block
+    assert re.search(r"for attempt in 1 2 3\b", watch_block)
+    assert "HEAD:ops-state" in watch_block
+
+    # 6. Full YAML parse verification when PyYAML is available.
+    try:
+        import yaml  # type: ignore[import-not-found]
+    except ImportError:
+        yaml = None
+    if yaml is not None:
+        doc = yaml.safe_load(text)
+        assert doc["permissions"] == {}
+        assert list(doc["jobs"].keys()) == ["verify", "watch"]
+        assert doc["jobs"]["verify"]["permissions"] == {"contents": "read"}
+        assert doc["jobs"]["watch"]["needs"] == "verify"
+        assert doc["jobs"]["watch"]["permissions"] == {"contents": "write", "issues": "write"}
+
+
+def test_packet_failed_confirmation_is_retried(monkeypatch, tmp_path):
+    """A confirmation that never posted MUST be retried (write-after-confirm, F4)."""
+    comments = {9: _cmts((910, "c0wb0yp0tat0", "/packet 54572 approve"))}
+    batch_state = {"batches": {"9": {"packets": [54572]}}, "processed": {}}
+    env = _setup_offline_main(monkeypatch, tmp_path,
+                              batch_comments=comments, batch_state=batch_state)
+    args = ["backlog_watch.py", "--state", str(env["state_path"]), "--out",
+            str(env["root"] / "bot" / "outbox"), "--packets", "--no-issue"]
+
+    def fail_post(num, body):
+        raise RuntimeError("simulated 403")
+
+    monkeypatch.setattr(bw, "comment_issue", fail_post)
+    with pytest.raises(RuntimeError, match="simulated 403"):
+        _run_main(args)
+    # Write-after-confirm: the durable id must NOT exist before the post lands.
+    bst = json.loads(env["batch_state_path"].read_text())
+    assert "packet_comment_id" not in bst.get("processed", {}).get("54572", {})
+    # The pending receipt forces a retry, not a suppression.
+    posts = []
+    monkeypatch.setattr(bw, "comment_issue", lambda n, b: posts.append((n, b)))
+    assert _run_main(args) == 0
+    assert posts, "failed confirmation was suppressed on retry"
+    bst = json.loads(env["batch_state_path"].read_text())
+    assert bst["processed"]["54572"]["packet_comment_id"] == 910
+    assert bst["processed"]["54572"]["packet_comment_ids"] == [910]
+
+
+def _load_render_site():
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("render_site", Path(__file__).resolve().parent.parent / "render_site.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_render_site_renders_ledger_whose_root_is_named_ops_state(tmp_path, monkeypatch):
+    # CI renders `--ledger _ops_state`; judging absolute path parts skipped every document (live Pages 404).
+    rs = _load_render_site()
+    ledger = tmp_path / "_ops_state"
+    (ledger / "bot" / "receipts").mkdir(parents=True)
+    (ledger / "note.md").write_text("# Note\n\nkept [rel](other.md)", encoding="utf-8")
+    (ledger / "other.md").write_text("# Other\n", encoding="utf-8")  # the link target must exist, or it is (correctly) neutralized
+    (ledger / "bot" / "receipts" / "r.json").write_text("{}", encoding="utf-8")
+    (ledger / "bot" / "state.json").write_text("{}", encoding="utf-8")
+    (ledger / "_ops_state").mkdir()
+    (ledger / "_ops_state" / "nested.txt").write_text("self-nesting stays skipped", encoding="utf-8")
+    (ledger / "index.html").write_text("<h1>hub</h1>", encoding="utf-8")
+    out = tmp_path / "_site"
+    monkeypatch.setattr(sys, "argv", ["render_site.py", "--ledger", str(ledger), "--out", str(out)])
+    assert rs.main() == 0
+    assert 'href="other.html"' in (out / "note.html").read_text(encoding="utf-8")
+    assert (out / "bot" / "receipts" / "r.json.html").is_file()
+    assert (out / "bot" / "receipts" / "index.html").is_file()
+    assert not (out / "bot" / "state.json.html").exists()
+    assert not (out / "_ops_state").exists()
+
+
+def test_render_site_fails_when_nothing_renders(tmp_path, monkeypatch, capsys):
+    # A 0-document render used to exit 0, so an empty artifact deployed and the live URL served 404.
+    rs = _load_render_site()
+    ledger = tmp_path / "ledger"
+    (ledger / "_ops_state").mkdir(parents=True)  # only skipped content: nothing to publish
+    (ledger / "_ops_state" / "x.md").write_text("# skipped\n", encoding="utf-8")
+    out = tmp_path / "_site"
+    monkeypatch.setattr(sys, "argv", ["render_site.py", "--ledger", str(ledger), "--out", str(out)])
+    assert rs.main() == 3
+    assert "rendered 0 documents" in capsys.readouterr().out
+
+
+def test_render_site_fails_without_root_hub_or_sources(tmp_path, monkeypatch):
+    # The URL root is the hub: documents without it still 404 at "/", and bare directory indexes are not content.
+    rs = _load_render_site()
+    out = tmp_path / "_site"
+    no_hub = tmp_path / "nohub"
+    no_hub.mkdir()
+    (no_hub / "note.md").write_text("# Note\n", encoding="utf-8")
+    monkeypatch.setattr(sys, "argv", ["render_site.py", "--ledger", str(no_hub), "--out", str(out)])
+    assert rs.main() == 3
+    # A stale hub left in the output dir must not satisfy the gate.
+    (out).mkdir(exist_ok=True)
+    (out / "index.html").write_text("<h1>stale</h1>", encoding="utf-8")
+    monkeypatch.setattr(sys, "argv", ["render_site.py", "--ledger", str(no_hub), "--out", str(out)])
+    assert rs.main() == 3
+    # A generated root index in the output must not stand in for the hand-written hub.
+    only_dirs = tmp_path / "onlydirs"
+    (only_dirs / "empty").mkdir(parents=True)
+
+    def fake_indexes(ledger, out_dir):
+        (out_dir / "index.html").write_text("<h1>generated</h1>", encoding="utf-8")
+        return 1
+
+    monkeypatch.setattr(rs, "render_dir_indexes", fake_indexes)
+    monkeypatch.setattr(sys, "argv", ["render_site.py", "--ledger", str(only_dirs), "--out", str(out)])
+    assert rs.main() == 3
+
+
+def test_render_site_accepts_ledger_with_only_a_hand_written_hub(tmp_path, monkeypatch):
+    rs = _load_render_site()
+    ledger = tmp_path / "hubonly"
+    ledger.mkdir()
+    (ledger / "index.html").write_text("<h1>hub</h1>", encoding="utf-8")
+    monkeypatch.setattr(sys, "argv", ["render_site.py", "--ledger", str(ledger), "--out", str(tmp_path / "_site")])
+    assert rs.main() == 0
+    assert (tmp_path / "_site" / "index.html").read_text(encoding="utf-8") == "<h1>hub</h1>"
+
+
+def test_authored_index_pages_are_never_overwritten_or_substituted(tmp_path, monkeypatch):
+    # index.md renders to index.html: it must neither replace the hand-written hub, stand in for a missing hub,
+    # nor be overwritten by the generated directory listing.
+    rs = _load_render_site()
+    both = tmp_path / "both"
+    (both / "reports").mkdir(parents=True)
+    (both / "index.html").write_text("<h1>HAND HUB</h1>", encoding="utf-8")
+    (both / "index.md").write_text("# md index\n", encoding="utf-8")
+    (both / "reports" / "index.md").write_text("# authored landing\n", encoding="utf-8")
+    (both / "reports" / "a.md").write_text("# a\n", encoding="utf-8")
+    out = tmp_path / "_site"
+    monkeypatch.setattr(sys, "argv", ["render_site.py", "--ledger", str(both), "--out", str(out)])
+    assert rs.main() == 0
+    assert (out / "index.html").read_text(encoding="utf-8") == "<h1>HAND HUB</h1>"
+    assert "authored landing" in (out / "reports" / "index.html").read_text(encoding="utf-8")
+    md_only = tmp_path / "mdonly"
+    md_only.mkdir()
+    (md_only / "index.md").write_text("# not a hub\n", encoding="utf-8")
+    monkeypatch.setattr(sys, "argv", ["render_site.py", "--ledger", str(md_only), "--out", str(out)])
+    assert rs.main() == 3
+
+
+def test_site_workflow_stops_before_tip_when_render_fails(tmp_path):
+    # The tip is written only after the renderer succeeds, and nothing may override the default errexit shell.
+    import yaml
+
+    wf = yaml.safe_load((Path(__file__).resolve().parent.parent / ".github/workflows/site.yml").read_text(encoding="utf-8"))
+    assert "shell" not in (wf.get("defaults") or {}).get("run", {})
+    for job in wf["jobs"].values():
+        assert "shell" not in (job.get("defaults") or {}).get("run", {})
+    for job in (wf["jobs"]["build"],):
+        steps = job["steps"]
+        idx = [i for i, st in enumerate(steps) if "render_site.py --ledger _ops_state" in st.get("run", "")]
+        assert len(idx) == 1
+        step = steps[idx[0]]
+        assert "shell" not in step  # the default `bash -e` shell is what makes a failing renderer fail the step
+        run = step["run"]
+        assert run.index("render_site.py") < run.index("_site/tip.txt")
+        assert "set +e" not in run and "|| true" not in run
+        assert "continue-on-error" not in step
+        # Behavioural: run the step's script under the default shell with a failing renderer; no tip may appear.
+        work = tmp_path / "wd"
+        stubs = tmp_path / "bin"
+        (work / "_site").mkdir(parents=True)
+        stubs.mkdir()
+        bash = shutil.which("bash")
+        if bash is None or sys.platform == "win32":
+            pytest.skip("needs a POSIX bash")
+        for name, body in (("python3", f'case "$*" in *render_site.py*) echo ran > "{work}/renderer-ran"; exit 3;; esac; exit 0'), ("pip", "exit 0")):
+            (stubs / name).write_text("#!/bin/sh\n" + body + "\n", encoding="utf-8")
+            (stubs / name).chmod(0o755)
+        script = re.sub(r"\$\{\{[^}]*\}\}", "key", run)
+        done = subprocess.run([bash, "-e", "-c", script], cwd=work, env={**os.environ, "PATH": f"{stubs}{os.pathsep}{os.environ['PATH']}"}, capture_output=True, text=True)
+        assert (work / "renderer-ran").is_file()  # the failure came from the renderer, not an earlier command
+        assert done.returncode == 3
+        assert not (work / "_site" / "tip.txt").exists()
+
+
+def test_render_site_neutralizes_upstream_controlled_fields(tmp_path):
+    # Titles, labels and states come from upstream; the digest only escapes some of them, and markdown link
+    # syntax survives escaping. Once the 404 is fixed these pages are public, so the renderer must allowlist.
+    rs = _load_render_site()
+    digest = {"generated_at": "2026-12-10T00:00:00Z", "item_count": 1, "changes": [
+        {"number": 1, "type": "new", "title": "<img src=x onerror=alert(1)> [x](javascript:alert(3))"},
+        {"number": 2, "type": "labels", "from": ["a"], "to": ["<img src=x onerror=alert(4)>"]},
+        {"number": 3, "type": "state", "from": "open", "to": "<script>alert(5)</script>"},
+    ]}
+    src = tmp_path / "ledger"
+    src.mkdir()
+    (src / "digest.md").write_text(bw.render_markdown(digest), encoding="utf-8")
+    out = tmp_path / "site"
+    rs.render_markdown(src / "digest.md", Path("digest.md"), out)
+    page = (out / "digest.html").read_text(encoding="utf-8").lower()
+    for needle in ("<script", "javascript:", "<img src=x"):
+        assert needle not in page, needle
+    assert not re.search(r"<[^>]*onerror", page)  # escaped inert text is fine; a live attribute is not
+    assert 'href="https://github.com/' in page  # links survive the sanitizer
+    assert "<img" not in rs.safe_fragment("<p><img src='https://tracker.example/q.png'></p>")
+
+
+def test_digest_dedupe_sha_ignores_timestamp_but_not_content():
+    # The old key hashed generated_at, so an unchanged backlog re-posted every 30 minutes (Issue #1 overlap ~1.0).
+    base = {"generated_at": "2026-12-10T00:00:00Z", "item_count": 3, "changes": [{"number": 1, "type": "state"}], "receipts": {}}
+    later = {**base, "generated_at": "2026-12-10T00:30:00Z", "sha256": "volatile"}
+    assert bw.digest_dedupe_sha(base) == bw.digest_dedupe_sha(later)
+    assert bw.digest_dedupe_sha(base) != bw.digest_dedupe_sha({**base, "changes": []})
+    # Receipts carry pytest elapsed time ("5 passed in 0.31s"), which differs on every run.
+    noisy = {**base, "receipts": {"proto": {"exit": 0, "signal": "5 passed in 0.31s"}}}
+    noisier = {**base, "receipts": {"proto": {"exit": 0, "signal": "5 passed in 0.47s"}}}
+    assert bw.digest_dedupe_sha(noisy) == bw.digest_dedupe_sha(noisier)
+
+
+_BOT = {"login": "github-actions[bot]", "type": "Bot"}
+
+
+def _fake_issue_api(monkeypatch, bodies, issue_body=""):
+    """Serve `bodies` as an issue's comments through the real paginating reader."""
+    calls = []
+
+    def fake_run(cmd, timeout=90):
+        calls.append(cmd[-1])
+        url = cmd[-1]
+        if "/comments" in url:
+            page = int(url.rsplit("page=", 1)[1])
+            batch = [b if isinstance(b, dict) else {"body": b, "user": _BOT} for b in bodies[(page - 1) * 100:page * 100]]
+            return subprocess.CompletedProcess(cmd, 0, json.dumps(batch), "")
+        return subprocess.CompletedProcess(cmd, 0, json.dumps({"comments": len(bodies), "body": issue_body, "user": _BOT}), "")
+
+    monkeypatch.setattr(bw, "_run", fake_run)
+    return calls
+
+
+def test_lost_state_commit_cannot_cause_a_reannounce(monkeypatch):
+    # Posting precedes the durable state commit; if the job fails in between, state is lost but the comment is not.
+    key = bw.digest_dedupe_sha({"changes": [{"number": 1, "type": "state", "from": "open", "to": "closed"}]})
+    _fake_issue_api(monkeypatch, ["older", f"x\n{bw.digest_marker(key)}\n", "human reply"] + ["human noise"] * 150)
+    assert bw.already_posted(7, key)  # found past 150 later human comments, on a later page
+    assert not bw.already_posted(7, bw.digest_dedupe_sha({"changes": []}))
+
+
+def test_newest_marker_is_found_beyond_a_thousand_later_comments(monkeypatch):
+    # A truncated scan would fall back to the older issue-body marker and suppress a legitimate repeat of that digest.
+    older, newest = bw.digest_dedupe_sha({"changes": [], "baseline": True}), bw.digest_dedupe_sha({"changes": [{"number": 1}]})
+    bodies = [bw.digest_marker(newest)] + ["human"] * 1100
+    _fake_issue_api(monkeypatch, bodies, issue_body=bw.digest_marker(older))
+    assert bw.last_posted_key(7) == newest
+    assert not bw.already_posted(7, older)
+
+
+def test_repeating_transition_sequence_still_announces_the_final_flip(monkeypatch):
+    # open->closed, closed->open, open->closed: the third digest equals the first, but the last watcher post differs.
+    flip = lambda a, b: bw.digest_dedupe_sha({"changes": [{"number": 1, "type": "state", "from": a, "to": b}]})
+    first, second = flip("open", "closed"), flip("closed", "open")
+    assert first != second
+    _fake_issue_api(monkeypatch, [bw.digest_marker(first), bw.digest_marker(second)])
+    assert not bw.already_posted(7, first)
+    assert bw.already_posted(7, second)
+
+
+def test_issue_body_is_the_newest_post_when_there_are_no_comments(monkeypatch):
+    key = bw.digest_dedupe_sha({"changes": [{"number": 1, "type": "state"}]})
+    _fake_issue_api(monkeypatch, [], issue_body=f"first post\n{bw.digest_marker(key)}")
+    assert bw.already_posted(7, key)
+    assert not bw.already_posted(7, bw.digest_dedupe_sha({"changes": []}))
+
+
+def test_baselines_with_different_content_do_not_share_a_key():
+    base = {"baseline": True, "changes": [], "item_count": 3, "receipts": {"proto": {"exit": 0, "signal": "5 passed in 0.3s"}}}
+    assert bw.digest_dedupe_sha(base) != bw.digest_dedupe_sha({**base, "item_count": 4})
+    assert bw.digest_dedupe_sha(base) != bw.digest_dedupe_sha({**base, "receipts": {"proto": {"exit": 1, "signal": "1 failed"}}})
+    assert bw.digest_dedupe_sha(base) == bw.digest_dedupe_sha({**base, "receipts": {"proto": {"exit": 0, "signal": "5 passed in 9.9s"}}})
+
+
+def test_reused_watch_issue_still_posts_a_changed_digest(monkeypatch, tmp_path):
+    # A reused issue must not be assumed up to date: its newest marker may belong to an older digest.
+    env = _setup_offline_main(monkeypatch, tmp_path, state_data={"issue_number": None})
+    fresh = {**json.loads(env["state_path"].read_text())["items"]["54572"], "state": "closed", "updated_at": "2026-12-07T00:00:00Z"}
+    monkeypatch.setattr(bw, "snapshot_issue", lambda number: dict(fresh))
+    event = {"id": "e1", "type": "IssuesEvent", "actor": {"login": "u"}, "payload": {"action": "closed", "issue": {"number": 54572, "title": "t"}}}
+    monkeypatch.setattr(bw, "conditional_events", lambda etag: (200, etag, [event]))
+    monkeypatch.setattr(bw, "find_watch_issue", lambda: 42)
+    monkeypatch.setattr(bw, "last_posted_key", lambda n: "f" * 64)  # an older digest
+    created, posted = [], []
+    monkeypatch.setattr(bw, "create_issue", lambda body: created.append(body) or 99)
+    monkeypatch.setattr(bw, "comment_issue", lambda num, body: posted.append((num, body)))
+    _run_main(["backlog_watch.py", "--state", str(env["state_path"]), "--out", str(env["root"] / "bot" / "outbox")])
+    assert created == [] and [n for n, _ in posted] == [42]
+
+
+def test_existing_watch_issue_is_reused_instead_of_duplicated(monkeypatch):
+    issues = [
+        {"number": 4, "title": "Backlog watch — human review", "body": "no marker"},
+        {"number": 5, "title": "Backlog watch — human review", "body": "x " + bw.digest_marker("a" * 64), "pull_request": {}},
+        {"number": 6, "title": "Backlog watch — human review", "body": "x " + bw.digest_marker("a" * 64), "user": _BOT},
+    ]
+    human = {"number": 3, "title": "Backlog watch — human review", "body": "x " + bw.digest_marker("a" * 64), "user": {"login": "someone", "type": "User"}}
+    monkeypatch.setattr(bw, "_run", lambda cmd, timeout=90: subprocess.CompletedProcess(cmd, 0, json.dumps([human] + issues), ""))
+    assert bw.find_watch_issue() == 6  # a human-authored lookalike is not the watch issue
+    monkeypatch.setattr(bw, "_run", lambda cmd, timeout=90: subprocess.CompletedProcess(cmd, 0, "[]", ""))
+    assert bw.find_watch_issue() is None
+    # Found on a later page: 100 unrelated issues first.
+    pages = {1: [{"number": n, "title": "other", "body": ""} for n in range(100)], 2: [issues[2]]}
+    monkeypatch.setattr(bw, "_run", lambda cmd, timeout=90: subprocess.CompletedProcess(cmd, 0, json.dumps(pages[int(cmd[-1].rsplit("page=", 1)[1])]), ""))
+    assert bw.find_watch_issue() == 6
+    # Beyond ten full pages: the newest issue is last in an ascending list.
+    full = lambda p: [{"number": p * 1000 + n, "title": "other", "body": ""} for n in range(100)]
+    pages = {**{p: full(p) for p in range(1, 13)}, 13: [issues[2]]}
+    monkeypatch.setattr(bw, "_run", lambda cmd, timeout=90: subprocess.CompletedProcess(cmd, 0, json.dumps(pages[int(cmd[-1].rsplit("page=", 1)[1])]), ""))
+    assert bw.find_watch_issue() == 6
+
+
+def test_watch_job_restores_state_from_ledger_before_running(tmp_path, monkeypatch):
+    # The cache saves only on job success, and the job used to fail at commit, so state never advanced.
+    # Execute the real workflow step rather than grepping for it.
+    import yaml  # CI installs pyyaml; no silent skip
+    wf = yaml.safe_load((Path(__file__).resolve().parent.parent / ".github" / "workflows" / "backlog-watch.yml").read_text(encoding="utf-8"))
+    steps = wf["jobs"]["watch"]["steps"]
+    names = [s.get("name", "") for s in steps]
+    idx = next(i for i, n in enumerate(names) if n.startswith("Restore state and batch-state"))
+    assert idx > next(i for i, n in enumerate(names) if n == "Restore watch state")
+    assert idx < next(i for i, n in enumerate(names) if n.startswith("Watch backlog"))
+    script = steps[idx]["run"].split("<<'PY'\n", 1)[1].rsplit("PY", 1)[0]
+    (tmp_path / "_ops_state" / "bot").mkdir(parents=True)
+    (tmp_path / "bot").mkdir()
+    (tmp_path / "_ops_state" / "bot" / "state.json").write_text('{"issue_number": 1}', encoding="utf-8")
+    (tmp_path / "bot" / "state.json").write_text('{"stale": true}', encoding="utf-8")  # as restored from cache
+    monkeypatch.chdir(tmp_path)
+    exec(compile(script, "restore-step", "exec"), {})
+    assert json.loads((tmp_path / "bot" / "state.json").read_text()) == {"issue_number": 1}
+    assert (tmp_path / "bot" / "batch-state.json").read_text().strip() == "{}"
+
+
+def test_site_workflow_chains_on_successful_watch_without_touching_watch_gate():
+    import yaml  # CI installs pyyaml; no silent skip
+
+    wf_dir = Path(__file__).resolve().parent.parent / ".github" / "workflows"
+    site = yaml.safe_load((wf_dir / "site.yml").read_text(encoding="utf-8"))
+    triggers = site.get("on", site.get(True))  # PyYAML parses a bare `on` key as boolean True
+    assert triggers["workflow_run"] == {"workflows": ["backlog-watch"], "types": ["completed"]}
+    assert "conclusion == 'success'" in site["jobs"]["build"]["if"]
+    assert "head_branch == github.event.repository.default_branch" in site["jobs"]["build"]["if"]
+    # Job-level concurrency: a workflow_run skipped by `if` must not enter the group and replace a pending deploy.
+    assert "concurrency" not in site
+    assert site["jobs"]["build"]["concurrency"] == {"group": "pages", "cancel-in-progress": False}
+    # Only the default branch or ops-state may deploy; a feature-branch dispatch must not replace the live site.
+    assert "github.ref_name == 'ops-state'" in site["jobs"]["build"]["if"]
+    assert site["permissions"] == {"contents": "read", "pages": "write", "id-token": "write"}
+    watch = yaml.safe_load((wf_dir / "backlog-watch.yml").read_text(encoding="utf-8"))
+    assert watch["name"] == "backlog-watch"
+
+
+def test_verify_job_installs_every_module_its_test_run_imports():
+    import yaml  # CI installs pyyaml; no silent skip
+
+    wf = yaml.safe_load((Path(__file__).resolve().parent.parent / ".github" / "workflows" / "backlog-watch.yml").read_text(encoding="utf-8"))
+    install = next(s["run"] for s in wf["jobs"]["verify"]["steps"] if s.get("name", "").startswith("Install verification Python deps"))
+    for module in ("pytest", "markdown", "bleach", "pyyaml"):
+        assert module in install, module
+
+
+def test_main_posts_once_even_when_the_state_commit_is_lost(monkeypatch, tmp_path):
+    # End to end through main(): run, "lose" the state file, run again with the same upstream facts.
+    env = _setup_offline_main(monkeypatch, tmp_path)
+    fresh = {**json.loads(env["state_path"].read_text())["items"]["54572"], "state": "closed", "updated_at": "2026-12-07T00:00:00Z"}
+    monkeypatch.setattr(bw, "snapshot_issue", lambda number: dict(fresh))
+    event = {"id": "e1", "type": "IssuesEvent", "actor": {"login": "u"}, "payload": {"action": "closed", "issue": {"number": 54572, "title": "t"}}}
+    monkeypatch.setattr(bw, "conditional_events", lambda etag: (200, etag, [event]))
+    original = env["state_path"].read_text(encoding="utf-8")
+    posted = []
+    monkeypatch.setattr(bw, "comment_issue", lambda num, body: posted.append(body))
+    monkeypatch.setattr(bw, "last_posted_key", lambda n: bw._MARKER_RE.search(posted[-1]).group(1) if posted else None)
+    args = ["backlog_watch.py", "--state", str(env["state_path"]), "--out", str(env["root"] / "bot" / "outbox")]
+    _run_main(args)
+    assert len(posted) == 1 and bw._MARKER_RE.search(posted[0])
+    env["state_path"].write_text(original, encoding="utf-8")  # the job failed before committing state
+    _run_main(args)
+    assert len(posted) == 1
+
+
+def test_identical_text_events_with_different_comment_ids_get_different_keys():
+    # A comment replaced by an identical one: same counts, same preview, different upstream identity.
+    digest = {"changes": [{"number": 1, "type": "comments", "from": 2, "to": 2, "user": "u", "preview": "same"}]}
+    one = {"1": {"updated_at": "2026-12-07T00:00:00Z", "last_comment_id": 11}}
+    two = {"1": {"updated_at": "2026-12-07T00:05:00Z", "last_comment_id": 12}}
+    assert bw.digest_dedupe_sha(digest, one) != bw.digest_dedupe_sha(digest, two)
+    assert bw.digest_dedupe_sha(digest, one) == bw.digest_dedupe_sha(digest, dict(one))  # a replay is still a duplicate
+
+
+def test_stale_state_cannot_veto_a_post_when_a_newer_marker_exists(monkeypatch, tmp_path):
+    # Post B succeeded but its state commit failed, so state still says A. When A recurs, B is the newest post: announce A.
+    env = _setup_offline_main(monkeypatch, tmp_path)
+    fresh = {**json.loads(env["state_path"].read_text())["items"]["54572"], "state": "closed", "updated_at": "2026-12-07T00:00:00Z"}
+    monkeypatch.setattr(bw, "snapshot_issue", lambda number: dict(fresh))
+    event = {"id": "e1", "type": "IssuesEvent", "actor": {"login": "u"}, "payload": {"action": "closed", "issue": {"number": 54572, "title": "t"}}}
+    monkeypatch.setattr(bw, "conditional_events", lambda etag: (200, etag, [event]))
+    posted = []
+    monkeypatch.setattr(bw, "comment_issue", lambda num, body: posted.append(body))
+    monkeypatch.setattr(bw, "last_posted_key", lambda n: None)
+    args = ["backlog_watch.py", "--state", str(env["state_path"]), "--out", str(env["root"] / "bot" / "outbox")]
+    original = json.loads(env["state_path"].read_text())
+    _run_main(args)
+    key_a = bw._MARKER_RE.search(posted[0]).group(1)
+    stale = {**original, "last_posted_digest_sha": key_a}  # committed state still remembers A
+    env["state_path"].write_text(json.dumps(stale), encoding="utf-8")
+    monkeypatch.setattr(bw, "last_posted_key", lambda n: "b" * 64)  # but the newest comment on the issue is B
+    _run_main(args)
+    assert len(posted) == 2
+
+
+def test_directory_index_lists_markdown_only_reports(tmp_path):
+    rs = _load_render_site()
+    ledger = tmp_path / "ledger"
+    (ledger / "bot" / "reports").mkdir(parents=True)
+    (ledger / "bot" / "reports" / "2026-12-10.md").write_text("# report", encoding="utf-8")
+    (ledger / "bot" / "reports" / "data.json").write_text("{}", encoding="utf-8")
+    (ledger / "index.html").write_text("<h1>hub</h1>", encoding="utf-8")
+    out = tmp_path / "site"
+    sys.argv, old = ["render_site.py", "--ledger", str(ledger), "--out", str(out)], sys.argv
+    try:
+        assert rs.main() == 0
+    finally:
+        sys.argv = old
+    listing = (out / "bot" / "reports" / "index.html").read_text(encoding="utf-8")
+    assert 'href="2026-12-10.html"' in listing and 'href="data.json.html"' in listing
+    assert 'href="reports/index.html"' in (out / "bot" / "index.html").read_text(encoding="utf-8")
+
+
+def test_look_alike_events_with_distinct_ids_both_announce(monkeypatch, tmp_path):
+    # Two reviews with identical user/action/preview on an unchanged snapshot differ only by event id.
+    env = _setup_offline_main(monkeypatch, tmp_path)
+    original = env["state_path"].read_text(encoding="utf-8")
+    unchanged = json.loads(original)["items"]["54572"]
+    monkeypatch.setattr(bw, "snapshot_issue", lambda number: dict(unchanged))
+    posted = []
+    monkeypatch.setattr(bw, "comment_issue", lambda num, body: posted.append(body))
+    monkeypatch.setattr(bw, "last_posted_key", lambda n: bw._MARKER_RE.search(posted[-1]).group(1) if posted else None)
+
+    def review(event_id):
+        return {"id": event_id, "type": "IssuesEvent", "actor": {"login": "u"}, "payload": {"action": "labeled", "issue": {"number": 54572, "title": "t"}}}
+
+    args = ["backlog_watch.py", "--state", str(env["state_path"]), "--out", str(env["root"] / "bot" / "outbox")]
+    for event_id in ("e1", "e2"):
+        monkeypatch.setattr(bw, "conditional_events", lambda etag, ev=review(event_id): (200, etag, [ev]))
+        _run_main(args)
+    assert len(posted) == 2
+    env["state_path"].write_text(original, encoding="utf-8")  # replay of e2 after a lost commit stays a duplicate
+    _run_main(args)
+    assert len(posted) == 2
+
+
+def test_every_unseen_event_for_one_issue_is_announced_after_a_lost_commit(monkeypatch, tmp_path):
+    # e1 posted but its state commit failed; e2 then arrives and the API lists [e2, e1]. e2 must be announced, e1 not again.
+    env = _setup_offline_main(monkeypatch, tmp_path)
+    original = env["state_path"].read_text(encoding="utf-8")
+    unchanged = json.loads(original)["items"]["54572"]
+    monkeypatch.setattr(bw, "snapshot_issue", lambda number: dict(unchanged))
+    posted = []
+    monkeypatch.setattr(bw, "comment_issue", lambda num, body: posted.append(body))
+    monkeypatch.setattr(bw, "last_posted_key", lambda n: bw._MARKER_RE.search(posted[-1]).group(1) if posted else None)
+    monkeypatch.setattr(bw, "posted_event_ids", lambda n: set((bw._EVENTS_RE.search(posted[-1]).group(1) if posted and bw._EVENTS_RE.search(posted[-1]) else "").split(",")) - {""})
+
+    def ev(event_id):
+        return {"id": event_id, "type": "IssuesEvent", "actor": {"login": "u"}, "payload": {"action": "labeled", "issue": {"number": 54572, "title": "t"}}}
+
+    args = ["backlog_watch.py", "--state", str(env["state_path"]), "--out", str(env["root"] / "bot" / "outbox")]
+    monkeypatch.setattr(bw, "conditional_events", lambda etag: (200, etag, [ev("e1")]))
+    _run_main(args)
+    env["state_path"].write_text(original, encoding="utf-8")  # commit lost
+    monkeypatch.setattr(bw, "conditional_events", lambda etag: (200, etag, [ev("e2"), ev("e1")]))
+    _run_main(args)
+    assert len(posted) == 2
+    latest = json.loads((env["root"] / "bot" / "outbox" / "latest.json").read_text(encoding="utf-8"))
+    assert [c["event_id"] for c in latest["changes"]] == ["e2"]  # e1 is already in the first post: no overlap
+    assert bw._EVENTS_RE.search(posted[-1]).group(1) == "e1,e2"
+    env["state_path"].write_text(original, encoding="utf-8")  # replay in the opposite API order is still a duplicate
+    monkeypatch.setattr(bw, "conditional_events", lambda etag: (200, etag, [ev("e1"), ev("e2")]))
+    _run_main(args)
+    assert len(posted) == 2
+
+
+def test_human_quoting_a_marker_cannot_suppress_a_watcher_post(monkeypatch):
+    older, newest = bw.digest_dedupe_sha({"changes": [{"number": 1}]}), bw.digest_dedupe_sha({"changes": [{"number": 2}]})
+    human = {"body": f"quote: {bw.digest_marker(older)}", "user": {"login": "someone", "type": "User"}}
+    _fake_issue_api(monkeypatch, [bw.digest_marker(newest), human])
+    assert bw.last_posted_key(7) == newest
+    assert not bw.already_posted(7, older)
+
+
+def test_foreign_bot_quoting_a_marker_cannot_suppress_a_watcher_post(monkeypatch):
+    older, newest = bw.digest_dedupe_sha({"changes": [{"number": 1}]}), bw.digest_dedupe_sha({"changes": [{"number": 2}]})
+    foreign = {"body": f"mirror: {bw.digest_marker(older)}", "user": {"login": "other-app[bot]", "type": "Bot"}}
+    _fake_issue_api(monkeypatch, [bw.digest_marker(newest), foreign])
+    assert bw.last_posted_key(7) == newest
+    assert not bw.already_posted(7, older)
+
+
+def test_event_is_kept_next_to_a_snapshot_change_and_issue_order_is_deterministic(monkeypatch, tmp_path):
+    env = _setup_offline_main(monkeypatch, tmp_path)
+    base = json.loads(env["state_path"].read_text(encoding="utf-8"))["items"]["54572"]
+    monkeypatch.setattr(bw, "snapshot_issue", lambda number: {**base, "state": "closed" if base.get("state") != "closed" else "open"})
+    monkeypatch.setattr(bw, "comment_issue", lambda num, body: None)
+    monkeypatch.setattr(bw, "last_posted_key", lambda n: None)
+    ev = {"id": "e9", "type": "IssuesEvent", "actor": {"login": "u"}, "payload": {"action": "labeled", "issue": {"number": 54572, "title": "t"}}}
+    monkeypatch.setattr(bw, "conditional_events", lambda etag: (200, etag, [ev]))
+    _run_main(["backlog_watch.py", "--state", str(env["state_path"]), "--out", str(env["root"] / "bot" / "outbox")])
+    latest = json.loads((env["root"] / "bot" / "outbox" / "latest.json").read_text(encoding="utf-8"))
+    kinds = {c["type"] for c in latest["changes"]}
+    assert "activity" in kinds and len(kinds) > 1
+
+
+def test_render_site_prefers_fresh_render_over_stale_static_twin(tmp_path, monkeypatch):
+    rs = _load_render_site()
+    led, out = tmp_path / "led", tmp_path / "out"
+    led.mkdir()
+    (led / "latest.json").write_text('{"fresh": 1}', encoding="utf-8")
+    (led / "latest.json.html").write_text("<p>STALE</p>", encoding="utf-8")
+    (led / "index.html").write_text("<h1>hub</h1>", encoding="utf-8")
+    monkeypatch.setattr("sys.argv", ["render_site.py", "--ledger", str(led), "--out", str(out)])
+    assert rs.main() == 0
+    assert "STALE" not in (out / "latest.json.html").read_text(encoding="utf-8")
+
+
+def test_lost_commit_does_not_repeat_a_transition_when_a_new_event_arrives(monkeypatch, tmp_path):
+    env = _setup_offline_main(monkeypatch, tmp_path)
+    original = env["state_path"].read_text(encoding="utf-8")
+    base = json.loads(original)["items"]["54572"]
+    monkeypatch.setattr(bw, "snapshot_issue", lambda number: {**base, "state": "closed"})
+    posted = []
+    monkeypatch.setattr(bw, "comment_issue", lambda num, body: posted.append(body))
+    newest = lambda: posted[-1] if posted else ""
+    monkeypatch.setattr(bw, "_newest_bot_post", lambda n: newest())
+    monkeypatch.setattr(bw, "posted_event_ids", lambda n: set(((bw._EVENTS_RE.search(newest()) or [None, ""])[1]).split(",")) - {""})
+    monkeypatch.setattr(bw, "posted_change_fingerprints", lambda n: set(((bw._CHANGES_RE.search(newest()) or [None, ""])[1]).split(",")) - {""})
+    monkeypatch.setattr(bw, "last_posted_key", lambda n: bw._MARKER_RE.search(newest()).group(1) if posted else None)
+
+    def ev(event_id):
+        return {"id": event_id, "type": "IssuesEvent", "actor": {"login": "u"}, "payload": {"action": "closed", "issue": {"number": 54572, "title": "t"}}}
+
+    args = ["backlog_watch.py", "--state", str(env["state_path"]), "--out", str(env["root"] / "bot" / "outbox")]
+    monkeypatch.setattr(bw, "conditional_events", lambda etag: (200, etag, [ev("e1")]))
+    _run_main(args)
+    env["state_path"].write_text(original, encoding="utf-8")  # commit lost
+    monkeypatch.setattr(bw, "conditional_events", lambda etag: (200, etag, [ev("e2"), ev("e1")]))
+    _run_main(args)
+    latest = json.loads((env["root"] / "bot" / "outbox" / "latest.json").read_text(encoding="utf-8"))
+    assert [c["type"] for c in latest["changes"]] == ["activity"] and latest["changes"][0]["event_id"] == "e2"
+    saved = json.loads(env["state_path"].read_text(encoding="utf-8"))
+    assert saved["items"]["54572"]["state"] == "closed"  # the snapshot was refreshed even though e1 was filtered
+    env["state_path"].write_text(original, encoding="utf-8")  # a retry that sees only the already-announced event
+    monkeypatch.setattr(bw, "conditional_events", lambda etag: (200, etag, [ev("e1")]))
+    _run_main(args)
+    assert json.loads(env["state_path"].read_text(encoding="utf-8"))["items"]["54572"]["state"] == "closed"
+
+
+def test_lost_state_with_no_issue_number_reconciles_before_filtering_announced_events(monkeypatch, tmp_path):
+    env = _setup_offline_main(monkeypatch, tmp_path, state_data={"issue_number": None})
+    first = {"id": "e1", "type": "IssuesEvent", "actor": {"login": "u"}, "payload": {"action": "labeled", "issue": {"number": 54572, "title": "t"}}}
+    second = {**first, "id": "e2"}
+    unchanged = json.loads(env["state_path"].read_text(encoding="utf-8"))["items"]["54572"]
+    monkeypatch.setattr(bw, "snapshot_issue", lambda number: dict(unchanged))
+    monkeypatch.setattr(bw, "find_watch_issue", lambda: 42)
+    monkeypatch.setattr(bw, "create_issue", lambda body: pytest.fail("must reuse the existing watch issue"))
+    posted = []
+    monkeypatch.setattr(bw, "comment_issue", lambda num, body: posted.append(body))
+    monkeypatch.setattr(bw, "posted_event_ids", lambda n: {"e1"})
+    monkeypatch.setattr(bw, "last_posted_key", lambda n: None)
+    monkeypatch.setattr(bw, "conditional_events", lambda etag: (200, etag, [first, second]))
+    _run_main(["backlog_watch.py", "--state", str(env["state_path"]), "--out", str(env["root"] / "bot" / "outbox")])
+    latest = json.loads((env["root"] / "bot" / "outbox" / "latest.json").read_text(encoding="utf-8"))
+    assert [c["event_id"] for c in latest["changes"]] == ["e2"]
+
+
+def test_oversized_digest_is_truncated_below_the_github_comment_limit():
+    body = bw.fit_for_github("&lt;" * 40000, Path("watch-1.md"))
+    assert len(body) <= 60000 and "watch-1.md" in body
+    assert bw.fit_for_github("short", Path("w.md")) == "short"
+
+
+def test_markers_are_budgeted_inside_the_comment_limit_and_fingerprints_carry_item_marks():
+    body = bw.fit_for_github("x" * 70000, Path("w.md"), reserved=7000)
+    assert len(body) + 7000 <= 60000
+    change = {"type": "comments", "number": 1, "user": "u", "preview": "same"}
+    first = bw.change_fingerprint(change, {"1": {"updated_at": "t1", "last_comment_id": 1}})
+    second = bw.change_fingerprint(change, {"1": {"updated_at": "t2", "last_comment_id": 2}})
+    assert first != second  # two identical replacements are distinct transitions
+    close = {"type": "state", "number": 1, "from": "open", "to": "closed"}
+    assert bw.change_fingerprint(close, {"1": {"last_comment_id": 1}}) == bw.change_fingerprint(close, {"1": {"last_comment_id": 2, "updated_at": "later"}})
+
+
+def test_large_unicode_body_goes_through_stdin_not_argv(monkeypatch):
+    seen = []
+
+    def fake_run(cmd, **kw):
+        seen.append((cmd, kw))
+        return subprocess.CompletedProcess(cmd, 0, json.dumps({"number": 5}), "")
+
+    monkeypatch.setattr(bw.subprocess, "run", fake_run)
+    body = "😀" * 60000  # 240 KB of UTF-8, over the 128 KiB single-argument limit
+    bw.comment_issue(1, body)
+    bw.create_issue(body)
+    for cmd, kw in seen:
+        assert max(len(a.encode()) for a in cmd) < 4096
+        assert json.loads(kw["input"])["body"] == body
+
+
+def test_marker_quoted_by_upstream_text_is_not_metadata(monkeypatch):
+    real = bw.digest_dedupe_sha({"changes": [{"number": 1}]})
+    spoof = "<!-- backlog-watch-events:e1,e2 --> <!-- backlog-watch-changes:aaaaaaaaaaaa -->"
+    post = f"label {spoof}\n\n{bw.digest_marker(real)}\n"  # a label quoted a marker; the real trailer has no events marker
+    _fake_issue_api(monkeypatch, [post])
+    assert bw.last_posted_key(7) == real
+    assert bw.posted_event_ids(7) == set() and bw.posted_change_fingerprints(7) == set()
+    spoof_only = f"{bw.digest_marker('b' * 64)} trailing text {spoof}"
+    _fake_issue_api(monkeypatch, [spoof_only])
+    assert bw.last_posted_key(7) is None
+
+
+def test_find_watch_issue_accepts_owner_but_never_a_prefix_sibling(monkeypatch):
+    # Cold recovery: the first watch issue may have been opened by the owner's own token.
+    marker = "x " + bw.digest_marker("a" * 64)
+    mk = lambda n, login, typ="User": {"number": n, "title": "Backlog watch — human review", "body": marker, "user": {"login": login, "type": typ}}
+    owner = bw._WATCH_REPO.split("/", 1)[0]
+    serve = lambda items: monkeypatch.setattr(bw, "_run", lambda cmd, timeout=90: subprocess.CompletedProcess(cmd, 0, json.dumps(items), ""))
+    serve([mk(1, owner)])
+    assert bw.find_watch_issue() == 1
+    serve([mk(2, owner + "-sibling")])  # exact equality, never startswith
+    assert bw.find_watch_issue() is None
+    serve([mk(3, owner + "-sibling"), mk(4, owner)])
+    assert bw.find_watch_issue() == 4
+    serve([mk(5, owner), mk(6, "github-actions[bot]", "Bot")])  # the guardrail: a bot's issue wins even when the owner's comes first
+    assert bw.find_watch_issue() == 6
+    # The real #1 (opened by the owner before the trailer format existed) carries no marker at all.
+    bare = lambda n, login, typ="User", title="Backlog watch — human review": {"number": n, "title": title, "body": "# Backlog watch\n\n@owner", "user": {"login": login, "type": typ}}
+    serve([bare(1, owner)])
+    assert bw.find_watch_issue() == 1
+    serve([bare(2, owner + "-sibling"), bare(3, "github-actions[bot]", "Bot")])  # a bot's issue still needs its trailer
+    assert bw.find_watch_issue() is None
+    serve([bare(4, owner, title="Something else"), bare(5, owner), mk(6, "github-actions[bot]", "Bot")])
+    assert bw.find_watch_issue() == 6
+
+
+def test_newest_bot_post_rejects_non_list_comment_payload(monkeypatch):
+    def fake_run(cmd, timeout=90):
+        if cmd[-1].endswith("/issues/9"):
+            return subprocess.CompletedProcess(cmd, 0, json.dumps({"comments": 1}), "")
+        return subprocess.CompletedProcess(cmd, 0, json.dumps({"message": "rate limited"}), "")
+    monkeypatch.setattr(bw, "_run", fake_run)
+    with pytest.raises(RuntimeError):
+        bw._newest_bot_post(9)
+
+
+def test_newest_bot_post_reads_past_a_stale_comment_count(monkeypatch):
+    # The count said 100 (one full page) but a watcher post landed after it was read: page 2 holds the newest marker.
+    old, new = "a" * 64, "b" * 64
+    pages = {1: [{"user": {"login": "github-actions[bot]", "type": "Bot"}, "body": f"x\n<!-- backlog-watch:{old} -->"}] * 100,
+             2: [{"user": {"login": "github-actions[bot]", "type": "Bot"}, "body": f"y\n<!-- backlog-watch:{new} -->"}]}
+
+    def fake_run(cmd, timeout=90):
+        url = cmd[-1]
+        if url.endswith("/issues/9"):
+            return subprocess.CompletedProcess(cmd, 0, json.dumps({"comments": 100}), "")
+        return subprocess.CompletedProcess(cmd, 0, json.dumps(pages.get(int(url.rsplit("page=", 1)[1]), [])), "")
+    monkeypatch.setattr(bw, "_run", fake_run)
+    assert bw.last_posted_key(9) == new
+
+
+# ---- item 2: _commit_ops_state durability ------------------------------------------------------
+
+def _git(cwd, *args):
+    return subprocess.run(["git", "-C", str(cwd), *args], capture_output=True, text=True, check=True).stdout.strip()
+
+
+def _bare(origin, *args):
+    return subprocess.run(["git", "--git-dir", str(origin), *args], capture_output=True, text=True, check=True).stdout.strip()
+
+
+def _ops_fixture(tmp_path: Path):
+    """A bare 'origin' with an ops-state branch, an _ops_state clone of it, and a repo root holding bot/ artifacts."""
+    origin = tmp_path / "origin.git"
+    subprocess.run(["git", "init", "-q", "--bare", "-b", "ops-state", str(origin)], check=True)
+    seed = tmp_path / "seed"
+    subprocess.run(["git", "init", "-q", "-b", "ops-state", str(seed)], check=True)
+    (seed / "README").write_text("ledger\n", encoding="utf-8")
+    _git(seed, "add", "README")
+    _git(seed, "-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit", "-qm", "seed")
+    _git(seed, "push", "-q", str(origin), "ops-state")
+    root = tmp_path / "repo"
+    (root / "bot" / "reports").mkdir(parents=True)
+    (root / "bot" / "state.json").write_text('{"seen_event_ids": ["1"]}\n', encoding="utf-8")
+    (root / "bot" / "batch-state.json").write_text("{}\n", encoding="utf-8")
+    (root / "bot" / "reports" / "watch-1.md").write_text("report\n", encoding="utf-8")
+    subprocess.run(["git", "clone", "-q", "-b", "ops-state", str(origin), str(root / "_ops_state")], check=True)
+    return origin, root
+
+
+def test_commit_ops_state_pushes_head_with_state_and_reports(tmp_path):
+    origin, root = _ops_fixture(tmp_path)
+    assert bw._commit_ops_state(root) is True
+    shown = _bare(origin, "show", "ops-state:bot/state.json")
+    assert '"seen_event_ids"' in shown
+    assert _bare(origin, "show", "ops-state:bot/reports/watch-1.md") == "report"
+    assert _git(root / "_ops_state", "rev-parse", "HEAD") == _bare(origin, "rev-parse", "ops-state")
+
+
+def test_commit_ops_state_recovers_from_a_push_conflict(tmp_path):
+    origin, root = _ops_fixture(tmp_path)
+    other = tmp_path / "other"
+    subprocess.run(["git", "clone", "-q", "-b", "ops-state", str(origin), str(other)], check=True)
+    (other / "other.txt").write_text("x\n", encoding="utf-8")
+    _git(other, "add", "other.txt")
+    _git(other, "-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit", "-qm", "other writer")
+    # The other writer lands between our pull and our push, once: the first push is rejected, the retry must rebase.
+    hook = root / "_ops_state" / ".git" / "hooks" / "pre-push"
+    marker = tmp_path / "fired"
+    hook.write_text(f'#!/bin/sh\n[ -e "{marker}" ] && exit 0\n: > "{marker}"\nunset GIT_DIR GIT_WORK_TREE\ngit -C "{other}" push -q origin ops-state\n', encoding="utf-8")
+    hook.chmod(0o755)
+    assert bw._commit_ops_state(root, retries=1, sleep=lambda s: None) is False  # without a retry the conflict is fatal
+    marker.unlink()
+    (other / "again.txt").write_text("y\n", encoding="utf-8")
+    _git(other, "add", "again.txt")
+    _git(other, "-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit", "-qm", "other writer 2")
+    assert bw._commit_ops_state(root, retries=3, sleep=lambda s: None) is True
+    assert _bare(origin, "show", "ops-state:other.txt") == "x" and _bare(origin, "show", "ops-state:again.txt") == "y"
+    assert _bare(origin, "show", "ops-state:bot/state.json").startswith("{")
+
+
+def test_commit_ops_state_pushes_a_previously_committed_unpushed_head(tmp_path):
+    # Durable means HEAD is on the remote, not merely committed: a nothing-to-commit run must still push.
+    origin, root = _ops_fixture(tmp_path)
+    ops = root / "_ops_state"
+    (ops / "bot").mkdir()
+    (ops / "bot" / "state.json").write_bytes((root / "bot" / "state.json").read_bytes())
+    (ops / "bot" / "batch-state.json").write_text("{}\n", encoding="utf-8")
+    (ops / "bot" / "reports").mkdir()
+    (ops / "bot" / "reports" / "watch-1.md").write_text("report\n", encoding="utf-8")
+    _git(ops, "add", "bot")
+    _git(ops, "-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit", "-qm", "local only")
+    assert _git(ops, "rev-parse", "HEAD") != _bare(origin, "rev-parse", "ops-state")
+    assert bw._commit_ops_state(root) is True
+    assert _git(ops, "rev-parse", "HEAD") == _bare(origin, "rev-parse", "ops-state")
+
+
+def test_commit_ops_state_fails_closed(tmp_path, capsys):
+    assert bw._commit_ops_state(tmp_path / "no-such-root") is False  # absent ledger checkout
+    assert "_ops_state" in capsys.readouterr().err
+    origin, root = _ops_fixture(tmp_path)
+    _git(root / "_ops_state", "remote", "set-url", "origin", str(tmp_path / "gone.git"))
+    assert bw._commit_ops_state(root, retries=2, sleep=lambda s: None) is False  # push never lands
+    assert "push" in capsys.readouterr().err
+
+
+def test_commit_ops_state_rejects_a_remote_tip_that_is_not_the_local_head(tmp_path, capsys):
+    # A push that is accepted but leaves the remote somewhere else is not durable; the hook moves the tip after every push.
+    origin, root = _ops_fixture(tmp_path)
+    hook = origin / "hooks" / "post-receive"
+    hook.write_text(
+        "#!/bin/sh\n"
+        "t=$(git rev-parse refs/heads/ops-state^{tree}); p=$(git rev-parse refs/heads/ops-state)\n"
+        "c=$(GIT_AUTHOR_NAME=x GIT_AUTHOR_EMAIL=x@x GIT_COMMITTER_NAME=x GIT_COMMITTER_EMAIL=x@x git commit-tree $t -p $p -m moved)\n"
+        "git update-ref refs/heads/ops-state $c\n",
+        encoding="utf-8",
+    )
+    hook.chmod(0o755)
+    assert bw._commit_ops_state(root, retries=1, sleep=lambda s: None) is False  # a later attempt would fast-forward onto the moved tip and converge
+    assert "push failed" in capsys.readouterr().err
+
+
+def test_commit_ops_state_reports_add_and_commit_failures_and_backs_off_between_attempts(tmp_path, capsys):
+    origin, root = _ops_fixture(tmp_path)
+    git_dir = root / "_ops_state" / ".git"
+    (git_dir / "index.lock").write_text("", encoding="utf-8")  # a held index lock makes `git add` fail
+    assert bw._commit_ops_state(root) is False
+    assert "git add failed" in capsys.readouterr().err
+    (git_dir / "index.lock").unlink()
+    hook = git_dir / "hooks" / "pre-commit"
+    hook.write_text("#!/bin/sh\nexit 1\n", encoding="utf-8")
+    hook.chmod(0o755)
+    assert bw._commit_ops_state(root) is False
+    assert "commit failed" in capsys.readouterr().err
+    hook.unlink()
+    _git(root / "_ops_state", "remote", "set-url", "origin", str(tmp_path / "gone.git"))
+    naps = []
+    assert bw._commit_ops_state(root, retries=3, sleep=naps.append) is False
+    assert naps == [3, 6]  # backs off between attempts, not after the last
+
+
+def test_no_issue_flag_never_touches_the_watch_issue(monkeypatch, tmp_path):
+    env = _setup_offline_main(monkeypatch, tmp_path, state_data={"issue_number": None, "baseline_at": "2026-01-01"})  # the harness seeds items, so this is the live path
+    monkeypatch.setattr(bw, "conditional_events", lambda etag: (200, '"e1"', [{"id": "9", "type": "WatchEvent"}]))
+
+    def boom(*a, **k):
+        raise AssertionError("watch issue API called under --no-issue")
+
+    for name in ("find_watch_issue", "create_issue", "posted_event_ids", "posted_change_fingerprints", "comment_issue"):
+        monkeypatch.setattr(bw, name, boom)
+    assert bw.main(["--state", str(env["state_path"]), "--out", str(env["root"] / "bot" / "outbox"), "--no-issue"]) == 0  # the live (non-baseline) path reconciles the issue unless told not to
+
+
+def test_no_issue_flag_posts_nothing_even_with_an_existing_issue_and_a_changed_item(monkeypatch, tmp_path):
+    def run(extra):
+        env = _setup_offline_main(monkeypatch, tmp_path / ("a" if extra else "b"), state_data={"issue_number": 42})
+        fresh = {**json.loads(env["state_path"].read_text())["items"]["54572"], "state": "closed", "updated_at": "2026-12-07T00:00:00Z"}
+        monkeypatch.setattr(bw, "snapshot_issue", lambda number: dict(fresh))
+        event = {"id": "e1", "type": "IssuesEvent", "actor": {"login": "u"}, "payload": {"action": "closed", "issue": {"number": 54572, "title": "t"}}}
+        monkeypatch.setattr(bw, "conditional_events", lambda etag: (200, etag, [event]))
+        calls = []
+        monkeypatch.setattr(bw, "find_watch_issue", lambda: calls.append("find") or 42)
+        monkeypatch.setattr(bw, "last_posted_key", lambda n: calls.append("key") or "f" * 64)
+        monkeypatch.setattr(bw, "posted_event_ids", lambda n: calls.append("events") or set())
+        monkeypatch.setattr(bw, "posted_change_fingerprints", lambda n: calls.append("prints") or set())
+        monkeypatch.setattr(bw, "create_issue", lambda body: calls.append("create") or 99)
+        monkeypatch.setattr(bw, "comment_issue", lambda num, body: calls.append("comment") or None)
+        rc = _run_main(["backlog_watch.py", "--state", str(env["state_path"]), "--out", str(env["root"] / "bot" / "outbox")] + extra)
+        return rc, calls
+    rc, calls = run([])
+    assert rc == 0 and "comment" in calls  # control: without the flag this exact scenario does post
+    rc, calls = run(["--no-issue"])
+    assert rc == 0 and calls == []
+
+
+def test_pull_request_with_the_watch_title_is_never_the_watch_issue(monkeypatch):
+    item = {"number": 8, "title": "Backlog watch — human review", "body": "x " + bw.digest_marker("a" * 64), "user": {"login": "github-actions[bot]", "type": "Bot"}, "pull_request": {"url": "u"}}
+    monkeypatch.setattr(bw, "_run", lambda cmd, timeout=90: subprocess.CompletedProcess(cmd, 0, json.dumps([item]), ""))
+    assert bw.find_watch_issue() is None
+
+
+def test_render_links_keep_live_anchors_and_neutralize_escapes_to_existing_outside_files(tmp_path):
+    rs = _load_render_site()
+    out = tmp_path / "site"
+    (out / "d").mkdir(parents=True)
+    (tmp_path / "outside.html").write_text("exists outside the site", encoding="utf-8")  # a target that really exists, but not in the site
+    (out / "d" / "live.html").write_text("ok", encoding="utf-8")
+    (out / "d" / "p.html").write_text('<a href="live.html">LIVE</a> <a href="../../outside.html">ESC</a> <a href="?q=1">Q</a>', encoding="utf-8")
+    rs.neutralize_dead_links(out)
+    page = (out / "d" / "p.html").read_text(encoding="utf-8")
+    assert '<a href="live.html">LIVE</a>' in page  # the live anchor keeps its own closing tag
+    assert '<a href="../../outside.html">' not in page and "ESC" in page
+    assert '<a href="?q=1">Q</a>' in page  # a query-only target is this page, not a dead file
+
+
+def test_nested_anchor_closes_the_outer_one_like_a_browser_and_stays_well_formed(tmp_path):
+    rs = _load_render_site()
+    out = tmp_path / "site"
+    out.mkdir()
+    (out / "live.html").write_text("ok", encoding="utf-8")
+    (out / "p.html").write_text('<a href="gone.html">A<a href="gone2.html">B</a>C</a><a href="gone.html">D<a href="live.html">E</a>F</a>', encoding="utf-8")
+    rs.neutralize_dead_links(out)
+    dead = '<span class="dead-link" title="not published on this site">'
+    assert (out / "p.html").read_text(encoding="utf-8") == f'{dead}A</span>{dead}B</span>C</a>{dead}D</span><a href="live.html">E</a>F</a>'
+    (out / "q.html").write_text('<a href="live.html">A<a href="gone.html">B</a>C</a>', encoding="utf-8")  # a live outer anchor is closed too, so the dead link is not clickable
+    rs.neutralize_dead_links(out)
+    assert (out / "q.html").read_text(encoding="utf-8") == f'<a href="live.html">A</a>{dead}B</span>C</a>'
+
+
+def test_a_directory_named_index_html_fails_the_render_instead_of_dropping_the_landing_page(tmp_path):
+    rs = _load_render_site()
+    ledger, out = tmp_path / "ledger", tmp_path / "site"
+    (ledger / "d").mkdir(parents=True)
+    (out / "d" / "index.html").mkdir(parents=True)  # a rendered path that collides with the landing page
+    (out / "d" / "index.html" / "x.html").write_text("x", encoding="utf-8")
+    with pytest.raises(OSError):
+        rs.render_dir_indexes(ledger, out)
+
+
+def test_directory_named_like_a_page_is_skipped_not_read(tmp_path):
+    rs = _load_render_site()
+    out = tmp_path / "site"
+    (out / "d" / "folder.html").mkdir(parents=True)  # a directory with a page-like name must be skipped, not read
+    (out / "p.html").write_text('<a href="gone.html">A</a>', encoding="utf-8")
+    rs.neutralize_dead_links(out)
+    assert 'class="dead-link"' in (out / "p.html").read_text(encoding="utf-8")
+
+
+def _baseline_main(monkeypatch, tmp_path, committer, *, body=None):
+    env = _setup_offline_main(monkeypatch, tmp_path, state_data={"items": {}, "issue_number": 1, "baseline_at": None})
+    monkeypatch.setattr(bw, "snapshot", lambda nums: {})
+    monkeypatch.setattr(bw, "_commit_ops_state", committer)
+    monkeypatch.setattr(bw, "already_posted", lambda n, key: False)
+    posted = []
+    monkeypatch.setattr(bw, "comment_issue", lambda n, b: posted.append(b))
+    if body is not None:
+        monkeypatch.setattr(bw, "render_markdown", lambda digest: body)
+    return env, posted
+
+
+def test_baseline_events_stay_unseen_when_the_ops_state_commit_fails(monkeypatch, tmp_path, capsys):
+    env, _ = _baseline_main(monkeypatch, tmp_path, lambda *a, **k: False)
+    env["state_path"].write_text(json.dumps({"items": {}, "etag": '"old"', "seen_event_ids": ["7"], "issue_number": 1}), encoding="utf-8")
+    original = json.loads(env["state_path"].read_text(encoding="utf-8"))
+    monkeypatch.setattr(bw, "snapshot", lambda nums: {"54572": {"number": 54572, "title": "new"}})
+    monkeypatch.setattr(bw, "conditional_events", lambda etag: (200, '"e2"', [{"id": "101"}, {"id": "102"}]))
+    rc = bw.main(["--state", str(env["state_path"]), "--out", str(env["root"] / "bot" / "outbox"), "--baseline", "--no-issue", "--durable-ops-state"])
+    assert rc == 4
+    assert "ops-state" in capsys.readouterr().err
+    saved = json.loads(env["state_path"].read_text(encoding="utf-8"))
+    assert saved == original  # snapshot, etag and seen all revert, or the retry gets a 304 and the events are lost
+
+
+def test_baseline_events_are_marked_seen_after_the_commit_succeeds(monkeypatch, tmp_path):
+    seen_at_commit = []
+    def committer(root=None, **k):
+        seen_at_commit.append(json.loads(env["state_path"].read_text(encoding="utf-8"))["seen_event_ids"])
+        return True
+    env, _ = _baseline_main(monkeypatch, tmp_path, committer)
+    monkeypatch.setattr(bw, "conditional_events", lambda etag: (200, '"e2"', [{"id": "101"}, {"id": "102"}]))
+    rc = bw.main(["--state", str(env["state_path"]), "--out", str(env["root"] / "bot" / "outbox"), "--baseline", "--no-issue", "--durable-ops-state"])
+    assert rc == 0
+    assert seen_at_commit == [["101", "102"]]  # the committed candidate already carries the marks
+    assert json.loads(env["state_path"].read_text(encoding="utf-8"))["seen_event_ids"] == ["101", "102"]
+
+
+def test_a_304_baseline_does_not_commit_or_push(monkeypatch, tmp_path):
+    calls = []
+    env, _ = _baseline_main(monkeypatch, tmp_path, lambda *a, **k: calls.append(1) or True)
+    rc = bw.main(["--state", str(env["state_path"]), "--out", str(env["root"] / "bot" / "outbox"), "--baseline", "--no-issue", "--durable-ops-state"])
+    assert rc == 0 and calls == []
+
+
+def test_truncated_report_is_durable_before_the_issue_points_at_it(monkeypatch, tmp_path):
+    big = "x" * 70000
+    for ok in (False, True):
+        env, posted = _baseline_main(monkeypatch, tmp_path / str(ok), lambda *a, ok=ok, **k: ok, body=big)
+        monkeypatch.setattr(bw, "conditional_events", lambda etag: (304, etag, []))
+        rc = bw.main(["--state", str(env["state_path"]), "--out", str(env["root"] / "bot" / "outbox"), "--baseline", "--durable-ops-state"])
+        saved = json.loads(env["state_path"].read_text(encoding="utf-8"))
+        assert rc == (0 if ok else 4)  # 4 is the documented "not durable, retry whole" exit code
+        assert bool(posted) is ok  # a truncation note naming an unpersisted report must never be posted
+        assert bool(saved.get("last_posted_digest_sha")) is ok
+        if ok:
+            assert len(posted[0]) <= bw._GITHUB_BODY_LIMIT
+
+
+def test_watch_workflow_runs_the_watcher_with_durable_ops_state():
+    import yaml
+    wf = yaml.safe_load((Path(__file__).resolve().parent.parent / ".github" / "workflows" / "backlog-watch.yml").read_text(encoding="utf-8"))
+    step = next(s for s in wf["jobs"]["watch"]["steps"] if s.get("name", "").startswith("Watch backlog"))
+    assert "--durable-ops-state" in step["run"]
+    assert step["env"]["GH_TOKEN"] == "${{ secrets.GITHUB_TOKEN }}"  # the existing auth path, not a new one
+
+
+def test_no_change_poll_leaves_state_json_byte_identical(monkeypatch, tmp_path):
+    import datetime as real_dt
+
+    env = _setup_offline_main(monkeypatch, tmp_path, state_data={"last_digest": "a" * 64, "etag": '"etag-1"'})
+    ticks = iter(range(10_000))
+
+    class _Clock(real_dt.datetime):  # every poll reads a different second, as two real polls would
+        @classmethod
+        def now(cls, tz=None):
+            return real_dt.datetime(2026, 1, 1, tzinfo=tz) + real_dt.timedelta(seconds=next(ticks) * 31)
+
+    monkeypatch.setattr(bw.datetime, "datetime", _Clock)
+    monkeypatch.setattr(bw, "snapshot_issue", lambda n: json.loads(env["state_path"].read_text(encoding="utf-8"))["items"][str(n)])
+    args = ["--state", str(env["state_path"]), "--out", str(env["root"] / "bot" / "outbox"), "--no-issue"]
+    assert bw.main(args) == 0  # first poll normalises the fixture to a stable state
+    before = env["state_path"].read_bytes()
+    assert bw.main(args) == 0
+    assert env["state_path"].read_bytes() == before
+
+
+# ---- item 4: render_site tightening ------------------------------------------------------------
+
+def _render(tmp_path, monkeypatch, files: dict[str, str]):
+    rs = _load_render_site()
+    ledger = tmp_path / "ledger"
+    files = {"index.html": "<h1>hub</h1>", **files}  # the root hub is required to publish
+    for name, text in files.items():
+        (ledger / name).parent.mkdir(parents=True, exist_ok=True)
+        (ledger / name).write_text(text, encoding="utf-8")
+    out = tmp_path / "site"
+    monkeypatch.setattr(sys, "argv", ["render_site.py", "--ledger", str(ledger), "--out", str(out)])
+    assert rs.main() == 0
+    return out
+
+
+def test_directory_index_escapes_filenames_as_text(tmp_path, monkeypatch):
+    out = _render(tmp_path, monkeypatch, {"d/a&b<i>x.md": "# t\n", "d/q\"'z.md": "# t\n"})
+    listing = (out / "d" / "index.html").read_text(encoding="utf-8")
+    assert "<i>" not in listing and "a&amp;b&lt;i&gt;x" in listing
+    from html.parser import HTMLParser
+
+    class _Links(HTMLParser):
+        def __init__(self):
+            super().__init__()
+            self.hrefs = []
+
+        def handle_starttag(self, tag, attrs):
+            if tag == "a":
+                self.hrefs.append(dict(attrs).get("href"))
+
+    links = _Links()
+    links.feed(listing)
+    assert sorted(h for h in links.hrefs if h and h.endswith(".html") and h != "../index.html") == sorted(["a%26b%3Ci%3Ex.html", "q%22%27z.html"])  # whole decoded targets, no attribute break-out
+
+
+def test_links_to_dot_dot_prefixed_files_are_kept_but_escapes_are_neutralized(tmp_path, monkeypatch):
+    out = _render(tmp_path, monkeypatch, {
+        "..notes.md": "# n\n",
+        "index.html": '<a href="..notes.html">keep</a> <a href="../outside.html">out</a> <a href="..">up</a>',
+    })
+    hub = (out / "index.html").read_text(encoding="utf-8")
+    assert 'href="..notes.html"' in hub  # a file whose name merely starts with ".." is inside the site
+    assert 'href="../outside.html"' not in hub and 'href=".."' not in hub
+
+
+def test_directory_listing_escapes_folder_labels_and_dead_directory_links_are_neutralized(tmp_path, monkeypatch):
+    out = _render(tmp_path, monkeypatch, {
+        "d/<b>x/inner.md": "# t\n",
+        "index.html": '<a href="ghostdir/">gd</a> <a href="ghostdir">gd2</a> <a href="d/">ok</a>',
+    })
+    listing = (out / "d" / "index.html").read_text(encoding="utf-8")
+    assert "<b>" not in listing and "&lt;b&gt;x/" in listing  # the folder label is text, not markup
+    hub = (out / "index.html").read_text(encoding="utf-8")
+    assert "ghostdir" not in re.findall(r'href="([^"]*)"', hub) and 'href="ghostdir' not in hub  # no such directory is published
+    assert 'href="d/"' in hub  # a published directory (generated index) stays a link
+
+
+def test_standalone_html_without_a_source_is_not_published(tmp_path, monkeypatch):
+    out = _render(tmp_path, monkeypatch, {
+        "index.html": "<h1>hub</h1>",  # the hand-written hub is the one allowed pass-through
+        "ghost.html": "<script>alert(1)</script>",
+        "ghost.html.html": "<script>alert(2)</script>",
+        "GHOST2.HTML": "<script>alert(3)</script>",
+        "report.md": "# live\n",
+        "report.html": "<p>stale twin</p>",
+    })
+    assert (out / "index.html").read_text(encoding="utf-8") == "<h1>hub</h1>"
+    for name in ("ghost.html", "ghost.html.html", "GHOST2.HTML"):
+        assert not (out / name).exists(), name
+    assert "stale twin" not in (out / "report.html").read_text(encoding="utf-8")  # the markdown twin renders, whatever the sort order
+
+
+def test_links_to_unpublished_targets_are_neutralized_in_every_quote_shape(tmp_path, monkeypatch):
+    out = _render(tmp_path, monkeypatch, {
+        "NAV.md": "# nav\n\n[ok](other.md) [dead](kernel/missing.json) [asset](pic.png)\n",
+        "other.md": "# other\n",
+        "index.html": "<a href='gone.html'>sq</a> <a href=gone2.html>uq</a> <A HREF=\"gone3.json.html\">up</A> <a href=\"other.html#frag\">keep</a> <a href=\"https://example.com/x\">ext</a> <a href=\"gone4.html\" />sc</a>",
+    })
+    nav = (out / "NAV.html").read_text(encoding="utf-8")
+    assert 'href="other.html"' in nav
+    assert 'href="kernel/missing' not in nav and 'href="pic.png"' not in nav
+    assert "dead" in nav and "asset" in nav  # the link text survives, the link does not
+    hub = (out / "index.html").read_text(encoding="utf-8")
+    for dead in ("gone.html", "gone2.html", "gone3.json.html", "gone4.html"):  # gone4: a self-closed <a/> is still a link in browsers
+        assert dead not in re.findall(r'href=["\']?([^"\'\s>]+)', hub, re.I), dead
+    assert "sq" in hub and "uq" in hub and "up" in hub
+    assert 'href="other.html#frag"' in hub and 'href="https://example.com/x"' in hub
+
+
+def test_site_workflow_skips_only_when_the_live_site_already_publishes_the_tip():
+    import yaml
+
+    site = yaml.safe_load((Path(__file__).resolve().parent.parent / ".github" / "workflows" / "site.yml").read_text(encoding="utf-8"))
+    steps = site["jobs"]["build"]["steps"]
+    uses = [s.get("uses", "") for s in steps]
+    names = [s.get("name", "") for s in steps]
+    gate_i = next(i for i, s in enumerate(steps) if s.get("id") == "gate")
+    render = next(i for i, n in enumerate(names) if n.startswith("Render site"))
+    upload = next(i for i, u in enumerate(uses) if u.startswith("actions/upload-pages-artifact"))
+    assert gate_i < render < upload
+    for i in (render, *[i for i, u in enumerate(uses) if u.startswith(("actions/configure-pages", "actions/upload-pages-artifact"))]):
+        assert "steps.gate.outputs.deploy == 'true'" in steps[i]["if"], steps[i]
+    # A cache is branch-scoped, rerun-ambiguous and silently unsaved on failure; the live site cannot lie about itself.
+    assert not any(u.startswith("actions/cache") for u in uses) and "cache-mode" not in site["jobs"]["build"]
+    gate = steps[gate_i]["run"]
+    assert 'github.event_name }}" != "workflow_run"' in gate  # pushes and manual runs always redeploy
+    assert ".github.io\" ]" in gate  # a user site (<owner>.github.io) is served from the root, not /<repo>
+    assert "tip.txt" in gate and '&& live=$(' in gate and "|| true" not in gate and '!= "${{ steps.tip.outputs.key }}"' in gate  # fetch failure => deploy
+    assert "tip.txt" in steps[render]["run"] and "steps.tip.outputs.key" in steps[render]["run"]  # published with the site
+
+
+def _site_gate(tmp_path, event, key, live, curl_rc=0):
+    import yaml
+
+    site = yaml.safe_load((Path(__file__).resolve().parent.parent / ".github" / "workflows" / "site.yml").read_text(encoding="utf-8"))
+    run = next(s for s in site["jobs"]["build"]["steps"] if s.get("id") == "gate")["run"]
+    run = run.replace("${{ github.event_name }}", event).replace("${{ steps.tip.outputs.key }}", key)
+    bin_dir = tmp_path / "bin"
+    bin_dir.mkdir(exist_ok=True)
+    (bin_dir / "curl").write_text(
+        '#!/bin/bash\nwhile [ $# -gt 0 ]; do [ "$1" = -o ] && out="$2"; last="$1"; shift; done\n'
+        f'echo "$last" >> "{tmp_path}/urls"\nprintf %s {live!r} > "$out"\nexit {curl_rc}\n', encoding="utf-8")
+    (bin_dir / "curl").chmod(0o755)
+    gh_out = tmp_path / "out"
+    gh_out.write_text("", encoding="utf-8")
+    env = {"PATH": f"{bin_dir}:{os.environ['PATH']}", "GITHUB_OUTPUT": str(gh_out), "RUNNER_TEMP": str(tmp_path), "GITHUB_RUN_ID": "1", "GITHUB_RUN_ATTEMPT": "1",
+           "GITHUB_REPOSITORY": "alice/the-elephant", "GITHUB_REPOSITORY_OWNER": "alice"}
+    subprocess.run(["bash", "-e", "-c", run], env=env, check=True, capture_output=True)
+    return gh_out.read_text(encoding="utf-8").strip()
+
+
+def test_site_gate_skips_only_a_poll_whose_live_tip_matches(tmp_path):
+    key = "site-abc-def"
+    assert _site_gate(tmp_path, "workflow_run", key, key) == "deploy=false"
+    assert _site_gate(tmp_path, "workflow_run", key, "site-old-tip") == "deploy=true"
+    assert _site_gate(tmp_path, "push", key, key) == "deploy=true"  # pushes and manual runs always deploy
+    assert _site_gate(tmp_path, "workflow_dispatch", key, key) == "deploy=true"
+    assert _site_gate(tmp_path, "workflow_run", key, key, curl_rc=18) == "deploy=true"  # truncated fetch is a failed fetch
+    assert "https://alice.github.io/the-elephant/tip.txt" in (tmp_path / "urls").read_text(encoding="utf-8")
+
+
+def test_site_job_guard_admits_only_trusted_triggers():
+    import yaml
+
+    site = yaml.safe_load((Path(__file__).resolve().parent.parent / ".github" / "workflows" / "site.yml").read_text(encoding="utf-8"))
+    expr = site["jobs"]["build"]["if"]
+
+    def allowed(event, ref="main", conclusion="success", head="main"):
+        ctx = {"github.event_name": event, "github.ref_name": ref, "github.event.repository.default_branch": "main",
+               "github.event.workflow_run.conclusion": conclusion if event == "workflow_run" else "",  # empty outside workflow_run
+               "github.event.workflow_run.head_branch": head if event == "workflow_run" else ""}
+        py = re.sub(r"github(?:\.\w+)+", lambda m: f"ctx[{m.group(0)!r}]", expr).replace("&&", " and ").replace("||", " or ")
+        return eval(py, {"ctx": ctx})  # noqa: S307 - evaluating our own workflow expression in a test
+
+    assert allowed("push") and allowed("workflow_dispatch") and allowed("push", ref="ops-state")
+    assert not allowed("workflow_dispatch", ref="feature/x") and not allowed("push", ref="feature/x")
+    assert allowed("workflow_run") and not allowed("workflow_run", conclusion="failure") and not allowed("workflow_run", head="feature/x")
+
+
+def test_dependency_contract_is_declared_in_requirements_txt_and_used_by_ci():
+    root = Path(__file__).resolve().parent.parent
+    declared = {re.split(r"[<>=!~\s]", line.strip(), 1)[0].lower() for line in (root / "requirements.txt").read_text(encoding="utf-8").splitlines() if line.strip() and not line.startswith("#")}
+    assert {"pytest", "pyyaml", "ruamel.yaml", "markdown", "bleach"} <= declared
+    assert "requirements.txt" in (root / "kernel" / "engine-manifest.txt").read_text(encoding="utf-8").split()  # pin-check: tree == manifest
+    assert "pip install -q -r requirements.txt" in (root / ".github" / "workflows" / "tests.yml").read_text(encoding="utf-8")
+
+
+def test_commit_ops_state_persists_the_selected_state_path_not_the_default(tmp_path):
+    origin, root = _ops_fixture(tmp_path)
+    custom = tmp_path / "custom-state.json"
+    custom.write_text('{"seen_event_ids": ["101"]}\n', encoding="utf-8")
+    assert bw._commit_ops_state(root, state_path=custom) is True
+    assert '"101"' in _bare(origin, "show", "ops-state:bot/state.json")
+
+
+def test_main_hands_its_state_path_to_the_ops_state_commit(monkeypatch, tmp_path):
+    got = []
+    env, _ = _baseline_main(monkeypatch, tmp_path, lambda *a, **k: got.append(k.get("state_path")) or True)
+    monkeypatch.setattr(bw, "conditional_events", lambda etag: (200, '"e2"', [{"id": "101"}]))
+    assert bw.main(["--state", str(env["state_path"]), "--out", str(env["root"] / "bot" / "outbox"), "--baseline", "--no-issue", "--durable-ops-state"]) == 0
+    assert got == [env["state_path"]]
+
+
+def test_a_foreign_bot_never_becomes_the_watch_issue_but_the_owner_still_can(monkeypatch):
+    marker = "x " + bw.digest_marker("a" * 64)
+    owner = bw._WATCH_REPO.split("/", 1)[0]
+    mk = lambda n, login, typ: {"number": n, "title": "Backlog watch — human review", "body": marker, "user": {"login": login, "type": typ}}
+    serve = lambda items: monkeypatch.setattr(bw, "_run", lambda cmd, timeout=90: subprocess.CompletedProcess(cmd, 0, json.dumps(items), ""))
+    serve([mk(1, "attacker-app[bot]", "Bot")])
+    assert bw.find_watch_issue() is None
+    serve([mk(1, "attacker-app[bot]", "Bot"), mk(2, owner, "User")])
+    assert bw.find_watch_issue() == 2
+
+
+def test_recovered_owner_issue_body_counts_as_the_newest_post_so_it_is_not_reposted(monkeypatch):
+    key = "b" * 64
+    owner = bw._WATCH_REPO.split("/", 1)[0]
+    body = "digest\n\n" + bw.digest_marker(key) + "\n"
+    def serve(login):
+        issue = {"comments": 0, "body": body, "user": {"login": login, "type": "User"}}
+        monkeypatch.setattr(bw, "_run", lambda cmd, timeout=90: subprocess.CompletedProcess(cmd, 0, json.dumps(issue if cmd[-1].endswith("/9") else []), ""))
+    serve(owner)
+    assert bw.already_posted(9, key) is True
+    serve(owner + "-sibling")  # a human lookalike's body never suppresses a real transition
+    assert bw.already_posted(9, key) is False
+
+
+def test_dead_link_filter_keeps_cdata_and_comments_verbatim(tmp_path, monkeypatch):
+    out = _render(tmp_path, monkeypatch, {"index.html": "<svg><![CDATA[hello world]]></svg><!-- note --><a href='gone.html'>x</a>"})
+    hub = (out / "index.html").read_text(encoding="utf-8")
+    assert "<![CDATA[hello world]]>" in hub and "<!-- note -->" in hub and 'href="gone.html"' not in hub and "href='gone.html'" not in hub
+
+
+def test_links_to_a_published_directory_survive_without_a_trailing_slash(tmp_path, monkeypatch):
+    out = _render(tmp_path, monkeypatch, {"index.html": "<a href='bot'>b</a> <a href='bot/'>b2</a> <a href='nope'>n</a>", "bot/x.md": "# x\n"})
+    hub = (out / "index.html").read_text(encoding="utf-8")
+    assert "href='bot'" in hub and "href='bot/'" in hub and "href='nope'" not in hub
+
+
+def test_site_deploy_runs_in_its_own_job_after_the_artifact_is_finalized():
+    # Behaviour seen live (run 48854486207, 48854955668): deploy-pages in the same job as the upload queried the
+    # artifact list ~0.4 s after finalisation, found 0 artifacts and failed; a rerun then found 2 and failed again.
+    import yaml
+
+    site = yaml.safe_load((Path(__file__).resolve().parent.parent / ".github" / "workflows" / "site.yml").read_text(encoding="utf-8"))
+    build, deploy = site["jobs"]["build"], site["jobs"].get("deploy")
+    assert not any(st.get("uses", "").startswith("actions/deploy-pages") for st in build["steps"])
+    assert deploy is not None and deploy["needs"] == "build"
+    assert [st.get("uses") for st in deploy["steps"]] == [None, "actions/deploy-pages@v4"]
+    assert deploy["if"] == "needs.build.outputs.deploy == 'true'"
+    assert build["outputs"]["deploy"] == "${{ steps.gate.outputs.deploy }}"
+    assert deploy["environment"]["name"] == "github-pages"
+    assert "environment" not in build  # one deployment record per run, created by the job that deploys
+    # Builds are serialised in `pages`; deploys need their own queue so an older build's deploy cannot land after a newer one.
+    assert deploy["concurrency"] == {"group": "pages-deploy", "cancel-in-progress": False}
+
+
+def test_deploy_skips_a_superseded_build_and_deploys_when_current_or_lookup_fails(tmp_path):
+    # Behavioural: run the real freshness step with a fake `gh`. Job start order is not guaranteed, so an older build must not land last.
+    import os, subprocess, yaml
+
+    site = yaml.safe_load((Path(__file__).resolve().parent.parent / ".github" / "workflows" / "site.yml").read_text(encoding="utf-8"))
+    fresh = site["jobs"]["deploy"]["steps"][0]
+    assert fresh["id"] == "fresh" and site["jobs"]["deploy"]["steps"][1]["if"] == "steps.fresh.outputs.fresh == 'true'"
+    gh = tmp_path / "gh"
+    gh.write_text('#!/bin/sh\ncase "$*" in *ops-state*) [ -n "$FAKE_OPS" ] && echo "$FAKE_OPS" || exit 1;; *) [ -n "$FAKE_MAIN" ] && echo "$FAKE_MAIN" || exit 1;; esac\n')
+    gh.chmod(0o755)
+
+    def run(ops, main, ref="main"):
+        out = tmp_path / "out"
+        out.write_text("")
+        env = {"PATH": f"{tmp_path}:{os.environ['PATH']}", "GITHUB_OUTPUT": str(out), "GITHUB_REPOSITORY": "o/r", "GITHUB_REF_NAME": ref,
+               "BUILT_OPS": "o1", "BUILT_SHA": "m1", "DEFAULT": "main", "FAKE_OPS": ops, "FAKE_MAIN": main}
+        subprocess.run(["bash", "-e", "-c", fresh["run"]], env=env, check=True, capture_output=True)
+        return out.read_text().strip()
+
+    assert run("o1", "m1") == "fresh=true"
+    assert run("o2", "m1") == "fresh=false"  # ledger moved on
+    assert run("o1", "m2") == "fresh=false"  # main moved on
+    assert run("", "") == "fresh=true"  # lookup failure deploys
+    assert run("o1", "m2", ref="ops-state") == "fresh=true"  # an ops-state push builds at its own sha
