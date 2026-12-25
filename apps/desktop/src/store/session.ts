@@ -1,4 +1,4 @@
-import type { ConnectionState } from '@hermes/shared'
+import { type ConnectionState, LOCAL_CONNECTION_ID } from '@hermes/shared'
 import { atom, computed } from 'nanostores'
 
 import { setApiRequestLocalMode } from '@/api/client'
@@ -27,6 +27,17 @@ import {
 } from '@/lib/storage'
 import type { SessionInfo, UsageStats } from '@/types/hermes'
 
+import {
+  COMPOSER_MODEL_KEY,
+  COMPOSER_MODEL_SOURCE_KEY,
+  COMPOSER_PROVIDER_KEY,
+  composerScopeForConnection,
+  composerScopeForOwner,
+  composerStorageScope,
+  mergeLegacyLocalPick,
+  storedComposerString,
+  storedEarlierPick
+} from './composer-scope'
 import { $removedSessionIds, isSessionRemovalPending, tombstoneRowIds } from './session-removal'
 import type { SessionOwnerRoute, SessionOwnerScope } from './session-request-router'
 import { clearUnreadOnOpen } from './session-unread-remote'
@@ -42,15 +53,6 @@ export interface ComposerModelSelection {
 
 const WORKSPACE_CWD_KEY = 'hermes.desktop.workspace-cwd'
 
-// The composer's model/effort/fast is sticky UI state, NOT the profile default
-// (that lives in Settings → Model). Persisting it in localStorage makes a pick
-// follow across Cmd+N and app restarts instead of snapping back to the default.
-// Model/provider/source are scoped to the remote (connection, profile) owner so
-// a provider authenticated on one profile cannot contaminate another profile's
-// session.create. Local/single-backend users retain the historical bare keys.
-const COMPOSER_MODEL_KEY = 'hermes.desktop.composer.model'
-const COMPOSER_PROVIDER_KEY = 'hermes.desktop.composer.provider'
-const COMPOSER_MODEL_SOURCE_KEY = 'hermes.desktop.composer.model-source'
 const COMPOSER_EFFORT_KEY = 'hermes.desktop.composer.reasoning-effort'
 const COMPOSER_FAST_KEY = 'hermes.desktop.composer.fast'
 const COMPOSER_SERVICE_TIER_KEY = 'hermes.desktop.composer.service-tier'
@@ -61,31 +63,8 @@ const COMPOSER_SERVICE_TIER_KEY = 'hermes.desktop.composer.service-tier'
 // paint, but must not be written through the previous backend's storage key.
 let composerSelectionScope: string | null = ''
 
-function composerScopeForConnection(connection: HermesConnection | null): string | null {
-  if (!connection) {
-    return null
-  }
-
-  // Electron may infer the sole `local` registry id onto the ordinary primary
-  // descriptor. That remains the legacy single-backend path: only an explicit
-  // registry-scoped route earns a new namespace.
-  if (connection.mode !== 'remote' && !connection.registryScoped) {
-    return ''
-  }
-
-  if (connection.connectionId) {
-    return `.registry.${encodeURIComponent(connection.connectionId)}.${encodeURIComponent(connection.profile || 'default')}`
-  }
-
-  return connectionScopeSuffix(connection)
-}
-
 function composerSelectionKey(base: string): string | null {
-  return composerSelectionScope === null ? null : `${base}${composerSelectionScope}`
-}
-
-function storedComposerString(base: string, scope = composerSelectionScope): string | null {
-  return scope === null ? null : storedString(`${base}${scope}`)
+  return composerSelectionScope === null ? null : `${base}${composerStorageScope(composerSelectionScope)}`
 }
 
 // The last chat the user had open, so a relaunch lands back on it instead of an
@@ -1429,8 +1408,8 @@ export function getSessionOwnerHint(
 // clears it and resets the retry counter. Null whenever the active route has a
 // healthy, in-flight, or still-auto-retrying resume.
 export const $resumeExhaustedSessionId = atom<string | null>(null)
-export const $currentModel = atom(storedComposerString(COMPOSER_MODEL_KEY) ?? '')
-export const $currentProvider = atom(storedComposerString(COMPOSER_PROVIDER_KEY) ?? '')
+export const $currentModel = atom(storedComposerString(COMPOSER_MODEL_KEY, composerSelectionScope) ?? '')
+export const $currentProvider = atom(storedComposerString(COMPOSER_PROVIDER_KEY, composerSelectionScope) ?? '')
 export const $currentReasoningEffort = atom(storedString(COMPOSER_EFFORT_KEY) ?? '')
 export const $currentServiceTier = atom(storedString(COMPOSER_SERVICE_TIER_KEY) ?? '')
 export const $currentFastMode = atom(storedBoolean(COMPOSER_FAST_KEY, false))
@@ -1489,24 +1468,20 @@ export const $contextSuggestions = atom<ContextSuggestion[]>([])
 export const $modelPickerOpen = atom(false)
 export const $sessionPickerOpen = atom(false)
 
-function rescopeComposerSelection(nextScope: string | null): void {
-  if (nextScope === composerSelectionScope) {
+function rescopeComposerSelection(nextScope: string | null, merged = false): void {
+  if (nextScope === composerSelectionScope && !merged) {
     return
   }
 
   composerSelectionScope = nextScope
-  $currentModel.set(storedComposerString(COMPOSER_MODEL_KEY) ?? '')
-  $currentProvider.set(storedComposerString(COMPOSER_PROVIDER_KEY) ?? '')
+  $currentModel.set(storedComposerString(COMPOSER_MODEL_KEY, composerSelectionScope) ?? '')
+  $currentProvider.set(storedComposerString(COMPOSER_PROVIDER_KEY, composerSelectionScope) ?? '')
   $currentModelSource.set(getCurrentModelSource())
 }
 
 /** Publish an exact registry route before active-profile effects can persist a
  * forced default. A registry id is authority even while its descriptive
  * HermesConnection lookup is unavailable. */
-/** The composer storage scope of the (connection, profile) owner. */
-export const composerScopeForOwner = (connectionId: string, profile: string): string =>
-  `.registry.${encodeURIComponent(connectionId)}.${encodeURIComponent(profile.trim() || 'default')}`
-
 export function setComposerSelectionOwner(connectionId: string, profile: string): void {
   rescopeComposerSelection(composerScopeForOwner(connectionId, profile))
 }
@@ -1532,7 +1507,12 @@ export const setConnection = (next: Updater<HermesConnection | null>) => {
     setApiRequestLocalMode(mode === 'local')
   }
 
-  rescopeComposerSelection(composerScopeForConnection($connection.get()))
+  const merged = mergeLegacyLocalPick($connection.get())
+  rescopeComposerSelection(composerScopeForConnection($connection.get()), merged)
+
+  if ($connection.get()?.connectionId === LOCAL_CONNECTION_ID && storedEarlierPick()) {
+    void import('./earlier-model-pick').then(({ offerEarlierPick }) => offerEarlierPick())
+  }
 }
 
 export const setGatewayState = (next: Updater<ConnectionState>) => updateAtom($gatewayState, next)
@@ -1671,6 +1651,7 @@ export const setFreshDraftReady = (next: Updater<boolean>) => updateAtom($freshD
 // keys; re-exported here because session.ts is where new-chat lifecycles rotate
 // it (startFreshSessionDraft) and where most call sites already import from.
 export { $freshDraftKey, rotateFreshDraftKey } from './composer'
+export { composerScopeForOwner } from './composer-scope'
 
 export const setResumeFailedSessionId = (next: Updater<string | null>) => updateAtom($resumeFailedSessionId, next)
 export const setResumeReattachSessionId = (next: Updater<string | null>) => updateAtom($resumeReattachSessionId, next)
@@ -1763,7 +1744,7 @@ const parseComposerModelSource = (source: string | null): ComposerModelSource =>
   source === 'default' || source === 'manual' ? source : ''
 
 export const getCurrentModelSource = (): ComposerModelSource =>
-  parseComposerModelSource(storedComposerString(COMPOSER_MODEL_SOURCE_KEY))
+  parseComposerModelSource(storedComposerString(COMPOSER_MODEL_SOURCE_KEY, composerSelectionScope))
 
 /** The owner's sticky choice, not the runtime/fallback currently painted in the pill. */
 export const getComposerModelSelection = (scope = composerSelectionScope): ComposerModelSelection => ({
@@ -1791,19 +1772,16 @@ export const restoreComposerModelSelection = (): void => {
  *  guess which earlier pick to restore. In the storage of the owner `scope` that saved it, which the answer
  *  can outlive, and only while that exact route is still its saved pick. */
 export const releaseComposerModelSelection = (route: { model: string; provider: string }, scope: null | string) => {
-  if (
-    scope === null ||
-    storedString(`${COMPOSER_MODEL_SOURCE_KEY}${scope}`) !== 'manual' ||
-    storedString(`${COMPOSER_MODEL_KEY}${scope}`) !== route.model ||
-    (storedString(`${COMPOSER_PROVIDER_KEY}${scope}`) ?? '') !== route.provider
-  ) {
+  const saved = getComposerModelSelection(scope)
+
+  if (scope === null || saved.source !== 'manual' || saved.model !== route.model || saved.provider !== route.provider) {
     return
   }
 
-  if (scope === composerSelectionScope) {
+  if (composerSelectionScope !== null && composerStorageScope(scope) === composerStorageScope(composerSelectionScope)) {
     setCurrentModelSource('default')
   } else {
-    persistString(`${COMPOSER_MODEL_SOURCE_KEY}${scope}`, 'default')
+    persistString(`${COMPOSER_MODEL_SOURCE_KEY}${composerStorageScope(scope)}`, 'default')
   }
 }
 
@@ -1820,7 +1798,7 @@ export const setCurrentModelSource = (source: ComposerModelSource) => {
     persistString(key, source || null)
   }
 
-  if (composerSelectionScope === '') { $bareComposerWriteSeq.set($bareComposerWriteSeq.get() + 1) }
+  if (key === COMPOSER_MODEL_SOURCE_KEY) { $bareComposerWriteSeq.set($bareComposerWriteSeq.get() + 1) }
   $currentModelSource.set(source)
 }
 

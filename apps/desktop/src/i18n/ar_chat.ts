@@ -527,6 +527,8 @@ export const arChat = {
     modelSwitchConfirmTitle: (model: string) => `التبديل إلى ${model}؟`,
     modelSwitchConfirmTitleFallback: 'تبديل النموذج؟',
     modelSwitchFailed: 'فشل تبديل النموذج',
+    earlierPickUnused: model => `لم تعد المحادثات الجديدة تستخدم ${model} الذي اخترته سابقًا.`,
+    useEarlierPick: 'استخدامه مجددًا',
     modelSwitchKeepLabel: 'الاحتفاظ بالنموذج الحالي',
     modelSwitchStaleNotice: 'تغيّر الاختيار — لم يتم تطبيق تبديل النموذج.',
     hydrationSyncing: (profile: string) => `جارٍ مزامنة ${profile}\u2026`,

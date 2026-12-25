@@ -545,6 +545,8 @@ export const zhHantChat = {
     modelSwitchConfirmTitle: (model: string) => `切換到 ${model}？`,
     modelSwitchConfirmTitleFallback: '切換模型？',
     modelSwitchFailed: '模型切換失敗',
+    earlierPickUnused: model => `新對話不再使用你先前選擇的 ${model}。`,
+    useEarlierPick: '重新使用',
     modelSwitchKeepLabel: '保留目前模型',
     modelSwitchStaleNotice: '選擇已變更 — 未套用模型切換。',
     hydrationSyncing: (profile: string) => `正在同步 ${profile}\u2026`,

@@ -4480,6 +4480,8 @@ export const ruOverrides = {
     modelSwitchConfirmTitle: (model: string) => `Переключиться на ${model}?`,
     modelSwitchConfirmTitleFallback: 'Сменить модель?',
     modelSwitchFailed: 'Смена модели не удалась',
+    earlierPickUnused: model => `Новые чаты больше не используют ${model}, выбранную вами ранее.`,
+    useEarlierPick: 'Использовать снова',
     modelSwitchKeepLabel: 'Оставить текущую модель',
     modelSwitchStaleNotice: 'Выбор изменился — смена модели не применена.',
     sessionExported: 'Сеанс экспортирован',

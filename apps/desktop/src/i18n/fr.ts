@@ -6118,6 +6118,8 @@ export const frOverrides = {
     modelSwitchConfirmTitle: model => `Passer à ${model} ?`,
     modelSwitchConfirmTitleFallback: 'Changer de modèle ?',
     modelSwitchFailed: 'Échec du changement de modèle',
+    earlierPickUnused: model => `Les nouvelles conversations n’utilisent plus ${model}, choisi précédemment.`,
+    useEarlierPick: 'L’utiliser à nouveau',
     modelSwitchKeepLabel: 'Conserver le modèle actuel',
     modelSwitchStaleNotice: "La sélection a changé — le changement de modèle n'a pas été appliqué.",
     hydrationSyncing: (profile: string) => `Synchronisation de ${profile}…`,

@@ -4812,6 +4812,8 @@ export interface Translations extends NoticeTranslations, BillingTranslations {
     modelSwitchConfirmTitle: (model: string) => string
     modelSwitchConfirmTitleFallback: string
     modelSwitchFailed: string
+    earlierPickUnused: (model: string) => string
+    useEarlierPick: string
     modelSwitchKeepLabel: string
     modelSwitchStaleNotice: string
     hydrationSyncing: (profile: string) => string

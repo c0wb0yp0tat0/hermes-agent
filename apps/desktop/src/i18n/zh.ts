@@ -5286,6 +5286,8 @@ export const zhOverrides = {
     modelSwitchConfirmTitle: (model: string) => `切换到 ${model}？`,
     modelSwitchConfirmTitleFallback: '切换模型？',
     modelSwitchFailed: '模型切换失败',
+    earlierPickUnused: model => `新对话不再使用你之前选择的 ${model}。`,
+    useEarlierPick: '重新使用',
     modelSwitchKeepLabel: '保留当前模型',
     modelSwitchStaleNotice: '选择已更改 — 未应用模型切换。',
     hydrationSyncing: (profile: string) => `正在同步 ${profile}\u2026`,

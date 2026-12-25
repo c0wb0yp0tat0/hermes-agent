@@ -6093,6 +6093,8 @@ export const esOverrides = {
     modelSwitchConfirmTitle: (model: string) => `¿Cambiar a ${model}?`,
     modelSwitchConfirmTitleFallback: '¿Cambiar de modelo?',
     modelSwitchFailed: 'No se pudo cambiar de modelo',
+    earlierPickUnused: model => `Los chats nuevos ya no usan ${model}, que elegiste antes.`,
+    useEarlierPick: 'Volver a usarlo',
     modelSwitchKeepLabel: 'Mantener el modelo actual',
     modelSwitchStaleNotice: 'La selección cambió: no se aplicó el cambio de modelo.',
     hydrationSyncing: (profile: string) => `Sincronizando ${profile}\u2026`,

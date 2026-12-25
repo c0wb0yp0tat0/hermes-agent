@@ -4372,6 +4372,8 @@ export const jaOverrides = {
     modelSwitchConfirmTitle: (model: string) => `${model} に切り替えますか？`,
     modelSwitchConfirmTitleFallback: 'モデルを切り替えますか？',
     modelSwitchFailed: 'モデルの切り替えに失敗しました',
+    earlierPickUnused: model => `以前選択した ${model} は、新しいチャットでは使われなくなりました。`,
+    useEarlierPick: 'もう一度使う',
     modelSwitchKeepLabel: '現在のモデルを維持',
     modelSwitchStaleNotice: '選択が変更されたため、モデルの切り替えは適用されませんでした。',
     hydrationSyncing: (profile: string) => `${profile} を同期中\u2026`,

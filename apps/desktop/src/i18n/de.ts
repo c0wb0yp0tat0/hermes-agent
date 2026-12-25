@@ -6111,6 +6111,8 @@ export const deOverrides = {
     modelSwitchConfirmTitle: (model: string) => `Zu ${model} wechseln?`,
     modelSwitchConfirmTitleFallback: 'Modell wechseln?',
     modelSwitchFailed: 'Modellwechsel fehlgeschlagen',
+    earlierPickUnused: model => `Neue Chats verwenden ${model}, das du früher ausgewählt hast, nicht mehr.`,
+    useEarlierPick: 'Wieder verwenden',
     modelSwitchKeepLabel: 'Aktuelles Modell behalten',
     modelSwitchStaleNotice: 'Auswahl geändert – der Modellwechsel wurde nicht angewendet.',
     hydrationSyncing: (profile: string) => `Synchronisiert ${profile}…`,

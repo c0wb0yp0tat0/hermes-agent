@@ -5365,6 +5365,8 @@ export const en: Translations = {
     modelSwitchConfirmTitle: (model: string) => `Switch to ${model}?`,
     modelSwitchConfirmTitleFallback: 'Switch models?',
     modelSwitchFailed: 'Model switch failed',
+    earlierPickUnused: model => `New chats no longer use ${model}, which you picked earlier.`,
+    useEarlierPick: 'Use it again',
     modelSwitchKeepLabel: 'Keep current model',
     modelSwitchStaleNotice: 'Selection changed — the model switch was not applied.',
     hydrationSyncing: (profile: string) => `Syncing ${profile}\u2026`,
