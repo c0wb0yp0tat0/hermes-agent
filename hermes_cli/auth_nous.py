@@ -1932,9 +1932,7 @@ def _login_nous(args, pconfig: ProviderConfig) -> None:
         _save_model_choice, _sync_nous_pool_from_auth_store, _update_config_for_provider,
         _write_shared_nous_state, format_auth_error)
     timeout_seconds = getattr(args, "timeout", None) or 15.0
-    ca_bundle = (
-        getattr(args, "ca_bundle", None) or os.getenv("HERMES_CA_BUNDLE")
-        or os.getenv("SSL_CERT_FILE"))
+    ca_bundle = getattr(args, "ca_bundle", None) or os.getenv("HERMES_CA_BUNDLE") or os.getenv("SSL_CERT_FILE")
     try:
         auth_state = _offer_shared_nous_import(timeout_seconds)
         if auth_state is None:
@@ -1957,6 +1955,8 @@ def _login_nous(args, pconfig: ProviderConfig) -> None:
         handoff = drain()  # a replaced free tier hands its apps over once both saves land
         _sync_nous_pool_from_auth_store()
         from hermes_cli.anon_auth import settle_after_upgrade
+        # Settle against what ran before: the picker below decides whether chats move to Nous.
+        _restore_active_provider(prior_active_provider)
         settle_after_upgrade(auth_state)  # a config left on the free tier's route moves to the account
         print()
         print("Login successful!")

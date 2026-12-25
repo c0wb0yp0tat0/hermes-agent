@@ -110,3 +110,48 @@ def test_auth_add_nous_forces_fresh_device_login_when_profile_already_signed_in(
 
     assert asked == []
     assert len(fresh_logins) == 1
+
+
+def _upgrade(monkeypatch):
+    assert anon_auth.upgrade_guest(SimpleNamespace(no_browser=True, timeout=None)) == 0
+
+
+FREE = {"allowed": False, "has_active_subscription": False, "active_subscription_is_paid": False}
+OUT_OF_CREDITS = {"allowed": False, "has_active_subscription": True, "active_subscription_is_paid": True}
+PAID = {"allowed": True, "has_active_subscription": True, "active_subscription_is_paid": True}
+
+
+@pytest.mark.parametrize("surface, access, env, other_login, default", [
+    (_upgrade, FREE, {}, False, FREE_PICK),
+    (_auth_add, FREE, {}, False, FREE_PICK),
+    (_upgrade, PAID, {}, False, None),
+    (_upgrade, OUT_OF_CREDITS, {}, False, None),
+    (_upgrade, None, {}, False, None),
+    (_upgrade, FREE, {"OPENROUTER_API_KEY": "sk-or-v1-0123456789abcdef"}, False, None),
+    (_upgrade, FREE, {"HERMES_MODEL": "own/model"}, False, None),
+    (_upgrade, FREE, {}, True, None),
+    (_terminal_login, FREE, {}, False, None),
+], ids=["free", "free, auth add", "paying", "subscriber out of credits", "tier unreadable", "another provider's key",
+        "model from the environment", "another provider's login", "hermes model, then Skip"])
+def test_only_a_free_account_with_no_model_anywhere_gets_the_free_pick(
+        portal, free_account, monkeypatch, surface, access, env, other_login, default):
+    """#176084: with no ``model`` block the first message went to the paid built-in default."""
+    from hermes_cli import auth, models, nous_account
+    from hermes_cli.config import read_raw_config
+    nous_account.reset_nous_portal_account_info_cache()
+    monkeypatch.setattr(nous_account, "_fetch_nous_account_info", lambda *a: {"paid_service_access": access} if access else {})
+    monkeypatch.setattr(models, "check_nous_free_tier",
+                        lambda **kw: nous_account.get_nous_portal_account_info(force_fresh=True).is_free_tier)
+    monkeypatch.setattr(auth, "_nous_device_code_login", lambda **kw: _account())
+    monkeypatch.setattr(auth_nous, "_nous_device_code_login", lambda **kw: _account())
+    for name, value in env.items():
+        monkeypatch.setenv(name, value)
+    if other_login:
+        with auth._auth_store_lock():
+            store = auth._load_auth_store()
+            auth._save_provider_state(store, "openai-codex", {"tokens": {"access_token": "t", "refresh_token": "r"}})
+            auth._save_auth_store(store)
+
+    surface(monkeypatch)
+
+    assert (read_raw_config().get("model") or {}).get("default") == default
