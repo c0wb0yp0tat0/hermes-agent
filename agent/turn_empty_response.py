@@ -42,28 +42,26 @@ def _latest_user_display_kind(messages: list[dict[str, Any]]) -> str | None:
     return None
 
 
-def _is_machinery_user_row(msg: dict[str, Any]) -> bool:
+def _is_machinery_user_row(msg: dict[str, Any], api_turn: bool) -> bool:
     """True for a persisted user row that is a notice, not a person's words.
 
-    An API caller's prompt is persisted as ``internal_notification`` but declares
-    ``display_metadata.presentation == "user"`` (gateway.session_ingress): it runs as an
-    internal event yet it is the caller's own prompt, so it must keep the empty-response
-    ladder instead of ending silently.
+    An API caller's prompt runs as an internal event, so its row is an ``internal_notification`` too; it
+    declares ``presentation: user`` (gateway.session_ingress) and keeps the empty-response ladder. Only on
+    an API turn: every other internal event with an undeclared producer (a plugin's wake, a ``/loop`` tick)
+    persists the same declaration, and an empty reply there still means "nothing to add".
     """
     if msg.get("display_kind") not in MACHINERY_DISPLAY_KINDS:
         return False
     meta = msg.get("display_metadata")
-    return not (isinstance(meta, dict) and meta.get(PRESENTATION_KEY) == USER_PRESENTATION)
+    return not (api_turn and isinstance(meta, dict) and meta.get(PRESENTATION_KEY) == USER_PRESENTATION)
 
 
-def _notification_turn_without_tool_round(messages: list[dict[str, Any]]) -> bool:
+def _notification_turn_without_tool_round(messages: list[dict[str, Any]], *, api_turn: bool = False) -> bool:
     """True when the latest user row is a machinery turn no tool has followed.
 
     Scans back to the turn's user row: a ``tool`` row first means the model already
     acted on the notice (mid-task, keeps the full empty-response ladder), and any
     other user row (a steer, a recovery nudge) is the message the model is answering.
-    A machinery display kind with a declared user presentation is a person's prompt,
-    not a notice.
     """
     for msg in reversed(messages):
         if not isinstance(msg, dict):
@@ -71,7 +69,7 @@ def _notification_turn_without_tool_round(messages: list[dict[str, Any]]) -> boo
         if msg.get("role") == "tool":
             return False
         if msg.get("role") == "user":
-            return _is_machinery_user_row(msg)
+            return _is_machinery_user_row(msg, api_turn)
     return False
 
 
@@ -264,7 +262,8 @@ def _machinery_quiet_exit(agent: Any, assistant_message: Any, finish_reason: str
     did not announce a tool call: ``finish_reason="tool_calls"`` with no payload is a dropped
     action, so it keeps the ladder below, whose re-prompt recovers it.
     """
-    if finish_reason == "tool_calls" or not _notification_turn_without_tool_round(messages):
+    api_turn = getattr(agent, "platform", None) == "api_server"
+    if finish_reason == "tool_calls" or not _notification_turn_without_tool_round(messages, api_turn=api_turn):
         return False
     logger.info(
         "Empty response on a machinery turn (%s): ending the turn without a reply",
