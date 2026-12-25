@@ -1,0 +1,88 @@
+name: seat-kit
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  kit:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { runner: ubuntu-latest, seat: github-ubuntu }
+          - { runner: rig, seat: pve1-rig }
+          - { runner: loom, seat: p0tat0-loom }
+          - { runner: windows-latest, seat: github-windows }
+          - { runner: avrea-ubuntu-latest-2-vcpu, seat: avrea-linux-x64 }
+          - { runner: avrea-ubuntu-latest-arm-2-vcpu, seat: avrea-linux-arm64 }
+          - { runner: avrea-macos-26-8-vcpu, seat: avrea-macos }
+          - { runner: avrea-windows-2025-2-vcpu, seat: avrea-windows }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            kit
+            probes
+            tools
+      - name: Python 3.15.2
+        shell: bash
+        run: |
+          export HOME="$PWD/.home"; mkdir -p "$HOME"
+          curl -LsSf https://astral.sh/uv/install.sh | env UV_INSTALL_DIR="$HOME/.local/bin" sh
+          "$HOME/.local/bin/uv" python install 3.15.2
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - name: Seat kit on ${{ matrix.seat }}
+        shell: bash
+        run: |
+          export PYTHON="uv run --no-project --python 3.15.2 -- python"
+          bash kit/SEAT-KIT.sh --verify 2>&1 | tee "kit-${{ matrix.seat }}.log"
+          grep -aq '^SEAT-KIT: KITTED' "kit-${{ matrix.seat }}.log" || { echo "seat not kitted"; exit 1; }
+          grep -aE 'SEAT_RECEIPT|kit_sha256|^  (present|MISSING)' "kit-${{ matrix.seat }}.log" | tail -6
+      - name: Attack battery, uncaptured
+        # The kit captures the battery's output, so a battery that dies before printing its verdict
+        # is a silent red seat. This step runs it with the output visible, which is the only way to
+        # see whether it dies and where.
+        if: always()
+        continue-on-error: true
+        shell: bash
+        run: |
+          export PYTHON="uv run --no-project --python 3.15.2 -- python"
+          echo "uname: $(uname -srm)  python: $($PYTHON -c 'import platform;print(platform.python_version())' 2>&1)"
+          set -o pipefail
+          CYCLES=20 bash kit/run-attack-battery.sh 2>&1 | tail -30
+          echo "battery exit: ${PIPESTATUS[0]}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: seat-kit-${{ matrix.seat }}
+          path: kit-${{ matrix.seat }}.log
+
+  wsl:
+    # Windows is two end-user slices, not one: the native Git-Bash seat above, and the same machine
+    # inside WSL2, which is what a great many users actually run. They have different userlands and
+    # different path semantics, so the kit must be shown to pass in both or the claim is half true.
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            kit
+            probes
+            tools
+      - name: Provision WSL2 (Ubuntu)
+        shell: pwsh
+        run: |
+          wsl --status
+          wsl --install --no-launch --distribution Ubuntu 2>$null
+          wsl -d Ubuntu -- bash -lc "uname -srm; python3 --version || sudo apt-get update -qq && sudo apt-get install -y -qq python3"
+      - name: Seat kit inside WSL2
+        shell: pwsh
+        run: |
+          # Run from the LINUX filesystem, not /mnt/d. DrvFs makes every small file operation cross
+          # the Windows boundary, and an I/O-heavy kit goes from ~40s to minutes. Copying first is
+          # what any WSL user does in practice, so the seat should be measured the way it is used.
+          $repo = "$env:GITHUB_WORKSPACE" -replace '\\','/' -replace '^C:','/mnt/c' -replace '^D:','/mnt/d'
+          wsl -d Ubuntu -- bash -lc "rm -rf ~/seat && mkdir -p ~/seat && cp -a '$repo/.' ~/seat/ && cd ~/seat && time bash kit/SEAT-KIT.sh --verify 2>&1 | tail -25"

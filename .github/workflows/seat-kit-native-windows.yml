@@ -1,0 +1,33 @@
+name: seat-kit-native-windows
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  kit:
+    runs-on: [self-hosted, Windows]
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            kit
+            probes
+            tools
+      - name: Seat kit in WSL2 UbuntuProbe on c0wb0y
+        shell: cmd
+        run: |
+          for /f %%i in ('wsl.exe -d UbuntuProbe -- wslpath -u "%CD%"') do set WSLDIR=%%i
+          echo WSLDIR=%WSLDIR%
+          wsl.exe -d UbuntuProbe -- bash -lc "cd %WSLDIR% && export PYTHON=python3 && bash kit/SEAT-KIT.sh --verify 2>&1 | tee kit-native-windows-wsl.log; grep -aq '^SEAT-KIT: KITTED' kit-native-windows-wsl.log"
+      - name: Attack battery, uncaptured
+        if: always()
+        shell: cmd
+        run: |
+          for /f %%i in ('wsl.exe -d UbuntuProbe -- wslpath -u "%CD%"') do set WSLDIR=%%i
+          wsl.exe -d UbuntuProbe -- bash -lc "cd %WSLDIR% && export PYTHON=python3 && CYCLES=20 bash kit/run-attack-battery.sh 2>&1 | tail -30"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: seat-kit-native-windows
+          path: kit-native-windows-wsl.log

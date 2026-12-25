@@ -1,0 +1,62 @@
+name: ark-probes-extras2
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  rig:
+    name: extras2 / rig
+    runs-on: [self-hosted, linux, x64, rig]
+    timeout-minutes: 40
+    steps:
+      - name: fetch trees
+        shell: bash
+        run: |
+          set -e
+          rm -rf base abcd b2 swap *.tgz
+          curl -sL -o base.tgz https://github.com/c0wb0yp0tat0/the-elephant/archive/cfac0dc70d9b0d91e16d4c69f3e890ec57585fb2.tar.gz
+          curl -sL -o abcd.tgz https://github.com/xngg1021/the-elephant/archive/b2b55dca5e6b665f7656e6cca99d381c60cbb0af.tar.gz
+          curl -sL -o b2.tgz https://github.com/c0wb0yp0tat0/the-elephant/archive/758a9334df380c23cac9b6e937527a9bc1db23e2.tar.gz
+          mkdir base abcd b2 swap
+          tar xzf base.tgz -C base --strip-components=1
+          tar xzf abcd.tgz -C abcd --strip-components=1
+          tar xzf b2.tgz -C b2 --strip-components=1
+          cp -a abcd/. swap/
+          cp b2/proto/fams/index.py swap/proto/fams/index.py
+          echo aW1wb3J0IHN5cywgcmFuZG9tLCBqc29uCnN5cy5wYXRoLmluc2VydCgwLCAnYmFzZS9wcm90bycpCmZyb20gZmFtcy5pbmRleCBpbXBvcnQgRmFpbHVyZUluZGV4IGFzIEJhc2VJbmRleApzeXMucGF0aC5pbnNlcnQoMCwgJ2IyL3Byb3RvJykKCmRlZiBidWlsZChjbHMpOgogICAgaWR4ID0gY2xzKCkKICAgICMgZHVwbGljYXRlcyBpbiBhIGRlbGliZXJhdGUgb3JkZXI6IHJvd2lkIG9yZGVyIG11c3QgYmUgcHJlc2VydmVkCiAgICBuYW1lcyA9IFtmJ0ZpbGUgYS5weTp7aX0nIGZvciBpIGluIHJhbmdlKDQwMDApXQogICAgZm9yIGksIG4gaW4gZW51bWVyYXRlKG5hbWVzKToKICAgICAgICBpZHguYWRkKG4sICdmaXgnLCAnb3BlcmF0b3InLCBzdHIoaSkpCiAgICBmb3IgaSBpbiAoNSwgMywgMSwgMCwgMik6ICAgIyBkdXBsaWNhdGUgcm93cywgb3V0IG9mIG51bWVyaWMgb3JkZXIKICAgICAgICBpZHguYWRkKG5hbWVzWzEwMCArIGldLCAnZml4MicsICdvcGVyYXRvcicsIGYnZHVwe2l9JykKICAgICMgZGlzdGluY3Qta2V5IHNpZ25hdHVyZXMKICAgIGZvciBpIGluIHJhbmdlKDAsIDIwMCk6CiAgICAgICAgaWR4LmFkZChmJ3VuaXF1ZSB0b2t7aX0gZXJyb3IgRXtpfScsICdmaXgnLCAnb3BlcmF0b3InLCBmJ3V7aX0nKQogICAgcmV0dXJuIGlkeCwgbmFtZXMKCmltcG9ydCBpbXBvcnRsaWIudXRpbApkZWYgbG9hZChwYXRoLCBuYW1lKToKICAgIHNwZWMgPSBpbXBvcnRsaWIudXRpbC5zcGVjX2Zyb21fZmlsZV9sb2NhdGlvbihuYW1lLCBwYXRoKQogICAgbSA9IGltcG9ydGxpYi51dGlsLm1vZHVsZV9mcm9tX3NwZWMoc3BlYyk7IHNwZWMubG9hZGVyLmV4ZWNfbW9kdWxlKG0pOyByZXR1cm4gbQoKYmFzZV9tb2QgPSBsb2FkKCdiYXNlL3Byb3RvL2ZhbXMvaW5kZXgucHknLCAnYmFzZV9pbmRleCcpCmIyX21vZCA9IGxvYWQoJ2IyL3Byb3RvL2ZhbXMvaW5kZXgucHknLCAnYjJfaW5kZXgnKQpiaSwgbmFtZXMgPSBidWlsZChiYXNlX21vZC5GYWlsdXJlSW5kZXgpCmIyLCBfID0gYnVpbGQoYjJfbW9kLkZhaWx1cmVJbmRleCkKcm5kID0gcmFuZG9tLlJhbmRvbSg0MikKcXMgPSBbbmFtZXNbMF0sIG5hbWVzWzEwMF0sIG5hbWVzWzEwM10sIG5hbWVzWzVdLCBuYW1lc1szOTk5XV0gKyBbbmFtZXNbcm5kLnJhbmRyYW5nZSg0MDAwKV0gZm9yIF8gaW4gcmFuZ2UoMzApXQpxcyArPSBbZidGaWxlIGEucHk6e3JuZC5yYW5kcmFuZ2UoNDAwMCl9JyBmb3IgXyBpbiByYW5nZSgxMCldICsgW2Ynbm8tc3VjaCBzaWcge2l9JyBmb3IgaSBpbiByYW5nZSg1KV0KYmFkID0gMApmb3IgcSBpbiBxczoKICAgIGEgPSBiaS5sb29rdXAocSk7IGIgPSBiMi5sb29rdXAocSkKICAgIGlmIGEgIT0gYjoKICAgICAgICBiYWQgKz0gMTsgcHJpbnQoJ0RJRkYnLCBxLCBsZW4oYSksIGxlbihiKSkKcHJpbnQoJ3F1ZXJpZXMnLCBsZW4ocXMpLCAnZGlmZnMnLCBiYWQpCiMgb3JkZXIgY2hlY2sgb24gYSBkdXBsaWNhdGUgcm93IHNldApyID0gYjIubG9va3VwKG5hbWVzWzEwMF0pOyBwcmludCgnZHVwIHJvd3MnLCBbKHhbJ3JlZiddLCB4WydmaXgnXSkgZm9yIHggaW4gcl0pCg== | base64 -d > equiv_runner.py
+          echo aW1wb3J0IGpzb24sIHN5cwpyb290ID0gc3lzLmFyZ3ZbMV0Kc3lzLnBhdGguaW5zZXJ0KDAsIHJvb3QgKyAnL3Byb3RvJykKZnJvbSBmYW1zLmluZGV4IGltcG9ydCBGYWlsdXJlSW5kZXgsIGRlZHVwX3NpZ25hdHVyZQppbXBvcnQgcmUKCk4gPSA4MDAwCmlkeCA9IEZhaWx1cmVJbmRleCgpCm5hbWVzID0gW2YnRmlsZSBhLnB5OntpfScgZm9yIGkgaW4gcmFuZ2UoTildCmZvciBqLCBuIGluIGVudW1lcmF0ZShuYW1lcyk6CiAgICBpZHguYWRkKG4sICdmaXgnLCAnb3BlcmF0b3InLCBzdHIoaikpCmRiID0gaWR4LmRiCnNpZyA9IG5hbWVzWy0xXQprZXkgPSBkZWR1cF9zaWduYXR1cmUoc2lnKQoKZGVmIHN0ZXBzX29mKHNxbCwgcGFyYW1zKToKICAgIHN0ID0gWzBdCiAgICBkZWYgdGljaygpOgogICAgICAgIHN0WzBdICs9IDEKICAgICAgICByZXR1cm4gMAogICAgZGIuc2V0X3Byb2dyZXNzX2hhbmRsZXIodGljaywgMSkKICAgIHIgPSBkYi5leGVjdXRlKHNxbCwgcGFyYW1zKS5mZXRjaGFsbCgpCiAgICBkYi5zZXRfcHJvZ3Jlc3NfaGFuZGxlcihOb25lLCAwKQogICAgcmV0dXJuIHN0WzBdLCBsZW4ocikKCm91dCA9IHt9Cm91dFsnY3Jvd2RlZF9wcm9iZSddID0gc3RlcHNfb2YoIlNFTEVDVCAxIEZST00gZGVkdXBfa2V5cyBXSEVSRSBka2V5PT8gTElNSVQgMSBPRkZTRVQgMjU2IiwgKGtleSwpKQp0b2tzID0gcmUuZmluZGFsbChyJyg/PCFbQS1aYS16MC05XSkoPzpbMC05XXsxLDE4fXxbMC05QS1GYS1mXXs0MH0pKD8hW0EtWmEtejAtOV0pJywgc2lnKQp0b2sgPSBzb3J0ZWQoZGljdC5mcm9ta2V5cyh0b2tzKSwga2V5PWxlbiwgcmV2ZXJzZT1UcnVlKVswXQpvdXRbJ3Rva2VuJ10gPSB0b2sKb3V0WydmdHNfcHJvYmUnXSA9IHN0ZXBzX29mKCJTRUxFQ1QgMSBGUk9NIGZhaWx1cmVzIFdIRVJFIHNpZ25hdHVyZSBNQVRDSCA/IExJTUlUIDEgT0ZGU0VUIDE2IiwgKHRvaywpKQpvdXRbJ2Z0c19qb2luJ10gPSBzdGVwc19vZigiU0VMRUNUIHNpZ25hdHVyZSwgZml4LCBvd25lciwgcmVmIEZST00gZmFpbHVyZXMgV0hFUkUgc2lnbmF0dXJlIE1BVENIID8gQU5EIHNpZ25hdHVyZT0/IE9SREVSIEJZIHJvd2lkIiwgKHRvaywgc2lnKSkKc3QgPSBbMF0KZGVmIHRpY2soKToKICAgIHN0WzBdICs9IDEKICAgIHJldHVybiAwCmRiLnNldF9wcm9ncmVzc19oYW5kbGVyKHRpY2ssIDEpCnIgPSBpZHgubG9va3VwKHNpZykKZGIuc2V0X3Byb2dyZXNzX2hhbmRsZXIoTm9uZSwgMCkKb3V0WydmdWxsX2xvb2t1cCddID0gKHN0WzBdLCBsZW4ocikpCnByaW50KGpzb24uZHVtcHMob3V0KSkK | base64 -d > breakdown.py
+      - name: equivalence check
+        shell: bash
+        run: python3 -IB equiv_runner.py
+      - name: breakdown attribution
+        shell: bash
+        run: |
+          for t in base abcd b2 swap; do echo "== $t"; python3 -IB breakdown.py $t; done
+  loom:
+    name: extras2 / loom
+    runs-on: [self-hosted, linux, x64, loom]
+    timeout-minutes: 40
+    steps:
+      - name: fetch trees
+        shell: bash
+        run: |
+          set -e
+          rm -rf base abcd b2 swap *.tgz
+          curl -sL -o base.tgz https://github.com/c0wb0yp0tat0/the-elephant/archive/cfac0dc70d9b0d91e16d4c69f3e890ec57585fb2.tar.gz
+          curl -sL -o abcd.tgz https://github.com/xngg1021/the-elephant/archive/b2b55dca5e6b665f7656e6cca99d381c60cbb0af.tar.gz
+          curl -sL -o b2.tgz https://github.com/c0wb0yp0tat0/the-elephant/archive/758a9334df380c23cac9b6e937527a9bc1db23e2.tar.gz
+          mkdir base abcd b2 swap
+          tar xzf base.tgz -C base --strip-components=1
+          tar xzf abcd.tgz -C abcd --strip-components=1
+          tar xzf b2.tgz -C b2 --strip-components=1
+          cp -a abcd/. swap/
+          cp b2/proto/fams/index.py swap/proto/fams/index.py
+          echo aW1wb3J0IHN5cywgcmFuZG9tLCBqc29uCnN5cy5wYXRoLmluc2VydCgwLCAnYmFzZS9wcm90bycpCmZyb20gZmFtcy5pbmRleCBpbXBvcnQgRmFpbHVyZUluZGV4IGFzIEJhc2VJbmRleApzeXMucGF0aC5pbnNlcnQoMCwgJ2IyL3Byb3RvJykKCmRlZiBidWlsZChjbHMpOgogICAgaWR4ID0gY2xzKCkKICAgICMgZHVwbGljYXRlcyBpbiBhIGRlbGliZXJhdGUgb3JkZXI6IHJvd2lkIG9yZGVyIG11c3QgYmUgcHJlc2VydmVkCiAgICBuYW1lcyA9IFtmJ0ZpbGUgYS5weTp7aX0nIGZvciBpIGluIHJhbmdlKDQwMDApXQogICAgZm9yIGksIG4gaW4gZW51bWVyYXRlKG5hbWVzKToKICAgICAgICBpZHguYWRkKG4sICdmaXgnLCAnb3BlcmF0b3InLCBzdHIoaSkpCiAgICBmb3IgaSBpbiAoNSwgMywgMSwgMCwgMik6ICAgIyBkdXBsaWNhdGUgcm93cywgb3V0IG9mIG51bWVyaWMgb3JkZXIKICAgICAgICBpZHguYWRkKG5hbWVzWzEwMCArIGldLCAnZml4MicsICdvcGVyYXRvcicsIGYnZHVwe2l9JykKICAgICMgZGlzdGluY3Qta2V5IHNpZ25hdHVyZXMKICAgIGZvciBpIGluIHJhbmdlKDAsIDIwMCk6CiAgICAgICAgaWR4LmFkZChmJ3VuaXF1ZSB0b2t7aX0gZXJyb3IgRXtpfScsICdmaXgnLCAnb3BlcmF0b3InLCBmJ3V7aX0nKQogICAgcmV0dXJuIGlkeCwgbmFtZXMKCmltcG9ydCBpbXBvcnRsaWIudXRpbApkZWYgbG9hZChwYXRoLCBuYW1lKToKICAgIHNwZWMgPSBpbXBvcnRsaWIudXRpbC5zcGVjX2Zyb21fZmlsZV9sb2NhdGlvbihuYW1lLCBwYXRoKQogICAgbSA9IGltcG9ydGxpYi51dGlsLm1vZHVsZV9mcm9tX3NwZWMoc3BlYyk7IHNwZWMubG9hZGVyLmV4ZWNfbW9kdWxlKG0pOyByZXR1cm4gbQoKYmFzZV9tb2QgPSBsb2FkKCdiYXNlL3Byb3RvL2ZhbXMvaW5kZXgucHknLCAnYmFzZV9pbmRleCcpCmIyX21vZCA9IGxvYWQoJ2IyL3Byb3RvL2ZhbXMvaW5kZXgucHknLCAnYjJfaW5kZXgnKQpiaSwgbmFtZXMgPSBidWlsZChiYXNlX21vZC5GYWlsdXJlSW5kZXgpCmIyLCBfID0gYnVpbGQoYjJfbW9kLkZhaWx1cmVJbmRleCkKcm5kID0gcmFuZG9tLlJhbmRvbSg0MikKcXMgPSBbbmFtZXNbMF0sIG5hbWVzWzEwMF0sIG5hbWVzWzEwM10sIG5hbWVzWzVdLCBuYW1lc1szOTk5XV0gKyBbbmFtZXNbcm5kLnJhbmRyYW5nZSg0MDAwKV0gZm9yIF8gaW4gcmFuZ2UoMzApXQpxcyArPSBbZidGaWxlIGEucHk6e3JuZC5yYW5kcmFuZ2UoNDAwMCl9JyBmb3IgXyBpbiByYW5nZSgxMCldICsgW2Ynbm8tc3VjaCBzaWcge2l9JyBmb3IgaSBpbiByYW5nZSg1KV0KYmFkID0gMApmb3IgcSBpbiBxczoKICAgIGEgPSBiaS5sb29rdXAocSk7IGIgPSBiMi5sb29rdXAocSkKICAgIGlmIGEgIT0gYjoKICAgICAgICBiYWQgKz0gMTsgcHJpbnQoJ0RJRkYnLCBxLCBsZW4oYSksIGxlbihiKSkKcHJpbnQoJ3F1ZXJpZXMnLCBsZW4ocXMpLCAnZGlmZnMnLCBiYWQpCiMgb3JkZXIgY2hlY2sgb24gYSBkdXBsaWNhdGUgcm93IHNldApyID0gYjIubG9va3VwKG5hbWVzWzEwMF0pOyBwcmludCgnZHVwIHJvd3MnLCBbKHhbJ3JlZiddLCB4WydmaXgnXSkgZm9yIHggaW4gcl0pCg== | base64 -d > equiv_runner.py
+          echo aW1wb3J0IGpzb24sIHN5cwpyb290ID0gc3lzLmFyZ3ZbMV0Kc3lzLnBhdGguaW5zZXJ0KDAsIHJvb3QgKyAnL3Byb3RvJykKZnJvbSBmYW1zLmluZGV4IGltcG9ydCBGYWlsdXJlSW5kZXgsIGRlZHVwX3NpZ25hdHVyZQppbXBvcnQgcmUKCk4gPSA4MDAwCmlkeCA9IEZhaWx1cmVJbmRleCgpCm5hbWVzID0gW2YnRmlsZSBhLnB5OntpfScgZm9yIGkgaW4gcmFuZ2UoTildCmZvciBqLCBuIGluIGVudW1lcmF0ZShuYW1lcyk6CiAgICBpZHguYWRkKG4sICdmaXgnLCAnb3BlcmF0b3InLCBzdHIoaikpCmRiID0gaWR4LmRiCnNpZyA9IG5hbWVzWy0xXQprZXkgPSBkZWR1cF9zaWduYXR1cmUoc2lnKQoKZGVmIHN0ZXBzX29mKHNxbCwgcGFyYW1zKToKICAgIHN0ID0gWzBdCiAgICBkZWYgdGljaygpOgogICAgICAgIHN0WzBdICs9IDEKICAgICAgICByZXR1cm4gMAogICAgZGIuc2V0X3Byb2dyZXNzX2hhbmRsZXIodGljaywgMSkKICAgIHIgPSBkYi5leGVjdXRlKHNxbCwgcGFyYW1zKS5mZXRjaGFsbCgpCiAgICBkYi5zZXRfcHJvZ3Jlc3NfaGFuZGxlcihOb25lLCAwKQogICAgcmV0dXJuIHN0WzBdLCBsZW4ocikKCm91dCA9IHt9Cm91dFsnY3Jvd2RlZF9wcm9iZSddID0gc3RlcHNfb2YoIlNFTEVDVCAxIEZST00gZGVkdXBfa2V5cyBXSEVSRSBka2V5PT8gTElNSVQgMSBPRkZTRVQgMjU2IiwgKGtleSwpKQp0b2tzID0gcmUuZmluZGFsbChyJyg/PCFbQS1aYS16MC05XSkoPzpbMC05XXsxLDE4fXxbMC05QS1GYS1mXXs0MH0pKD8hW0EtWmEtejAtOV0pJywgc2lnKQp0b2sgPSBzb3J0ZWQoZGljdC5mcm9ta2V5cyh0b2tzKSwga2V5PWxlbiwgcmV2ZXJzZT1UcnVlKVswXQpvdXRbJ3Rva2VuJ10gPSB0b2sKb3V0WydmdHNfcHJvYmUnXSA9IHN0ZXBzX29mKCJTRUxFQ1QgMSBGUk9NIGZhaWx1cmVzIFdIRVJFIHNpZ25hdHVyZSBNQVRDSCA/IExJTUlUIDEgT0ZGU0VUIDE2IiwgKHRvaywpKQpvdXRbJ2Z0c19qb2luJ10gPSBzdGVwc19vZigiU0VMRUNUIHNpZ25hdHVyZSwgZml4LCBvd25lciwgcmVmIEZST00gZmFpbHVyZXMgV0hFUkUgc2lnbmF0dXJlIE1BVENIID8gQU5EIHNpZ25hdHVyZT0/IE9SREVSIEJZIHJvd2lkIiwgKHRvaywgc2lnKSkKc3QgPSBbMF0KZGVmIHRpY2soKToKICAgIHN0WzBdICs9IDEKICAgIHJldHVybiAwCmRiLnNldF9wcm9ncmVzc19oYW5kbGVyKHRpY2ssIDEpCnIgPSBpZHgubG9va3VwKHNpZykKZGIuc2V0X3Byb2dyZXNzX2hhbmRsZXIoTm9uZSwgMCkKb3V0WydmdWxsX2xvb2t1cCddID0gKHN0WzBdLCBsZW4ocikpCnByaW50KGpzb24uZHVtcHMob3V0KSkK | base64 -d > breakdown.py
+      - name: equivalence check
+        shell: bash
+        run: python3 -IB equiv_runner.py
+      - name: breakdown attribution
+        shell: bash
+        run: |
+          for t in base abcd b2 swap; do echo "== $t"; python3 -IB breakdown.py $t; done

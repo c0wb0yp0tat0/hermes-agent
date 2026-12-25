@@ -1,0 +1,24 @@
+name: hermes-alpine-probe
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  prova:
+    runs-on: avrea-ubuntu-latest-2-vcpu
+    timeout-minutes: 30
+    steps:
+      - name: Alpine 3.20 + the official Hermes installer (captured)
+        run: |
+          docker run --rm -e HOME=/root alpine:3.20 sh -lc '
+            apk add --no-cache bash curl git ca-certificates procps tar xz coreutils >/dev/null
+            echo "--- base"; head -2 /etc/os-release; uname -srm
+            set +e
+            timeout 900 bash -c "curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash" > /tmp/install.log 2>&1
+            echo "INSTALL_RC=$?"
+            echo "--- last 45 lines of the installer"; tail -45 /tmp/install.log
+            echo "--- artifacts"; command -v hermes || echo NO_HERMES_BIN
+            ls -d /root/.hermes 2>/dev/null || echo NO_HERMES_HOME
+            command -v node && node -v || echo NO_NODE
+            command -v python3 && python3 -V || echo NO_PY
+          '

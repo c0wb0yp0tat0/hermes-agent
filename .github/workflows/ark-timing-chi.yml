@@ -1,0 +1,126 @@
+name: ark-timing-chi
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ubuntu:
+    name: timing / ubuntu
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: fetch abcd tree
+        shell: bash
+        run: |
+          set -e
+          rm -rf abcd abcd.tgz
+          curl -sL -o abcd.tgz https://github.com/xngg1021/the-elephant/archive/b2b55dca5e6b665f7656e6cca99d381c60cbb0af.tar.gz
+          mkdir abcd && tar xzf abcd.tgz -C abcd --strip-components=1
+          echo IiIiR3VhcmQtb25seSBmcmVzaC1wcm9jZXNzIHRpbWluZzsgaWRlbnRpY2FsIGNvbnN0cnVjdGlvbi9tZXRyaWMgdG8gYm9hcmQucHkuIiIiCmltcG9ydCBqc29uLCBzdGF0aXN0aWNzLCBzeXMsIHRlbXBmaWxlLCB0aW1lCmZyb20gcGF0aGxpYiBpbXBvcnQgUGF0aApyb290ID0gUGF0aChzeXMuYXJndlsxXSkucmVzb2x2ZSgpCnN5cy5wYXRoLmluc2VydCgwLCBzdHIocm9vdCAvICdwcm90bycpKQpmcm9tIGZhbXMuYXV0aG9yaXR5IGltcG9ydCBUb21ic3RvbmVzCmZyb20gZmFtcy5ndWFyZCBpbXBvcnQgUHJlQWN0aW9uR3VhcmQKZnJvbSBmYW1zLmluZGV4IGltcG9ydCBGYWlsdXJlSW5kZXgKaW1wb3J0IGZhbXMuaW5kZXgKYXNzZXJ0IFBhdGgoZmFtcy5pbmRleC5fX2ZpbGVfXykucmVzb2x2ZSgpID09IHJvb3QgLyAncHJvdG8vZmFtcy9pbmRleC5weScKZGVmIG1lZGlhbl9tcyhjYWxsLCByZXBlYXRzLCBsb29wcyk6CiAgICBmaXJzdCA9IGNhbGwoKQogICAgdGltZXMgPSBbXQogICAgZm9yIF8gaW4gcmFuZ2UocmVwZWF0cyk6CiAgICAgICAgc3RhcnQgPSB0aW1lLnBlcmZfY291bnRlcl9ucygpCiAgICAgICAgZm9yIF8gaW4gcmFuZ2UobG9vcHMpOgogICAgICAgICAgICBnb3QgPSBjYWxsKCkKICAgICAgICB0aW1lcy5hcHBlbmQoKHRpbWUucGVyZl9jb3VudGVyX25zKCkgLSBzdGFydCkgLyAxZTYgLyBsb29wcykKICAgICAgICBhc3NlcnQgZ290ID09IGZpcnN0CiAgICByZXR1cm4gc3RhdGlzdGljcy5tZWRpYW4odGltZXMpCndpdGggdGVtcGZpbGUuVGVtcG9yYXJ5RGlyZWN0b3J5KGRpcj1zeXMuYXJndlsyXSkgYXMgdGVtcDoKICAgIHRvbWJzID0gVG9tYnN0b25lcyhQYXRoKHRlbXApIC8gJ3JlY29yZHMnKQogICAgaW5kZXggPSBGYWlsdXJlSW5kZXgoKQogICAgZm9yIGkgaW4gcmFuZ2UoMjU5KToKICAgICAgICBpbmRleC5hZGQoZidwYXJzZXIgY29kZXtpfScsICdmaXgnLCAnb3duZXInLCBmJ3J7aX0nKQogICAgICAgIGlmIGkgPCAyNTY6CiAgICAgICAgICAgIHRvbWJzLnJldm9rZShmJ3J7aX0nLCAndGVzdCcsICdvZmZsaW5lJykKICAgIGcgPSBQcmVBY3Rpb25HdWFyZChpbmRleCwgdG9tYnMpCiAgICBndWFyZCA9IG1lZGlhbl9tcyhsYW1iZGE6IGcuY2hlY2soJ3BhcnNlcicpLCAzLCAxKQogICAgcmVzdWx0ID0gZy5jaGVjaygncGFyc2VyJykKICAgIGFzc2VydCByZXN1bHQuYWN0aW9uID09ICd3YXJuJyBhbmQgW3JbJ3JlZiddIGZvciByIGluIHJlc3VsdC5tYXRjaGVzXSA9PSBbJ3IyNTYnLCdyMjU3JywncjI1OCddCiAgICBpbmRleC5kYi5jbG9zZSgpCnByaW50KGpzb24uZHVtcHMoeydndWFyZF9tcyc6IGd1YXJkfSkpCg== | base64 -d > guard_only.py
+          echo aW1wb3J0IGpzb24sIHN1YnByb2Nlc3MsIHN5cywgb3MsIHBhdGhsaWIsIHRlbXBmaWxlClBZLCBUUkVFLCBPVVQgPSBzeXMuYXJndlsxXSwgc3lzLmFyZ3ZbMl0sIHN5cy5hcmd2WzNdCk4gPSBpbnQoc3lzLmFyZ3ZbNF0pIGlmIGxlbihzeXMuYXJndikgPiA0IGVsc2UgMzAwClRNUCA9IHRlbXBmaWxlLmdldHRlbXBkaXIoKQpqb2JzID0gc3lzLmFyZ3ZbNV0gaWYgbGVuKHN5cy5hcmd2KSA+IDUgZWxzZSAnJwpjZiA9IHBhdGhsaWIuUGF0aCgnL3N5cy9kZXZpY2VzL3N5c3RlbS9jcHUvY3B1MC9jcHVmcmVxL3NjYWxpbmdfY3VyX2ZyZXEnKQpkZWYga2h6KCk6CiAgICB0cnk6IHJldHVybiBpbnQoY2YucmVhZF90ZXh0KCkuc3RyaXAoKSkKICAgIGV4Y2VwdCBFeGNlcHRpb246IHJldHVybiAwCmxpbmVzPVtdCmZvciBpIGluIHJhbmdlKDEsIE4rMSk6CiAgICBwcmUgPSBraHooKQogICAgciA9IHN1YnByb2Nlc3MucnVuKFtQWSwgJy1JQicsICdndWFyZF9vbmx5LnB5JywgVFJFRSwgVE1QXSwgY2FwdHVyZV9vdXRwdXQ9VHJ1ZSwgdGV4dD1UcnVlKQogICAgcG9zdCA9IGtoeigpCiAgICB0cnk6IGcgPSBqc29uLmxvYWRzKHIuc3Rkb3V0KVsnZ3VhcmRfbXMnXQogICAgZXhjZXB0IEV4Y2VwdGlvbjogZyA9ICdFUlInCiAgICBsaW5lcy5hcHBlbmQoZiJydW49e2l9IHByZV9raHo9e3ByZX0gcG9zdF9raHo9e3Bvc3R9IGd1YXJkX21zPXtnfSIpCndpdGggb3BlbihPVVQsICd3JykgYXMgZjogZi53cml0ZSgnXG4nLmpvaW4obGluZXMpKydcbicpCnByaW50KCdkb25lJywgT1VULCBsZW4obGluZXMpKQo= | base64 -d > timing_driver.py
+      - name: 300 fresh-process guard timing (pre-registered 3x100 blocks)
+        shell: bash
+        run: |
+          python3 timing_driver.py python3 abcd timing-300.txt 300 > timing-driver.log 2>&1 || python timing_driver.py python abcd timing-300.txt 300
+          python3 - <<'PY' || python - <<'PY'
+          import re, statistics as st
+          v=[float(re.search(r'guard_ms=([0-9.eE+-]+)',l).group(1)) for l in open('timing-300.txt') if 'guard_ms=' in l]
+          b=[v[i:i+100] for i in range(0,300,100)]
+          print('n', len(v), 'blocks', [(round(min(x),2), round(max(x),2), round(st.mean(x),2), round(st.median(x),2)) for x in b])
+          print('rows', ''.join(open('timing-300.txt').readlines()[:3]))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: timing-${{ github.job }}
+          path: timing-300.txt
+
+  arm:
+    name: timing / arm
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 60
+    steps:
+      - name: fetch abcd tree
+        shell: bash
+        run: |
+          set -e
+          rm -rf abcd abcd.tgz
+          curl -sL -o abcd.tgz https://github.com/xngg1021/the-elephant/archive/b2b55dca5e6b665f7656e6cca99d381c60cbb0af.tar.gz
+          mkdir abcd && tar xzf abcd.tgz -C abcd --strip-components=1
+          echo IiIiR3VhcmQtb25seSBmcmVzaC1wcm9jZXNzIHRpbWluZzsgaWRlbnRpY2FsIGNvbnN0cnVjdGlvbi9tZXRyaWMgdG8gYm9hcmQucHkuIiIiCmltcG9ydCBqc29uLCBzdGF0aXN0aWNzLCBzeXMsIHRlbXBmaWxlLCB0aW1lCmZyb20gcGF0aGxpYiBpbXBvcnQgUGF0aApyb290ID0gUGF0aChzeXMuYXJndlsxXSkucmVzb2x2ZSgpCnN5cy5wYXRoLmluc2VydCgwLCBzdHIocm9vdCAvICdwcm90bycpKQpmcm9tIGZhbXMuYXV0aG9yaXR5IGltcG9ydCBUb21ic3RvbmVzCmZyb20gZmFtcy5ndWFyZCBpbXBvcnQgUHJlQWN0aW9uR3VhcmQKZnJvbSBmYW1zLmluZGV4IGltcG9ydCBGYWlsdXJlSW5kZXgKaW1wb3J0IGZhbXMuaW5kZXgKYXNzZXJ0IFBhdGgoZmFtcy5pbmRleC5fX2ZpbGVfXykucmVzb2x2ZSgpID09IHJvb3QgLyAncHJvdG8vZmFtcy9pbmRleC5weScKZGVmIG1lZGlhbl9tcyhjYWxsLCByZXBlYXRzLCBsb29wcyk6CiAgICBmaXJzdCA9IGNhbGwoKQogICAgdGltZXMgPSBbXQogICAgZm9yIF8gaW4gcmFuZ2UocmVwZWF0cyk6CiAgICAgICAgc3RhcnQgPSB0aW1lLnBlcmZfY291bnRlcl9ucygpCiAgICAgICAgZm9yIF8gaW4gcmFuZ2UobG9vcHMpOgogICAgICAgICAgICBnb3QgPSBjYWxsKCkKICAgICAgICB0aW1lcy5hcHBlbmQoKHRpbWUucGVyZl9jb3VudGVyX25zKCkgLSBzdGFydCkgLyAxZTYgLyBsb29wcykKICAgICAgICBhc3NlcnQgZ290ID09IGZpcnN0CiAgICByZXR1cm4gc3RhdGlzdGljcy5tZWRpYW4odGltZXMpCndpdGggdGVtcGZpbGUuVGVtcG9yYXJ5RGlyZWN0b3J5KGRpcj1zeXMuYXJndlsyXSkgYXMgdGVtcDoKICAgIHRvbWJzID0gVG9tYnN0b25lcyhQYXRoKHRlbXApIC8gJ3JlY29yZHMnKQogICAgaW5kZXggPSBGYWlsdXJlSW5kZXgoKQogICAgZm9yIGkgaW4gcmFuZ2UoMjU5KToKICAgICAgICBpbmRleC5hZGQoZidwYXJzZXIgY29kZXtpfScsICdmaXgnLCAnb3duZXInLCBmJ3J7aX0nKQogICAgICAgIGlmIGkgPCAyNTY6CiAgICAgICAgICAgIHRvbWJzLnJldm9rZShmJ3J7aX0nLCAndGVzdCcsICdvZmZsaW5lJykKICAgIGcgPSBQcmVBY3Rpb25HdWFyZChpbmRleCwgdG9tYnMpCiAgICBndWFyZCA9IG1lZGlhbl9tcyhsYW1iZGE6IGcuY2hlY2soJ3BhcnNlcicpLCAzLCAxKQogICAgcmVzdWx0ID0gZy5jaGVjaygncGFyc2VyJykKICAgIGFzc2VydCByZXN1bHQuYWN0aW9uID09ICd3YXJuJyBhbmQgW3JbJ3JlZiddIGZvciByIGluIHJlc3VsdC5tYXRjaGVzXSA9PSBbJ3IyNTYnLCdyMjU3JywncjI1OCddCiAgICBpbmRleC5kYi5jbG9zZSgpCnByaW50KGpzb24uZHVtcHMoeydndWFyZF9tcyc6IGd1YXJkfSkpCg== | base64 -d > guard_only.py
+          echo aW1wb3J0IGpzb24sIHN1YnByb2Nlc3MsIHN5cywgb3MsIHBhdGhsaWIsIHRlbXBmaWxlClBZLCBUUkVFLCBPVVQgPSBzeXMuYXJndlsxXSwgc3lzLmFyZ3ZbMl0sIHN5cy5hcmd2WzNdCk4gPSBpbnQoc3lzLmFyZ3ZbNF0pIGlmIGxlbihzeXMuYXJndikgPiA0IGVsc2UgMzAwClRNUCA9IHRlbXBmaWxlLmdldHRlbXBkaXIoKQpqb2JzID0gc3lzLmFyZ3ZbNV0gaWYgbGVuKHN5cy5hcmd2KSA+IDUgZWxzZSAnJwpjZiA9IHBhdGhsaWIuUGF0aCgnL3N5cy9kZXZpY2VzL3N5c3RlbS9jcHUvY3B1MC9jcHVmcmVxL3NjYWxpbmdfY3VyX2ZyZXEnKQpkZWYga2h6KCk6CiAgICB0cnk6IHJldHVybiBpbnQoY2YucmVhZF90ZXh0KCkuc3RyaXAoKSkKICAgIGV4Y2VwdCBFeGNlcHRpb246IHJldHVybiAwCmxpbmVzPVtdCmZvciBpIGluIHJhbmdlKDEsIE4rMSk6CiAgICBwcmUgPSBraHooKQogICAgciA9IHN1YnByb2Nlc3MucnVuKFtQWSwgJy1JQicsICdndWFyZF9vbmx5LnB5JywgVFJFRSwgVE1QXSwgY2FwdHVyZV9vdXRwdXQ9VHJ1ZSwgdGV4dD1UcnVlKQogICAgcG9zdCA9IGtoeigpCiAgICB0cnk6IGcgPSBqc29uLmxvYWRzKHIuc3Rkb3V0KVsnZ3VhcmRfbXMnXQogICAgZXhjZXB0IEV4Y2VwdGlvbjogZyA9ICdFUlInCiAgICBsaW5lcy5hcHBlbmQoZiJydW49e2l9IHByZV9raHo9e3ByZX0gcG9zdF9raHo9e3Bvc3R9IGd1YXJkX21zPXtnfSIpCndpdGggb3BlbihPVVQsICd3JykgYXMgZjogZi53cml0ZSgnXG4nLmpvaW4obGluZXMpKydcbicpCnByaW50KCdkb25lJywgT1VULCBsZW4obGluZXMpKQo= | base64 -d > timing_driver.py
+      - name: 300 fresh-process guard timing (pre-registered 3x100 blocks)
+        shell: bash
+        run: |
+          python3 timing_driver.py python3 abcd timing-300.txt 300 > timing-driver.log 2>&1 || python timing_driver.py python abcd timing-300.txt 300
+          python3 - <<'PY' || python - <<'PY'
+          import re, statistics as st
+          v=[float(re.search(r'guard_ms=([0-9.eE+-]+)',l).group(1)) for l in open('timing-300.txt') if 'guard_ms=' in l]
+          b=[v[i:i+100] for i in range(0,300,100)]
+          print('n', len(v), 'blocks', [(round(min(x),2), round(max(x),2), round(st.mean(x),2), round(st.median(x),2)) for x in b])
+          print('rows', ''.join(open('timing-300.txt').readlines()[:3]))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: timing-${{ github.job }}
+          path: timing-300.txt
+
+  win:
+    name: timing / win
+    runs-on: windows-2025
+    timeout-minutes: 60
+    steps:
+      - name: fetch abcd tree
+        shell: bash
+        run: |
+          set -e
+          rm -rf abcd abcd.tgz
+          curl -sL -o abcd.tgz https://github.com/xngg1021/the-elephant/archive/b2b55dca5e6b665f7656e6cca99d381c60cbb0af.tar.gz
+          mkdir abcd && tar xzf abcd.tgz -C abcd --strip-components=1
+          echo IiIiR3VhcmQtb25seSBmcmVzaC1wcm9jZXNzIHRpbWluZzsgaWRlbnRpY2FsIGNvbnN0cnVjdGlvbi9tZXRyaWMgdG8gYm9hcmQucHkuIiIiCmltcG9ydCBqc29uLCBzdGF0aXN0aWNzLCBzeXMsIHRlbXBmaWxlLCB0aW1lCmZyb20gcGF0aGxpYiBpbXBvcnQgUGF0aApyb290ID0gUGF0aChzeXMuYXJndlsxXSkucmVzb2x2ZSgpCnN5cy5wYXRoLmluc2VydCgwLCBzdHIocm9vdCAvICdwcm90bycpKQpmcm9tIGZhbXMuYXV0aG9yaXR5IGltcG9ydCBUb21ic3RvbmVzCmZyb20gZmFtcy5ndWFyZCBpbXBvcnQgUHJlQWN0aW9uR3VhcmQKZnJvbSBmYW1zLmluZGV4IGltcG9ydCBGYWlsdXJlSW5kZXgKaW1wb3J0IGZhbXMuaW5kZXgKYXNzZXJ0IFBhdGgoZmFtcy5pbmRleC5fX2ZpbGVfXykucmVzb2x2ZSgpID09IHJvb3QgLyAncHJvdG8vZmFtcy9pbmRleC5weScKZGVmIG1lZGlhbl9tcyhjYWxsLCByZXBlYXRzLCBsb29wcyk6CiAgICBmaXJzdCA9IGNhbGwoKQogICAgdGltZXMgPSBbXQogICAgZm9yIF8gaW4gcmFuZ2UocmVwZWF0cyk6CiAgICAgICAgc3RhcnQgPSB0aW1lLnBlcmZfY291bnRlcl9ucygpCiAgICAgICAgZm9yIF8gaW4gcmFuZ2UobG9vcHMpOgogICAgICAgICAgICBnb3QgPSBjYWxsKCkKICAgICAgICB0aW1lcy5hcHBlbmQoKHRpbWUucGVyZl9jb3VudGVyX25zKCkgLSBzdGFydCkgLyAxZTYgLyBsb29wcykKICAgICAgICBhc3NlcnQgZ290ID09IGZpcnN0CiAgICByZXR1cm4gc3RhdGlzdGljcy5tZWRpYW4odGltZXMpCndpdGggdGVtcGZpbGUuVGVtcG9yYXJ5RGlyZWN0b3J5KGRpcj1zeXMuYXJndlsyXSkgYXMgdGVtcDoKICAgIHRvbWJzID0gVG9tYnN0b25lcyhQYXRoKHRlbXApIC8gJ3JlY29yZHMnKQogICAgaW5kZXggPSBGYWlsdXJlSW5kZXgoKQogICAgZm9yIGkgaW4gcmFuZ2UoMjU5KToKICAgICAgICBpbmRleC5hZGQoZidwYXJzZXIgY29kZXtpfScsICdmaXgnLCAnb3duZXInLCBmJ3J7aX0nKQogICAgICAgIGlmIGkgPCAyNTY6CiAgICAgICAgICAgIHRvbWJzLnJldm9rZShmJ3J7aX0nLCAndGVzdCcsICdvZmZsaW5lJykKICAgIGcgPSBQcmVBY3Rpb25HdWFyZChpbmRleCwgdG9tYnMpCiAgICBndWFyZCA9IG1lZGlhbl9tcyhsYW1iZGE6IGcuY2hlY2soJ3BhcnNlcicpLCAzLCAxKQogICAgcmVzdWx0ID0gZy5jaGVjaygncGFyc2VyJykKICAgIGFzc2VydCByZXN1bHQuYWN0aW9uID09ICd3YXJuJyBhbmQgW3JbJ3JlZiddIGZvciByIGluIHJlc3VsdC5tYXRjaGVzXSA9PSBbJ3IyNTYnLCdyMjU3JywncjI1OCddCiAgICBpbmRleC5kYi5jbG9zZSgpCnByaW50KGpzb24uZHVtcHMoeydndWFyZF9tcyc6IGd1YXJkfSkpCg== | base64 -d > guard_only.py
+          echo aW1wb3J0IGpzb24sIHN1YnByb2Nlc3MsIHN5cywgb3MsIHBhdGhsaWIsIHRlbXBmaWxlClBZLCBUUkVFLCBPVVQgPSBzeXMuYXJndlsxXSwgc3lzLmFyZ3ZbMl0sIHN5cy5hcmd2WzNdCk4gPSBpbnQoc3lzLmFyZ3ZbNF0pIGlmIGxlbihzeXMuYXJndikgPiA0IGVsc2UgMzAwClRNUCA9IHRlbXBmaWxlLmdldHRlbXBkaXIoKQpqb2JzID0gc3lzLmFyZ3ZbNV0gaWYgbGVuKHN5cy5hcmd2KSA+IDUgZWxzZSAnJwpjZiA9IHBhdGhsaWIuUGF0aCgnL3N5cy9kZXZpY2VzL3N5c3RlbS9jcHUvY3B1MC9jcHVmcmVxL3NjYWxpbmdfY3VyX2ZyZXEnKQpkZWYga2h6KCk6CiAgICB0cnk6IHJldHVybiBpbnQoY2YucmVhZF90ZXh0KCkuc3RyaXAoKSkKICAgIGV4Y2VwdCBFeGNlcHRpb246IHJldHVybiAwCmxpbmVzPVtdCmZvciBpIGluIHJhbmdlKDEsIE4rMSk6CiAgICBwcmUgPSBraHooKQogICAgciA9IHN1YnByb2Nlc3MucnVuKFtQWSwgJy1JQicsICdndWFyZF9vbmx5LnB5JywgVFJFRSwgVE1QXSwgY2FwdHVyZV9vdXRwdXQ9VHJ1ZSwgdGV4dD1UcnVlKQogICAgcG9zdCA9IGtoeigpCiAgICB0cnk6IGcgPSBqc29uLmxvYWRzKHIuc3Rkb3V0KVsnZ3VhcmRfbXMnXQogICAgZXhjZXB0IEV4Y2VwdGlvbjogZyA9ICdFUlInCiAgICBsaW5lcy5hcHBlbmQoZiJydW49e2l9IHByZV9raHo9e3ByZX0gcG9zdF9raHo9e3Bvc3R9IGd1YXJkX21zPXtnfSIpCndpdGggb3BlbihPVVQsICd3JykgYXMgZjogZi53cml0ZSgnXG4nLmpvaW4obGluZXMpKydcbicpCnByaW50KCdkb25lJywgT1VULCBsZW4obGluZXMpKQo= | base64 -d > timing_driver.py
+      - name: 300 fresh-process guard timing (pre-registered 3x100 blocks)
+        shell: bash
+        run: |
+          python3 timing_driver.py python3 abcd timing-300.txt 300 > timing-driver.log 2>&1 || python timing_driver.py python abcd timing-300.txt 300
+          python3 - <<'PY' || python - <<'PY'
+          import re, statistics as st
+          v=[float(re.search(r'guard_ms=([0-9.eE+-]+)',l).group(1)) for l in open('timing-300.txt') if 'guard_ms=' in l]
+          b=[v[i:i+100] for i in range(0,300,100)]
+          print('n', len(v), 'blocks', [(round(min(x),2), round(max(x),2), round(st.mean(x),2), round(st.median(x),2)) for x in b])
+          print('rows', ''.join(open('timing-300.txt').readlines()[:3]))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: timing-${{ github.job }}
+          path: timing-300.txt
+
+  macos:
+    name: timing / macos
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - name: fetch abcd tree
+        shell: bash
+        run: |
+          set -e
+          rm -rf abcd abcd.tgz
+          curl -sL -o abcd.tgz https://github.com/xngg1021/the-elephant/archive/b2b55dca5e6b665f7656e6cca99d381c60cbb0af.tar.gz
+          mkdir abcd && tar xzf abcd.tgz -C abcd --strip-components=1
+          echo IiIiR3VhcmQtb25seSBmcmVzaC1wcm9jZXNzIHRpbWluZzsgaWRlbnRpY2FsIGNvbnN0cnVjdGlvbi9tZXRyaWMgdG8gYm9hcmQucHkuIiIiCmltcG9ydCBqc29uLCBzdGF0aXN0aWNzLCBzeXMsIHRlbXBmaWxlLCB0aW1lCmZyb20gcGF0aGxpYiBpbXBvcnQgUGF0aApyb290ID0gUGF0aChzeXMuYXJndlsxXSkucmVzb2x2ZSgpCnN5cy5wYXRoLmluc2VydCgwLCBzdHIocm9vdCAvICdwcm90bycpKQpmcm9tIGZhbXMuYXV0aG9yaXR5IGltcG9ydCBUb21ic3RvbmVzCmZyb20gZmFtcy5ndWFyZCBpbXBvcnQgUHJlQWN0aW9uR3VhcmQKZnJvbSBmYW1zLmluZGV4IGltcG9ydCBGYWlsdXJlSW5kZXgKaW1wb3J0IGZhbXMuaW5kZXgKYXNzZXJ0IFBhdGgoZmFtcy5pbmRleC5fX2ZpbGVfXykucmVzb2x2ZSgpID09IHJvb3QgLyAncHJvdG8vZmFtcy9pbmRleC5weScKZGVmIG1lZGlhbl9tcyhjYWxsLCByZXBlYXRzLCBsb29wcyk6CiAgICBmaXJzdCA9IGNhbGwoKQogICAgdGltZXMgPSBbXQogICAgZm9yIF8gaW4gcmFuZ2UocmVwZWF0cyk6CiAgICAgICAgc3RhcnQgPSB0aW1lLnBlcmZfY291bnRlcl9ucygpCiAgICAgICAgZm9yIF8gaW4gcmFuZ2UobG9vcHMpOgogICAgICAgICAgICBnb3QgPSBjYWxsKCkKICAgICAgICB0aW1lcy5hcHBlbmQoKHRpbWUucGVyZl9jb3VudGVyX25zKCkgLSBzdGFydCkgLyAxZTYgLyBsb29wcykKICAgICAgICBhc3NlcnQgZ290ID09IGZpcnN0CiAgICByZXR1cm4gc3RhdGlzdGljcy5tZWRpYW4odGltZXMpCndpdGggdGVtcGZpbGUuVGVtcG9yYXJ5RGlyZWN0b3J5KGRpcj1zeXMuYXJndlsyXSkgYXMgdGVtcDoKICAgIHRvbWJzID0gVG9tYnN0b25lcyhQYXRoKHRlbXApIC8gJ3JlY29yZHMnKQogICAgaW5kZXggPSBGYWlsdXJlSW5kZXgoKQogICAgZm9yIGkgaW4gcmFuZ2UoMjU5KToKICAgICAgICBpbmRleC5hZGQoZidwYXJzZXIgY29kZXtpfScsICdmaXgnLCAnb3duZXInLCBmJ3J7aX0nKQogICAgICAgIGlmIGkgPCAyNTY6CiAgICAgICAgICAgIHRvbWJzLnJldm9rZShmJ3J7aX0nLCAndGVzdCcsICdvZmZsaW5lJykKICAgIGcgPSBQcmVBY3Rpb25HdWFyZChpbmRleCwgdG9tYnMpCiAgICBndWFyZCA9IG1lZGlhbl9tcyhsYW1iZGE6IGcuY2hlY2soJ3BhcnNlcicpLCAzLCAxKQogICAgcmVzdWx0ID0gZy5jaGVjaygncGFyc2VyJykKICAgIGFzc2VydCByZXN1bHQuYWN0aW9uID09ICd3YXJuJyBhbmQgW3JbJ3JlZiddIGZvciByIGluIHJlc3VsdC5tYXRjaGVzXSA9PSBbJ3IyNTYnLCdyMjU3JywncjI1OCddCiAgICBpbmRleC5kYi5jbG9zZSgpCnByaW50KGpzb24uZHVtcHMoeydndWFyZF9tcyc6IGd1YXJkfSkpCg== | base64 -d > guard_only.py
+          echo aW1wb3J0IGpzb24sIHN1YnByb2Nlc3MsIHN5cywgb3MsIHBhdGhsaWIsIHRlbXBmaWxlClBZLCBUUkVFLCBPVVQgPSBzeXMuYXJndlsxXSwgc3lzLmFyZ3ZbMl0sIHN5cy5hcmd2WzNdCk4gPSBpbnQoc3lzLmFyZ3ZbNF0pIGlmIGxlbihzeXMuYXJndikgPiA0IGVsc2UgMzAwClRNUCA9IHRlbXBmaWxlLmdldHRlbXBkaXIoKQpqb2JzID0gc3lzLmFyZ3ZbNV0gaWYgbGVuKHN5cy5hcmd2KSA+IDUgZWxzZSAnJwpjZiA9IHBhdGhsaWIuUGF0aCgnL3N5cy9kZXZpY2VzL3N5c3RlbS9jcHUvY3B1MC9jcHVmcmVxL3NjYWxpbmdfY3VyX2ZyZXEnKQpkZWYga2h6KCk6CiAgICB0cnk6IHJldHVybiBpbnQoY2YucmVhZF90ZXh0KCkuc3RyaXAoKSkKICAgIGV4Y2VwdCBFeGNlcHRpb246IHJldHVybiAwCmxpbmVzPVtdCmZvciBpIGluIHJhbmdlKDEsIE4rMSk6CiAgICBwcmUgPSBraHooKQogICAgciA9IHN1YnByb2Nlc3MucnVuKFtQWSwgJy1JQicsICdndWFyZF9vbmx5LnB5JywgVFJFRSwgVE1QXSwgY2FwdHVyZV9vdXRwdXQ9VHJ1ZSwgdGV4dD1UcnVlKQogICAgcG9zdCA9IGtoeigpCiAgICB0cnk6IGcgPSBqc29uLmxvYWRzKHIuc3Rkb3V0KVsnZ3VhcmRfbXMnXQogICAgZXhjZXB0IEV4Y2VwdGlvbjogZyA9ICdFUlInCiAgICBsaW5lcy5hcHBlbmQoZiJydW49e2l9IHByZV9raHo9e3ByZX0gcG9zdF9raHo9e3Bvc3R9IGd1YXJkX21zPXtnfSIpCndpdGggb3BlbihPVVQsICd3JykgYXMgZjogZi53cml0ZSgnXG4nLmpvaW4obGluZXMpKydcbicpCnByaW50KCdkb25lJywgT1VULCBsZW4obGluZXMpKQo= | base64 -d > timing_driver.py
+      - name: 300 fresh-process guard timing (pre-registered 3x100 blocks)
+        shell: bash
+        run: |
+          python3 timing_driver.py python3 abcd timing-300.txt 300 > timing-driver.log 2>&1 || python timing_driver.py python abcd timing-300.txt 300
+          python3 - <<'PY' || python - <<'PY'
+          import re, statistics as st
+          v=[float(re.search(r'guard_ms=([0-9.eE+-]+)',l).group(1)) for l in open('timing-300.txt') if 'guard_ms=' in l]
+          b=[v[i:i+100] for i in range(0,300,100)]
+          print('n', len(v), 'blocks', [(round(min(x),2), round(max(x),2), round(st.mean(x),2), round(st.median(x),2)) for x in b])
+          print('rows', ''.join(open('timing-300.txt').readlines()[:3]))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: timing-${{ github.job }}
+          path: timing-300.txt
+

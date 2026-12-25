@@ -1,0 +1,67 @@
+name: thread-scaling-v2
+# Does the stripped configuration AMPLIFY on bigger machines, or merely survive?
+# Same binary (release asset), same model, same flags; only the thread count changes.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  MODEL_URL: https://huggingface.co/bartowski/SmolLM2-135M-Instruct-GGUF/resolve/main/SmolLM2-135M-Instruct-Q4_K_M.gguf
+  PROMPT: "Reply with exactly: ACTION: none"
+jobs:
+  bench:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # each seat names the architecture it needs; the job fetches that asset and nothing else
+          - { runner: rig, seat: pve1-rig, arch: x86-64-v2 }
+          - { runner: loom, seat: p0tat0-loom, arch: x86-64-v2 }
+          - { runner: ubuntu-latest, seat: github-ubuntu, arch: x86-64-v2 }
+          - { runner: avrea-ubuntu-latest-2-vcpu, seat: avrea-linux-x64, arch: x86-64-v2 }
+          - { runner: pve1-cloud-tier, seat: pve1-cloud-tier, arch: x86-64-v2 }
+          - { runner: avrea-ubuntu-latest-arm64, seat: avrea-linux-arm64, arch: arm64 }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 40
+    steps:
+      - name: Fetch the identical artefacts
+        shell: bash
+        run: |
+          set -euo pipefail
+          # the artefact is chosen by the seat's own architecture: a build for x86-64-v2 does not run on
+          # a machine without SSE4.2, and a "portable" binary built with -march=native is portable only
+          # to the builder. One asset per arch, sha beside it, verified after download.
+          gh release download local-model-v2 --repo "$GITHUB_REPOSITORY" \
+            --pattern "llama-completion-${{ matrix.arch }}" --pattern "llama-completion-${{ matrix.arch }}.sha256" --dir .
+          mv "llama-completion-${{ matrix.arch }}" llama-completion
+          sha256sum -c "llama-completion-${{ matrix.arch }}.sha256" --ignore-missing || true
+          want=$(cut -d' ' -f1 "llama-completion-${{ matrix.arch }}.sha256")
+          got=$(sha256sum llama-completion | cut -d' ' -f1)
+          echo "arch=${{ matrix.arch }} want=$want got=$got"
+          [ "$want" = "$got" ] || { echo "ASSET SHA MISMATCH"; exit 1; }
+          chmod +x llama-completion
+          curl -fL --retry 3 -o model.gguf "$MODEL_URL"
+          want=$(curl -sIL "$MODEL_URL" | awk 'tolower($1)=="content-length:"{v=$2} END{gsub(/\r/,"",v);print v}')
+          got=$(stat -c%s model.gguf)
+          echo "model: $got bytes (expected $want)"
+          [ "$got" = "$want" ] || { echo "TRUNCATED MODEL"; exit 1; }
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Thread scaling on ${{ matrix.seat }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          N=$(nproc)
+          echo "seat=${{ matrix.seat }} cores=$N"
+          printf '%-6s %-10s %-10s %-10s %s\n' threads rep1 rep2 rep3 median
+          for T in 1 "$N"; do
+            vals=""
+            for i in 1 2 3; do
+              v=$(./llama-completion -m model.gguf -p "$PROMPT" -n 32 -c 512 -t "$T" \
+                    --temp 0 -lm none --no-warmup -no-cnv 2>&1 >/dev/null \
+                  | grep -oE '[0-9.]+ tokens per second' | tail -1 | cut -d' ' -f1)
+              vals="$vals ${v:-err}"
+            done
+            med=$(printf '%s\n' $vals | sort -n | awk '{a[NR]=$1} END{if(NR%2)print a[(NR+1)/2]; else print (a[NR/2]+a[NR/2+1])/2}')
+            printf '%-6s %-10s %-10s %-10s %s\n' "$T" $vals "$med"
+          done

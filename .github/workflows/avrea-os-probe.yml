@@ -1,0 +1,231 @@
+name: avrea-os-probe
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  avrea-linux:
+    runs-on: avrea-ubuntu-latest-2-vcpu
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            kit
+            probes
+      - name: The pin
+        run: git fetch --depth=1 https://github.com/NousResearch/hermes-agent.git refs/pull/141876/head
+      - name: Python 3.15.2 (kvnloo's)
+        run: |
+          curl -LsSf https://astral.sh/uv/install.sh | sh
+          "$HOME/.local/bin/uv" python install 3.15.2
+      - name: The host + the v2 receipt
+        run: |
+          export PATH="$HOME/.local/bin:$PATH"
+          uname -srm; nproc
+          uv run --no-project --python 3.15.2 -- python -V
+          HERMES_REPO=$PWD uv run --no-project --python 3.15.2 -- python probes/corrected-6609dac-entrypoint.py | tail -3
+      - name: The instrument (four arms + witness + clock)
+        run: |
+          export PATH="$HOME/.local/bin:$PATH"
+          CYCLES=320 HERMES_REPO=$PWD uv run --no-project --python 3.15.2 -- python probes/read-restore-cycle-probe.py | grep -aE "STORE_SHA|RECEIPT_SHA256|RESULT|\"stable\"|bits_rewritten"
+      - name: The read-API probe (read-invoked counter)
+        run: |
+          export PATH="$HOME/.local/bin:$PATH"
+          HERMES_REPO=$PWD uv run --no-project --python 3.15.2 -- python probes/read-api-probe.py | grep -aE "state|RECEIPT_SHA256|RESULT|mismatch"
+      - name: The concurrency row (locked vs lock-removed)
+        run: |
+          export PATH="$HOME/.local/bin:$PATH"
+          HERMES_REPO=$PWD uv run --no-project --python 3.15.2 -- python probes/concurrency-probe-20261129.py | tail -2
+  avrea-macos:
+    runs-on: avrea-macos-26-8-vcpu
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            kit
+            probes
+            arm-kit
+      - name: The gate probe (the metric, full band) on darwin
+        run: |
+          curl -LsSf https://astral.sh/uv/install.sh | sh
+          export PATH="$HOME/.local/bin:$PATH"
+          uv python install 3.9.6
+          mkdir -p gatework && cd gatework
+          cp ../probes/gate_probe.py probe.py
+          cp ../probes/gate_runner.py runner.py
+          cp ../probes/gate_verdict.py verdict.py
+          cp ../probes/gate_scoping_test.py scoping_test.py
+          echo "=== 3.15.2 darwin ==="
+          uv run --no-project --python 3.15.2 -- python runner.py; uv run --no-project --python 3.15.2 -- python verdict.py
+          uv run --no-project --python 3.15.2 -- python scoping_test.py && echo SCOPING-3152: PASS
+          echo "=== 3.9.6 darwin (pilot stratum) ==="
+          uv run --no-project --python 3.9.6 -- python runner.py; uv run --no-project --python 3.9.6 -- python verdict.py
+          uv run --no-project --python 3.9.6 -- python scoping_test.py && echo SCOPING-396: PASS
+          echo "SWEEP-SHA-3152:"; uv run --no-project --python 3.15.2 -- python -c "import hashlib; print(hashlib.sha256(open('results/sweep.csv','rb').read()).hexdigest())"
+          echo "SWEEP-SHA-396:"; uv run --no-project --python 3.9.6 -- python -c "import hashlib; print(hashlib.sha256(open('results/sweep.csv','rb').read()).hexdigest())"
+      - name: The distinct-item arm (the K-recency question) on darwin, instrumented
+        run: |
+          export PATH="$HOME/.local/bin:$PATH"
+          echo "=== darwin host ==="
+          sw_vers; sysctl -n hw.ncpu; uname -srm
+          echo "=== darwin memory before ==="
+          memory_pressure -Q 2>/dev/null | head -8 || true
+          vm_stat | head -12
+          mkdir -p armwork && cd armwork
+          cp ../arm-kit/RUN.sh ../arm-kit/arm.py ../arm-kit/checks.py ../arm-kit/CONTRADICTIONS.md ../arm-kit/MANIFEST.json .
+          cp ../arm-kit/probes/distinct_item_probe.py ../arm-kit/probes/distinct_item_probe_m150.py .
+          echo "=== 3.15.2 darwin (kvnloo's) ==="
+          PYTHON="$(uv run --no-project --python 3.15.2 -- python -c 'import sys;print(sys.executable)')" sh RUN.sh || echo "ARM-EXIT-3152: $?"
+          echo "=== 3.9.6 darwin (pilot stratum) ==="
+          PYTHON="$(uv run --no-project --python 3.9.6 -- python -c 'import sys;print(sys.executable)')" sh RUN.sh || echo "ARM-EXIT-396: $?"
+          echo "=== 3.15.2 + 3.9.6 runtime invariance ==="
+          PYTHON="$(uv run --no-project --python 3.15.2 -- python -c 'import sys;print(sys.executable)')" PYTHON2="$(uv run --no-project --python 3.9.6 -- python -c 'import sys;print(sys.executable)')" sh RUN.sh || echo "ARM-EXIT-INV: $?"
+          echo "=== darwin memory after ==="
+          memory_pressure -Q 2>/dev/null | head -8 || true
+          vm_stat | head -12
+          echo "=== arm receipt digests ==="
+          python3 -c "import hashlib,glob;print(chr(10).join(f+' '+hashlib.sha256(open(f,'rb').read()).hexdigest() for f in sorted(glob.glob('results/sweep-distinct.csv')+glob.glob('results/dose-k.csv'))))"
+          echo "=== arm strata SIDE-ENV ==="
+          for f in results/strata/*.SIDE-ENV.txt; do echo "-- $f"; cat "$f"; done 2>/dev/null
+      - name: The pin
+        run: git fetch --depth=1 https://github.com/NousResearch/hermes-agent.git refs/pull/141876/head
+      - name: Python 3.15.2 (kvnloo's)
+        run: |
+          curl -LsSf https://astral.sh/uv/install.sh | sh
+          "$HOME/.local/bin/uv" python install 3.15.2
+      - name: The host + the v2 receipt
+        run: |
+          export PATH="$HOME/.local/bin:$PATH"
+          sw_vers; sysctl -n hw.ncpu
+          uv run --no-project --python 3.15.2 -- python -V
+          HERMES_REPO=$PWD uv run --no-project --python 3.15.2 -- python probes/corrected-6609dac-entrypoint.py | tail -3
+      - name: The instrument (four arms + witness + clock)
+        run: |
+          export PATH="$HOME/.local/bin:$PATH"
+          CYCLES=320 HERMES_REPO=$PWD uv run --no-project --python 3.15.2 -- python probes/read-restore-cycle-probe.py | grep -aE "STORE_SHA|RECEIPT_SHA256|RESULT|\"stable\"|bits_rewritten"
+      - name: The read-API probe (read-invoked counter)
+        run: |
+          export PATH="$HOME/.local/bin:$PATH"
+          HERMES_REPO=$PWD uv run --no-project --python 3.15.2 -- python probes/read-api-probe.py | grep -aE "state|RECEIPT_SHA256|RESULT|mismatch"
+      - name: The concurrency row (locked vs lock-removed)
+        run: |
+          export PATH="$HOME/.local/bin:$PATH"
+          HERMES_REPO=$PWD uv run --no-project --python 3.15.2 -- python probes/concurrency-probe-20261129.py | tail -2
+  avrea-windows:
+    runs-on: avrea-windows-2025-2-vcpu
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            kit
+            probes
+
+
+      - name: The pin
+        run: git fetch --depth=1 https://github.com/NousResearch/hermes-agent.git refs/pull/141876/head
+      - name: Python 3.15.2 (kvnloo's)
+        shell: pwsh
+        run: |
+          irm https://astral.sh/uv/install.ps1 | iex
+          $env:Path = "$env:USERPROFILE\.local\bin;$env:Path"
+          uv python install 3.15.2
+      - name: The host + the v2 receipt (the msvcrt branch)
+        shell: pwsh
+        run: |
+          $env:Path = "$env:USERPROFILE\.local\bin;$env:Path"
+          [System.Environment]::OSVersion.VersionString
+          uv run --no-project --python 3.15.2 -- python -V
+          $env:HERMES_REPO = (Get-Location).Path
+          uv run --no-project --python 3.15.2 -- python probes/corrected-6609dac-entrypoint.py
+      - name: The instrument (the msvcrt locking branch)
+        shell: pwsh
+        run: |
+          $env:Path = "$env:USERPROFILE\.local\bin;$env:Path"
+          $env:HERMES_REPO = (Get-Location).Path
+          $env:CYCLES = "320"
+          uv run --no-project --python 3.15.2 -- python probes/read-restore-cycle-probe.py | Select-String -Pattern "STORE_SHA|RECEIPT_SHA256|RESULT|stable|bits_rewritten"
+      - name: The read-API probe (read-invoked counter)
+        shell: pwsh
+        run: |
+          $env:Path = "$env:USERPROFILE\.local\bin;$env:Path"
+          $env:HERMES_REPO = (Get-Location).Path
+          uv run --no-project --python 3.15.2 -- python probes/read-api-probe.py | Select-String -Pattern "state|RECEIPT_SHA256|RESULT|mismatch"
+      - name: The concurrency row (locked vs lock-removed)
+        shell: pwsh
+        run: |
+          $env:Path = "$env:USERPROFILE\.local\bin;$env:Path"
+          $env:HERMES_REPO = (Get-Location).Path
+          uv run --no-project --python 3.15.2 -- python probes/concurrency-probe-20261129.py 2>&1
+  avrea-linux-arm:
+    runs-on: avrea-ubuntu-latest-arm-2-vcpu
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            kit
+            probes
+      - name: The pin
+        run: git fetch --depth=1 https://github.com/NousResearch/hermes-agent.git refs/pull/141876/head
+      - name: Python 3.15.2 (kvnloo's)
+        run: |
+          curl -LsSf https://astral.sh/uv/install.sh | sh
+          "$HOME/.local/bin/uv" python install 3.15.2
+      - name: The host + the v2 receipt
+        run: |
+          export PATH="$HOME/.local/bin:$PATH"
+          uname -srm; nproc
+          uv run --no-project --python 3.15.2 -- python -V
+          HERMES_REPO=$PWD uv run --no-project --python 3.15.2 -- python probes/corrected-6609dac-entrypoint.py | tail -3
+      - name: The instrument (four arms + witness + clock)
+        run: |
+          export PATH="$HOME/.local/bin:$PATH"
+          CYCLES=320 HERMES_REPO=$PWD uv run --no-project --python 3.15.2 -- python probes/read-restore-cycle-probe.py | grep -aE "STORE_SHA|RECEIPT_SHA256|RESULT|\"stable\"|bits_rewritten"
+      - name: The read-API probe (read-invoked counter)
+        run: |
+          export PATH="$HOME/.local/bin:$PATH"
+          HERMES_REPO=$PWD uv run --no-project --python 3.15.2 -- python probes/read-api-probe.py | grep -aE "state|RECEIPT_SHA256|RESULT|mismatch"
+      - name: The concurrency row (locked vs lock-removed)
+        run: |
+          export PATH="$HOME/.local/bin:$PATH"
+          HERMES_REPO=$PWD uv run --no-project --python 3.15.2 -- python probes/concurrency-probe-20261129.py | tail -2
+  windows-hosted:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            kit
+            probes
+      - name: The pin
+        run: git fetch --depth=1 https://github.com/NousResearch/hermes-agent.git refs/pull/141876/head
+      - name: Python 3.15.2 (kvnloo's)
+        shell: pwsh
+        run: |
+          irm https://astral.sh/uv/install.ps1 | iex
+          "$env:USERPROFILE\.local\bin" | Out-File $env:GITHUB_PATH -Append
+          $env:Path = "$env:USERPROFILE\.local\bin;$env:Path"
+          uv python install 3.15.2
+      - name: The instrument
+        shell: pwsh
+        run: |
+          $env:Path = "$env:USERPROFILE\.local\bin;$env:Path"
+          $env:HERMES_REPO = (Get-Location).Path
+          $env:CYCLES = "320"
+          uv run --no-project --python 3.15.2 -- python probes/read-restore-cycle-probe.py | Select-String -Pattern "STORE_SHA|RECEIPT_SHA256|RESULT|stable|bits_rewritten"
+      - name: The read-API probe
+        shell: pwsh
+        run: |
+          $env:Path = "$env:USERPROFILE\.local\bin;$env:Path"
+          $env:HERMES_REPO = (Get-Location).Path
+          uv run --no-project --python 3.15.2 -- python probes/read-api-probe.py | Select-String -Pattern "state|RECEIPT_SHA256|RESULT|mismatch"
+      - name: The concurrency row (locked vs lock-removed)
+        shell: pwsh
+        run: |
+          $env:Path = "$env:USERPROFILE\.local\bin;$env:Path"
+          $env:HERMES_REPO = (Get-Location).Path
+          uv run --no-project --python 3.15.2 -- python probes/concurrency-probe-20261129.py 2>&1

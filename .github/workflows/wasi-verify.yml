@@ -1,0 +1,41 @@
+name: WASI Flywheel Verification
+on:
+  workflow_dispatch:
+    inputs:
+      module:
+        description: 'WASM module to run'
+        required: true
+        default: 'bg_review_coverage.wasm'
+        type: choice
+        options:
+          - bg_review_coverage.wasm
+          - scorer.wasm
+
+jobs:
+  verify-linux-remote-lab:
+    runs-on: [self-hosted, linux, x64, loom]
+    steps:
+      - name: Run WASM (wasm3 on Remote Lab)
+        run: /home/c0wb0y/wasm/wasm3 /home/c0wb0y/wasm/kit/wasm/${{ github.event.inputs.module }}
+
+  verify-macos:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install wasm3
+        run: brew install wasm3
+      - name: Run WASM (wasm3 on macOS)
+        run: wasm3 kit/wasm/${{ github.event.inputs.module }}
+
+  verify-windows:
+    runs-on: [self-hosted, windows, x64]
+    steps:
+      - name: Run WASM (wasm3 on Windows)
+        run: |
+          $wasm3 = "C:\Users\c0wb0y\wasm\wasm3.exe"
+          if (Test-Path $wasm3) {
+            & $wasm3 C:\Users\c0wb0y\wasm\kit\wasm\${{ github.event.inputs.module }}
+          } else {
+            echo "wasm3 not found at $wasm3"
+            exit 1
+          }

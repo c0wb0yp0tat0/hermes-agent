@@ -1,0 +1,11 @@
+name: probe-dispatch
+# A single job on the same runner label thread-scaling uses. Exists only to answer whether a
+# dispatch survives on this repo at all, or only thread-scaling dies.
+on:
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: rig
+    timeout-minutes: 5
+    steps:
+      - run: echo "dispatch reached the runner at $(date -u +%FT%TZ)"

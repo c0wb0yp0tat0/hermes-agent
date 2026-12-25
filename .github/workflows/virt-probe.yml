@@ -1,0 +1,26 @@
+name: virt-probe
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  kvm-arm:
+    runs-on: avrea-ubuntu-latest-arm-2-vcpu
+    timeout-minutes: 10
+    steps:
+      - name: KVM + docker on the ARM runner
+        run: |
+          uname -srm
+          ls -l /dev/kvm 2>&1 || echo "NO_KVM"
+          grep -c -E "vmx|svm" /proc/cpuinfo 2>/dev/null || echo "no virt flags"
+          docker --version 2>&1 || echo "NO_DOCKER"
+  kvm-x86:
+    runs-on: avrea-ubuntu-latest-2-vcpu
+    timeout-minutes: 10
+    steps:
+      - name: KVM + docker on the x86 runner
+        run: |
+          uname -srm
+          ls -l /dev/kvm 2>&1 || echo "NO_KVM"
+          grep -c -E "vmx|svm" /proc/cpuinfo 2>/dev/null || echo "no virt flags"
+          docker --version 2>&1 || echo "NO_DOCKER"

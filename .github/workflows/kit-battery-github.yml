@@ -1,0 +1,49 @@
+name: kit-battery-github
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  kit:
+    name: kit / ${{ matrix.runner }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-latest, ubuntu-24.04-arm, windows-2025, macos-15]
+    steps:
+      - name: env snapshot
+        shell: bash
+        run: |
+          uname -srm
+          python3 --version
+          git --version
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7.0.1
+        with:
+          repository: c0wb0yp0tat0/portable-instrument-kit
+          ref: master
+      - name: checkout provenance (no test-only patches)
+        shell: bash
+        run: |
+          git rev-parse HEAD
+          git status --short
+          git config --get core.autocrlf || true
+          python3 -c "import hashlib;print('fixture sha',hashlib.sha256(open('kit/fixtures/store-6609dac.py','rb').read()).hexdigest()[:24])"
+      - name: kit battery
+        shell: bash
+        run: |
+          set +e
+          LOG="${RUNNER_TEMP}/kit-battery.log"
+          bash kit/SEAT-KIT.sh --verify > "$LOG" 2>&1
+          ec=$?
+          echo "KIT_EXIT=$ec" >> "$LOG"
+          tail -40 "$LOG"
+          exit $ec
+      - name: upload the battery log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kit-battery-${{ matrix.runner }}-${{ github.run_id }}
+          path: ${{ runner.temp }}/kit-battery.log
+          if-no-files-found: error

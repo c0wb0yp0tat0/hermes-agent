@@ -1,0 +1,98 @@
+name: ark-crowded-selfhosted
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  rig:
+    name: crowded+ops / rig
+    runs-on: [self-hosted, linux, x64, rig]
+    timeout-minutes: 60
+    steps:
+      - name: fetch the four trees
+        run: |
+          set -e
+          rm -rf base abcd b2 swap base.tgz abcd.tgz b2.tgz results.txt sweep.txt sum.py sweep_sum.py
+          curl -sL -o base.tgz https://github.com/c0wb0yp0tat0/the-elephant/archive/cfac0dc70d9b0d91e16d4c69f3e890ec57585fb2.tar.gz
+          curl -sL -o abcd.tgz https://github.com/xngg1021/the-elephant/archive/b2b55dca5e6b665f7656e6cca99d381c60cbb0af.tar.gz
+          curl -sL -o b2.tgz https://github.com/c0wb0yp0tat0/the-elephant/archive/758a9334df380c23cac9b6e937527a9bc1db23e2.tar.gz
+          mkdir base abcd b2 swap
+          tar xzf base.tgz -C base --strip-components=1
+          tar xzf abcd.tgz -C abcd --strip-components=1
+          tar xzf b2.tgz -C b2 --strip-components=1
+          cp -a abcd/. swap/
+          cp b2/proto/fams/index.py swap/proto/fams/index.py
+          echo aW1wb3J0IGpzb24sIGhhc2hsaWIsIHBsYXRmb3JtLCBzcWxpdGUzLCBzdGF0aXN0aWNzIGFzIHN0LCBzeXMsIHRpbWUKZnJvbSBwYXRobGliIGltcG9ydCBQYXRoCnJvb3QgPSBQYXRoKHN5cy5hcmd2WzFdKS5yZXNvbHZlKCkKc3lzLnBhdGguaW5zZXJ0KDAsIHN0cihyb290IC8gJ3Byb3RvJykpCmZyb20gZmFtcy5pbmRleCBpbXBvcnQgRmFpbHVyZUluZGV4LCBkZWR1cF9zaWduYXR1cmUKYXNzZXJ0IFBhdGgoc3lzLm1vZHVsZXNbJ2ZhbXMuaW5kZXgnXS5fX2ZpbGVfXykucmVzb2x2ZSgpID09IHJvb3QgLyAncHJvdG8vZmFtcy9pbmRleC5weScKTiA9IGludChzeXMuYXJndlsyXSkKb3V0ID0geyduJzogTiwgJ3B5JzogcGxhdGZvcm0ucHl0aG9uX3ZlcnNpb24oKSwgJ3NxbGl0ZSc6IHNxbGl0ZTMuc3FsaXRlX3ZlcnNpb24sICdjcHUnOiBwbGF0Zm9ybS5tYWNoaW5lKCksICdkYXRhJzoge319CnN0eWxlcyA9IHsnc3RhY2snOiBsYW1iZGEgaTogZidGaWxlIGEucHk6e2l9JywgJ3NoYSc6IGxhbWJkYSBpOiBmJ2NvbW1pdCB7aTowNDB4fScsICdlcnJubyc6IGxhbWJkYSBpOiBmJ0ZpbGUgYS5weTp7aX0sIGVycm5vIDcnLCAnc2VsZWN0aXZlJzogbGFtYmRhIGk6IGYncGFyc2VyIGNvbW1vbiBmYWlsdXJlIGNvZGV7aX0nLCAnc3BhY2VzJzogbGFtYmRhIGk6ICdpc3N1ZSAnICsgJyAnICogKGkgJSAzMSArIDEpICsgJ25hbWUnfQpmb3Igc3R5bGUsIHNpZyBpbiBzdHlsZXMuaXRlbXMoKToKICAgIGlmIE4gIT0gODAwMCBhbmQgc3R5bGUgbm90IGluICgnc3RhY2snLCAnc2hhJyk6CiAgICAgICAgY29udGludWUKICAgIGlkeCA9IEZhaWx1cmVJbmRleCgpCiAgICBuYW1lcyA9IFtzaWcoaSkgZm9yIGkgaW4gcmFuZ2UoTildCiAgICBjb3VudCA9IGxlbih7ZGVkdXBfc2lnbmF0dXJlKHMpIGZvciBzIGluIG5hbWVzfSkKICAgIGFzc2VydCBjb3VudCA9PSAoTiBpZiBzdHlsZSA9PSAnc2VsZWN0aXZlJyBlbHNlIDEpCiAgICB0ID0gdGltZS5wZXJmX2NvdW50ZXJfbnMoKQogICAgZm9yIGosIG5hbWUgaW4gZW51bWVyYXRlKG5hbWVzKToKICAgICAgICBpZHguYWRkKG5hbWUsICdmaXgnLCAnb3BlcmF0b3InLCBzdHIoaikpCiAgICBjb3N0ID0gKHRpbWUucGVyZl9jb3VudGVyX25zKCkgLSB0KSAvIDEwMDAwMDAuMAogICAgZGIgPSBpZHguZGIKICAgIHBhZ2VzID0gZGIuZXhlY3V0ZSgncHJhZ21hIHBhZ2VfY291bnQnKS5mZXRjaG9uZSgpWzBdCiAgICBpdGVtID0geydrZXlzJzogY291bnQsICdpbnNlcnRfbXMnOiBjb3N0LCAncGFnZXMnOiBwYWdlc30KICAgIG91dFsnZGF0YSddW3N0eWxlXSA9IGl0ZW0KCiAgICBkZWYgY2FsbChxKToKICAgICAgICByZXR1cm4gaWR4Lmxvb2t1cChxKQogICAgdGFyZ2V0ID0gbmFtZXNbLTFdCiAgICBhYnNlbnQgPSBzaWcoTiArIDEpIGlmIHN0eWxlICE9ICdzcGFjZXMnIGVsc2UgJ2lzc3VlICcgKyAnICcgKiA0OCArICduYW1lJwogICAgZm9yIG1ldHJpYywgcSBpbiBbKCdoaXQnLCB0YXJnZXQpLCAoJ21pc3MnLCBhYnNlbnQpXToKICAgICAgICBleHBlY3QgPSBbeydzaWduYXR1cmUnOiBzLCAnZml4JzogJ2ZpeCcsICdvd25lcic6ICdvcGVyYXRvcicsICdyZWYnOiBzdHIoaSl9IGZvciBpLCBzIGluIGVudW1lcmF0ZShuYW1lcykgaWYgcyA9PSBxXQogICAgICAgIGdvdCA9IGNhbGwocSkKICAgICAgICBhc3NlcnQgZ290ID09IGV4cGVjdCBhbmQgYm9vbChnb3QpID09IChtZXRyaWMgPT0gJ2hpdCcpCiAgICAgICAgZm9yIF8gaW4gcmFuZ2UoMyk6CiAgICAgICAgICAgIGFzc2VydCBjYWxsKHEpID09IGdvdAogICAgICAgIHVzID0gW10KICAgICAgICBsb29wcyA9IDggaWYgTiA9PSA4MDAwIGVsc2UgMTUKICAgICAgICBmb3IgXyBpbiByYW5nZSg1KToKICAgICAgICAgICAgc3RhcnQgPSB0aW1lLnBlcmZfY291bnRlcl9ucygpCiAgICAgICAgICAgIGZvciBfIGluIHJhbmdlKGxvb3BzKToKICAgICAgICAgICAgICAgIGFucyA9IGNhbGwocSkKICAgICAgICAgICAgdXMuYXBwZW5kKCh0aW1lLnBlcmZfY291bnRlcl9ucygpIC0gc3RhcnQpIC8gMTAwMCAvIGxvb3BzKQogICAgICAgICAgICBhc3NlcnQgYW5zID09IGV4cGVjdAogICAgICAgIHN0ZXBzID0gWzBdCgogICAgICAgIGRlZiB0aWNrKCk6CiAgICAgICAgICAgIHN0ZXBzWzBdICs9IDEKICAgICAgICAgICAgcmV0dXJuIDAKICAgICAgICBkYi5zZXRfcHJvZ3Jlc3NfaGFuZGxlcih0aWNrLCAxKQogICAgICAgIHJlc3VsdCA9IGNhbGwocSkKICAgICAgICBkYi5zZXRfcHJvZ3Jlc3NfaGFuZGxlcihOb25lLCAwKQogICAgICAgIGFzc2VydCByZXN1bHQgPT0gZXhwZWN0CiAgICAgICAgaXRlbVttZXRyaWNdID0geyd1cyc6IHN0Lm1lZGlhbih1cyksICdzdGVwcyc6IHN0ZXBzWzBdLCAnZGlnZXN0JzogaGFzaGxpYi5zaGEyNTYoanNvbi5kdW1wcyhyZXN1bHQsIHNvcnRfa2V5cz1UcnVlKS5lbmNvZGUoKSkuaGV4ZGlnZXN0KCl9CiAgICBkYi5jbG9zZSgpCnByaW50KGpzb24uZHVtcHMob3V0KSkK | base64 -d > crowded.py
+      - name: run the four trees at three sizes
+        run: |
+          python3 --version; python3 -c "import sqlite3; print('sqlite', sqlite3.sqlite_version)"
+          for t in base abcd b2 swap; do for n in 1024 4096 8000; do echo "### $t $n"; python3 -IB crowded.py $t $n; done; done > results.txt 2>&1
+          echo aW1wb3J0IGpzb24Kcm93cz17fTsgY3VyPU5vbmUKZm9yIGxuIGluIG9wZW4oInJlc3VsdHMudHh0IikucmVhZCgpLnNwbGl0bGluZXMoKToKICAgIGlmIGxuLnN0YXJ0c3dpdGgoIiMjIyIpOiBjdXI9bG5bNDpdLnN0cmlwKCkKICAgIGVsaWYgbG4uc3RhcnRzd2l0aCgieyIpIGFuZCBjdXI6CiAgICAgICAgdHJ5OiByb3dzW2N1cl09anNvbi5sb2FkcyhsbikKICAgICAgICBleGNlcHQgRXhjZXB0aW9uOiBwYXNzCnI9cm93cy5nZXQoImJhc2UgMTAyNCIpIG9yIHt9CnByaW50KCJzZWF0Iiwgci5nZXQoImNwdSIpLCByLmdldCgicHkiKSwgci5nZXQoInNxbGl0ZSIpKQpmb3IgayBpbiBbImJhc2UgMTAyNCIsImJhc2UgNDA5NiIsImJhc2UgODAwMCIsImFiY2QgMTAyNCIsImFiY2QgNDA5NiIsImFiY2QgODAwMCIsImIyIDEwMjQiLCJiMiA0MDk2IiwiYjIgODAwMCIsInN3YXAgMTAyNCIsInN3YXAgNDA5NiIsInN3YXAgODAwMCJdOgogICAgZD1yb3dzLmdldChrKQogICAgaWYgbm90IGQ6IHByaW50KCJNSVNTSU5HIixrKTsgY29udGludWUKICAgIHN0PWRbImRhdGEiXVsic3RhY2siXTsgcHJpbnQoaywgImhpdF91cyIsIHJvdW5kKHN0WyJoaXQiXVsidXMiXSwxKSwgInN0ZXBzIiwgc3RbImhpdCJdWyJzdGVwcyJdLCAibWlzc19zdGVwcyIsIHN0WyJtaXNzIl1bInN0ZXBzIl0sICJpbnNlcnRfbXMiLCByb3VuZChzdFsiaW5zZXJ0X21zIl0sMSksICJwYWdlcyIsIHN0WyJwYWdlcyJdKQpkPXJvd3MuZ2V0KCJiYXNlIDgwMDAiLHt9KS5nZXQoImRhdGEiLHt9KQpmb3IgdCBpbiAoImJhc2UiLCJhYmNkIiwiYjIiLCJzd2FwIik6CiAgICBkZD1yb3dzLmdldChmInt0fSA4MDAwIix7fSkuZ2V0KCJkYXRhIix7fSkKICAgIGlmICJzcGFjZXMiIGluIGRkOiBwcmludCh0LCAic3BhY2VzIHN0ZXBzIiwgZGRbInNwYWNlcyJdWyJoaXQiXVsic3RlcHMiXSwgInNlbGVjdGl2ZSBzdGVwcyIsIGRkWyJzZWxlY3RpdmUiXVsiaGl0Il1bInN0ZXBzIl0pCg== | base64 -d > sum.py
+          python3 sum.py
+
+      - name: sweep 64 to 16000 (stack+sha)
+        run: |
+          for t in base abcd b2 swap; do for n in 64 128 256 512 2048 16000; do echo "### $t $n"; python3 -IB crowded.py $t $n; done; done > sweep.txt 2>&1
+          echo aW1wb3J0IGpzb24Kcm93cz17fTsgY3VyPU5vbmUKZm9yIGxuIGluIG9wZW4oInN3ZWVwLnR4dCIpLnJlYWQoKS5zcGxpdGxpbmVzKCk6CiAgICBpZiBsbi5zdGFydHN3aXRoKCIjIyMiKTogY3VyPWxuWzQ6XS5zdHJpcCgpCiAgICBlbGlmIGxuLnN0YXJ0c3dpdGgoInsiKSBhbmQgY3VyOgogICAgICAgIHRyeTogcm93c1tjdXJdPWpzb24ubG9hZHMobG4pCiAgICAgICAgZXhjZXB0IEV4Y2VwdGlvbjogcGFzcwpmb3IgdCBpbiAoImJhc2UiLCJhYmNkIiwiYjIiLCJzd2FwIik6CiAgICBwcmludCh0LCBbKG4sIHJvd3MuZ2V0KGYie3R9IHtufSIse30pLmdldCgiZGF0YSIse30pLmdldCgic3RhY2siLHt9KS5nZXQoImhpdCIse30pLmdldCgic3RlcHMiKSkgZm9yIG4gaW4gKDY0LDEyOCwyNTYsNTEyLDIwNDgsMTYwMDApXSkK | base64 -d > sweep_sum.py
+          python3 sweep_sum.py
+
+      - name: ops probe (uptime/watchdog/thermal — stage-4 shape)
+        shell: bash
+        run: |
+          set +e
+          echo "--- date/uptime"; date -u +%Y-%m-%dT%H:%M:%SZ; uptime; cat /proc/uptime
+          echo "--- timedatectl"; timedatectl 2>&1 | head -5
+          echo "--- watchdog"
+          for w in /sys/class/watchdog/watchdog*; do [ -d "$w" ] && for f in identity state timeout bootstatus nowayout; do [ -r "$w/$f" ] && echo "$f=$(cat "$w/$f")"; done; done
+          ps -eo pid,comm 2>/dev/null | grep -i watchdog | head -3
+          echo "--- kernel"; uname -a; cat /proc/version
+          echo "--- thermal zones"; for z in /sys/class/thermal/thermal_zone*/temp; do [ -r "$z" ] && echo "$z=$(cat $z)"; done | head -3
+          echo "--- nproc/mem"; nproc; free -m | head -2
+          echo "--- done"
+
+  loom:
+    name: crowded+ops / loom
+    runs-on: [self-hosted, linux, x64, loom]
+    timeout-minutes: 60
+    steps:
+      - name: fetch the four trees
+        run: |
+          set -e
+          rm -rf base abcd b2 swap base.tgz abcd.tgz b2.tgz results.txt sweep.txt sum.py sweep_sum.py
+          curl -sL -o base.tgz https://github.com/c0wb0yp0tat0/the-elephant/archive/cfac0dc70d9b0d91e16d4c69f3e890ec57585fb2.tar.gz
+          curl -sL -o abcd.tgz https://github.com/xngg1021/the-elephant/archive/b2b55dca5e6b665f7656e6cca99d381c60cbb0af.tar.gz
+          curl -sL -o b2.tgz https://github.com/c0wb0yp0tat0/the-elephant/archive/758a9334df380c23cac9b6e937527a9bc1db23e2.tar.gz
+          mkdir base abcd b2 swap
+          tar xzf base.tgz -C base --strip-components=1
+          tar xzf abcd.tgz -C abcd --strip-components=1
+          tar xzf b2.tgz -C b2 --strip-components=1
+          cp -a abcd/. swap/
+          cp b2/proto/fams/index.py swap/proto/fams/index.py
+          echo aW1wb3J0IGpzb24sIGhhc2hsaWIsIHBsYXRmb3JtLCBzcWxpdGUzLCBzdGF0aXN0aWNzIGFzIHN0LCBzeXMsIHRpbWUKZnJvbSBwYXRobGliIGltcG9ydCBQYXRoCnJvb3QgPSBQYXRoKHN5cy5hcmd2WzFdKS5yZXNvbHZlKCkKc3lzLnBhdGguaW5zZXJ0KDAsIHN0cihyb290IC8gJ3Byb3RvJykpCmZyb20gZmFtcy5pbmRleCBpbXBvcnQgRmFpbHVyZUluZGV4LCBkZWR1cF9zaWduYXR1cmUKYXNzZXJ0IFBhdGgoc3lzLm1vZHVsZXNbJ2ZhbXMuaW5kZXgnXS5fX2ZpbGVfXykucmVzb2x2ZSgpID09IHJvb3QgLyAncHJvdG8vZmFtcy9pbmRleC5weScKTiA9IGludChzeXMuYXJndlsyXSkKb3V0ID0geyduJzogTiwgJ3B5JzogcGxhdGZvcm0ucHl0aG9uX3ZlcnNpb24oKSwgJ3NxbGl0ZSc6IHNxbGl0ZTMuc3FsaXRlX3ZlcnNpb24sICdjcHUnOiBwbGF0Zm9ybS5tYWNoaW5lKCksICdkYXRhJzoge319CnN0eWxlcyA9IHsnc3RhY2snOiBsYW1iZGEgaTogZidGaWxlIGEucHk6e2l9JywgJ3NoYSc6IGxhbWJkYSBpOiBmJ2NvbW1pdCB7aTowNDB4fScsICdlcnJubyc6IGxhbWJkYSBpOiBmJ0ZpbGUgYS5weTp7aX0sIGVycm5vIDcnLCAnc2VsZWN0aXZlJzogbGFtYmRhIGk6IGYncGFyc2VyIGNvbW1vbiBmYWlsdXJlIGNvZGV7aX0nLCAnc3BhY2VzJzogbGFtYmRhIGk6ICdpc3N1ZSAnICsgJyAnICogKGkgJSAzMSArIDEpICsgJ25hbWUnfQpmb3Igc3R5bGUsIHNpZyBpbiBzdHlsZXMuaXRlbXMoKToKICAgIGlmIE4gIT0gODAwMCBhbmQgc3R5bGUgbm90IGluICgnc3RhY2snLCAnc2hhJyk6CiAgICAgICAgY29udGludWUKICAgIGlkeCA9IEZhaWx1cmVJbmRleCgpCiAgICBuYW1lcyA9IFtzaWcoaSkgZm9yIGkgaW4gcmFuZ2UoTildCiAgICBjb3VudCA9IGxlbih7ZGVkdXBfc2lnbmF0dXJlKHMpIGZvciBzIGluIG5hbWVzfSkKICAgIGFzc2VydCBjb3VudCA9PSAoTiBpZiBzdHlsZSA9PSAnc2VsZWN0aXZlJyBlbHNlIDEpCiAgICB0ID0gdGltZS5wZXJmX2NvdW50ZXJfbnMoKQogICAgZm9yIGosIG5hbWUgaW4gZW51bWVyYXRlKG5hbWVzKToKICAgICAgICBpZHguYWRkKG5hbWUsICdmaXgnLCAnb3BlcmF0b3InLCBzdHIoaikpCiAgICBjb3N0ID0gKHRpbWUucGVyZl9jb3VudGVyX25zKCkgLSB0KSAvIDEwMDAwMDAuMAogICAgZGIgPSBpZHguZGIKICAgIHBhZ2VzID0gZGIuZXhlY3V0ZSgncHJhZ21hIHBhZ2VfY291bnQnKS5mZXRjaG9uZSgpWzBdCiAgICBpdGVtID0geydrZXlzJzogY291bnQsICdpbnNlcnRfbXMnOiBjb3N0LCAncGFnZXMnOiBwYWdlc30KICAgIG91dFsnZGF0YSddW3N0eWxlXSA9IGl0ZW0KCiAgICBkZWYgY2FsbChxKToKICAgICAgICByZXR1cm4gaWR4Lmxvb2t1cChxKQogICAgdGFyZ2V0ID0gbmFtZXNbLTFdCiAgICBhYnNlbnQgPSBzaWcoTiArIDEpIGlmIHN0eWxlICE9ICdzcGFjZXMnIGVsc2UgJ2lzc3VlICcgKyAnICcgKiA0OCArICduYW1lJwogICAgZm9yIG1ldHJpYywgcSBpbiBbKCdoaXQnLCB0YXJnZXQpLCAoJ21pc3MnLCBhYnNlbnQpXToKICAgICAgICBleHBlY3QgPSBbeydzaWduYXR1cmUnOiBzLCAnZml4JzogJ2ZpeCcsICdvd25lcic6ICdvcGVyYXRvcicsICdyZWYnOiBzdHIoaSl9IGZvciBpLCBzIGluIGVudW1lcmF0ZShuYW1lcykgaWYgcyA9PSBxXQogICAgICAgIGdvdCA9IGNhbGwocSkKICAgICAgICBhc3NlcnQgZ290ID09IGV4cGVjdCBhbmQgYm9vbChnb3QpID09IChtZXRyaWMgPT0gJ2hpdCcpCiAgICAgICAgZm9yIF8gaW4gcmFuZ2UoMyk6CiAgICAgICAgICAgIGFzc2VydCBjYWxsKHEpID09IGdvdAogICAgICAgIHVzID0gW10KICAgICAgICBsb29wcyA9IDggaWYgTiA9PSA4MDAwIGVsc2UgMTUKICAgICAgICBmb3IgXyBpbiByYW5nZSg1KToKICAgICAgICAgICAgc3RhcnQgPSB0aW1lLnBlcmZfY291bnRlcl9ucygpCiAgICAgICAgICAgIGZvciBfIGluIHJhbmdlKGxvb3BzKToKICAgICAgICAgICAgICAgIGFucyA9IGNhbGwocSkKICAgICAgICAgICAgdXMuYXBwZW5kKCh0aW1lLnBlcmZfY291bnRlcl9ucygpIC0gc3RhcnQpIC8gMTAwMCAvIGxvb3BzKQogICAgICAgICAgICBhc3NlcnQgYW5zID09IGV4cGVjdAogICAgICAgIHN0ZXBzID0gWzBdCgogICAgICAgIGRlZiB0aWNrKCk6CiAgICAgICAgICAgIHN0ZXBzWzBdICs9IDEKICAgICAgICAgICAgcmV0dXJuIDAKICAgICAgICBkYi5zZXRfcHJvZ3Jlc3NfaGFuZGxlcih0aWNrLCAxKQogICAgICAgIHJlc3VsdCA9IGNhbGwocSkKICAgICAgICBkYi5zZXRfcHJvZ3Jlc3NfaGFuZGxlcihOb25lLCAwKQogICAgICAgIGFzc2VydCByZXN1bHQgPT0gZXhwZWN0CiAgICAgICAgaXRlbVttZXRyaWNdID0geyd1cyc6IHN0Lm1lZGlhbih1cyksICdzdGVwcyc6IHN0ZXBzWzBdLCAnZGlnZXN0JzogaGFzaGxpYi5zaGEyNTYoanNvbi5kdW1wcyhyZXN1bHQsIHNvcnRfa2V5cz1UcnVlKS5lbmNvZGUoKSkuaGV4ZGlnZXN0KCl9CiAgICBkYi5jbG9zZSgpCnByaW50KGpzb24uZHVtcHMob3V0KSkK | base64 -d > crowded.py
+      - name: run the four trees at three sizes
+        run: |
+          python3 --version; python3 -c "import sqlite3; print('sqlite', sqlite3.sqlite_version)"
+          for t in base abcd b2 swap; do for n in 1024 4096 8000; do echo "### $t $n"; python3 -IB crowded.py $t $n; done; done > results.txt 2>&1
+          echo aW1wb3J0IGpzb24Kcm93cz17fTsgY3VyPU5vbmUKZm9yIGxuIGluIG9wZW4oInJlc3VsdHMudHh0IikucmVhZCgpLnNwbGl0bGluZXMoKToKICAgIGlmIGxuLnN0YXJ0c3dpdGgoIiMjIyIpOiBjdXI9bG5bNDpdLnN0cmlwKCkKICAgIGVsaWYgbG4uc3RhcnRzd2l0aCgieyIpIGFuZCBjdXI6CiAgICAgICAgdHJ5OiByb3dzW2N1cl09anNvbi5sb2FkcyhsbikKICAgICAgICBleGNlcHQgRXhjZXB0aW9uOiBwYXNzCnI9cm93cy5nZXQoImJhc2UgMTAyNCIpIG9yIHt9CnByaW50KCJzZWF0Iiwgci5nZXQoImNwdSIpLCByLmdldCgicHkiKSwgci5nZXQoInNxbGl0ZSIpKQpmb3IgayBpbiBbImJhc2UgMTAyNCIsImJhc2UgNDA5NiIsImJhc2UgODAwMCIsImFiY2QgMTAyNCIsImFiY2QgNDA5NiIsImFiY2QgODAwMCIsImIyIDEwMjQiLCJiMiA0MDk2IiwiYjIgODAwMCIsInN3YXAgMTAyNCIsInN3YXAgNDA5NiIsInN3YXAgODAwMCJdOgogICAgZD1yb3dzLmdldChrKQogICAgaWYgbm90IGQ6IHByaW50KCJNSVNTSU5HIixrKTsgY29udGludWUKICAgIHN0PWRbImRhdGEiXVsic3RhY2siXTsgcHJpbnQoaywgImhpdF91cyIsIHJvdW5kKHN0WyJoaXQiXVsidXMiXSwxKSwgInN0ZXBzIiwgc3RbImhpdCJdWyJzdGVwcyJdLCAibWlzc19zdGVwcyIsIHN0WyJtaXNzIl1bInN0ZXBzIl0sICJpbnNlcnRfbXMiLCByb3VuZChzdFsiaW5zZXJ0X21zIl0sMSksICJwYWdlcyIsIHN0WyJwYWdlcyJdKQpkPXJvd3MuZ2V0KCJiYXNlIDgwMDAiLHt9KS5nZXQoImRhdGEiLHt9KQpmb3IgdCBpbiAoImJhc2UiLCJhYmNkIiwiYjIiLCJzd2FwIik6CiAgICBkZD1yb3dzLmdldChmInt0fSA4MDAwIix7fSkuZ2V0KCJkYXRhIix7fSkKICAgIGlmICJzcGFjZXMiIGluIGRkOiBwcmludCh0LCAic3BhY2VzIHN0ZXBzIiwgZGRbInNwYWNlcyJdWyJoaXQiXVsic3RlcHMiXSwgInNlbGVjdGl2ZSBzdGVwcyIsIGRkWyJzZWxlY3RpdmUiXVsiaGl0Il1bInN0ZXBzIl0pCg== | base64 -d > sum.py
+          python3 sum.py
+
+      - name: sweep 64 to 16000 (stack+sha)
+        run: |
+          for t in base abcd b2 swap; do for n in 64 128 256 512 2048 16000; do echo "### $t $n"; python3 -IB crowded.py $t $n; done; done > sweep.txt 2>&1
+          echo aW1wb3J0IGpzb24Kcm93cz17fTsgY3VyPU5vbmUKZm9yIGxuIGluIG9wZW4oInN3ZWVwLnR4dCIpLnJlYWQoKS5zcGxpdGxpbmVzKCk6CiAgICBpZiBsbi5zdGFydHN3aXRoKCIjIyMiKTogY3VyPWxuWzQ6XS5zdHJpcCgpCiAgICBlbGlmIGxuLnN0YXJ0c3dpdGgoInsiKSBhbmQgY3VyOgogICAgICAgIHRyeTogcm93c1tjdXJdPWpzb24ubG9hZHMobG4pCiAgICAgICAgZXhjZXB0IEV4Y2VwdGlvbjogcGFzcwpmb3IgdCBpbiAoImJhc2UiLCJhYmNkIiwiYjIiLCJzd2FwIik6CiAgICBwcmludCh0LCBbKG4sIHJvd3MuZ2V0KGYie3R9IHtufSIse30pLmdldCgiZGF0YSIse30pLmdldCgic3RhY2siLHt9KS5nZXQoImhpdCIse30pLmdldCgic3RlcHMiKSkgZm9yIG4gaW4gKDY0LDEyOCwyNTYsNTEyLDIwNDgsMTYwMDApXSkK | base64 -d > sweep_sum.py
+          python3 sweep_sum.py
+
+      - name: ops probe (uptime/watchdog/thermal — stage-4 shape)
+        shell: bash
+        run: |
+          set +e
+          echo "--- date/uptime"; date -u +%Y-%m-%dT%H:%M:%SZ; uptime; cat /proc/uptime
+          echo "--- timedatectl"; timedatectl 2>&1 | head -5
+          echo "--- watchdog"
+          for w in /sys/class/watchdog/watchdog*; do [ -d "$w" ] && for f in identity state timeout bootstatus nowayout; do [ -r "$w/$f" ] && echo "$f=$(cat "$w/$f")"; done; done
+          ps -eo pid,comm 2>/dev/null | grep -i watchdog | head -3
+          echo "--- kernel"; uname -a; cat /proc/version
+          echo "--- thermal zones"; for z in /sys/class/thermal/thermal_zone*/temp; do [ -r "$z" ] && echo "$z=$(cat $z)"; done | head -3
+          echo "--- nproc/mem"; nproc; free -m | head -2
+          echo "--- done"
+
