@@ -1,0 +1,26 @@
+{
+  "kenari": {
+    "model": "kenari-model-a",
+    "provider": "kenari"
+  },
+  "longcat": {
+    "model": "longcat-model-a",
+    "provider": "longcat"
+  },
+  "nous": {
+    "model": "nous-model-a",
+    "provider": "nous"
+  },
+  "openai": {
+    "model": "openai-model-a",
+    "provider": "openai"
+  },
+  "qwen": {
+    "model": "qwen-model-a",
+    "provider": "qwen"
+  },
+  "stepfun": {
+    "model": "stepfun-model-a",
+    "provider": "stepfun"
+  }
+}

@@ -1,0 +1,3 @@
+probe8 two-arm :: anchor || seam
+cold-start order :: 015-handoff || 016-fleet
+gate rule :: word-gated || only-gate

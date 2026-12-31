@@ -1,0 +1,58 @@
+# LYOMENOS-SURFACE / junfu-verify — additive, upstream untouched.
+# Adapted from c0wb0yp0tat0/portable-instrument-kit .github/workflows/works-battery.yml
+# (one dispatch per runner label; KIT DISCIPLINE: seam-pin kit 1dd4e7f2c566abd2be60605ea5fff9af).
+# HARNESS-LEVEL VERIFICATION ONLY — this battery certifies nothing about the subject repo.
+name: works-battery (junfu-verify surface)
+
+on:
+  workflow_dispatch:
+    inputs:
+      label:
+        description: 'self-hosted runner label to dispatch this battery leg on'
+        required: true
+        type: choice
+        default: rig
+        options: [rig, loom, c0wb0y]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: works-battery-${{ inputs.label }}
+  cancel-in-progress: false
+
+jobs:
+  battery:
+    name: works-battery / ${{ matrix.label }}
+    strategy:
+      fail-fast: false
+      matrix:
+        label: ${{ fromJSON(format('["{0}"]', inputs.label)) }}
+    runs-on: [self-hosted, "${{ matrix.label }}"]
+    steps:
+      - name: checkout the fork (fixture tree + harness live here)
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      # ---- THE WORKING VERIFICATION JOB (inline to this workflow) ----
+      # Runs the wave-1 T2-harness semantics against tests/verify-fixture/ (placed IN
+      # this fork), plus I1-I5 spots and the probe8 3-pin leg. Exits nonzero on any
+      # violated assertion, including a blind falsifier self-check.
+      - name: battery — T2 harness + I1-I5 + probe8 3-pin
+        env:
+          BATTERY_LABEL: ${{ matrix.label }}
+        run: |
+          python3 tests/verify-fixture/works_battery.py \
+            --label "${{ matrix.label }}" \
+            --fixture tests/verify-fixture \
+            --run-id "${{ github.run_id }}" \
+            --run-attempt "${{ github.run_attempt }}" \
+            --repo "${{ github.repository }}" \
+            --sha "${{ github.sha }}"
+
+      - name: attribution (run id + runner name)
+        if: always()
+        run: |
+          echo "[RECEIPT] repo=${{ github.repository }} workflow=works-battery.yml label=${{ matrix.label }} run_id=${{ github.run_id }} attempt=${{ github.run_attempt }} ref=${{ github.ref }} sha=${{ github.sha }}"
+          echo "[OBS] RUNNER_NAME=${RUNNER_NAME} RUNNER_OS=${RUNNER_OS} RUNNER_ARCH=${RUNNER_ARCH}"

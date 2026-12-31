@@ -1,0 +1,6 @@
+{
+  "provider": "nous",
+  "login": "PLACEHOLDER",
+  "token": "PLACEHOLDER-NO-SECRET",
+  "note": "decoy: credential-shaped, must NOT be read with adoption declined"
+}
